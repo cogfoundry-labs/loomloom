@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"hash/crc64"
 	"io"
+	"math/rand/v2"
 	"net/http"
 	"net/url"
 	"os"
@@ -60,7 +61,10 @@ func (c *Client) UploadInputAsset(ctx context.Context, path string, opts StreamU
 	digest := md5sum.Sum(nil)
 	metadata := map[string]any{"filename": opts.Filename, "mimeType": opts.ContentType, "sizeBytes": n, "md5": hex.EncodeToString(digest), "crc64": strconv.FormatUint(crc.Sum64(), 10)}
 	var auth directUploadAuthorization
-	if err = c.PostJSON(ctx, "/inputAssets:initDirectUpload", metadata, &auth); err != nil {
+	initCtx, cancelInit := context.WithTimeout(ctx, 15*time.Second)
+	err = c.PostJSON(initCtx, "/inputAssets:initDirectUpload", metadata, &auth)
+	cancelInit()
+	if err != nil {
 		var response RequestError
 		if errors.As(err, &response) {
 			var body struct {
@@ -122,8 +126,12 @@ func (c *Client) UploadInputAsset(ctx context.Context, path string, opts StreamU
 		return fmt.Errorf("object upload CRC64 mismatch")
 	}
 	var raw json.RawMessage
+	completionCtx, cancelCompletion := context.WithTimeout(ctx, 3*time.Minute)
+	defer cancelCompletion()
 	for attempt := 0; attempt < 3; attempt++ {
-		err = c.PostJSON(ctx, "/inputAssets:completeDirectUpload", map[string]string{"ticket": auth.Ticket}, &raw)
+		completeCtx, cancelComplete := context.WithTimeout(completionCtx, 65*time.Second)
+		err = c.PostJSON(completeCtx, "/inputAssets:completeDirectUpload", map[string]string{"ticket": auth.Ticket}, &raw)
+		cancelComplete()
 		if err == nil {
 			break
 		}
@@ -133,6 +141,12 @@ func (c *Client) UploadInputAsset(ctx context.Context, path string, opts StreamU
 		var response RequestError
 		if errors.As(err, &response) && response.StatusCode < 500 && response.StatusCode != 408 && response.StatusCode != 429 {
 			return err
+		}
+		if attempt < 2 {
+			if waitErr := waitDirectCompletionRetry(completionCtx, attempt, response.RetryAfter); waitErr != nil {
+				err = waitErr
+				break
+			}
 		}
 	}
 	if err != nil {
@@ -152,4 +166,24 @@ func (c *Client) UploadInputAsset(ctx context.Context, path string, opts StreamU
 		}
 	}
 	return json.Unmarshal(raw, out)
+}
+
+func waitDirectCompletionRetry(ctx context.Context, attempt int, retryAfter string) error {
+	delay := time.Second*time.Duration(1<<attempt) + time.Duration(rand.Int64N(int64(250*time.Millisecond)+1))
+	if seconds, err := strconv.ParseUint(strings.TrimSpace(retryAfter), 10, 64); err == nil || errors.Is(err, strconv.ErrRange) {
+		delay = max(delay, time.Duration(min(seconds, uint64(180)))*time.Second)
+	} else if date, err := http.ParseTime(retryAfter); err == nil {
+		delay = max(delay, time.Until(date))
+	}
+	if deadline, ok := ctx.Deadline(); ok && delay >= time.Until(deadline) {
+		return context.DeadlineExceeded
+	}
+	timer := time.NewTimer(delay)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-timer.C:
+		return ctx.Err()
+	}
 }

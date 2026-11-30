@@ -39,6 +39,7 @@ type SuccessMeta struct {
 type RequestError struct {
 	StatusCode int
 	Body       string
+	RetryAfter string
 }
 
 func (e RequestError) Error() string {
@@ -465,7 +466,7 @@ func decodeResponse(resp *http.Response, out any) error {
 		return fmt.Errorf("read response body: %w", err)
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return RequestError{StatusCode: resp.StatusCode, Body: strings.TrimSpace(string(body))}
+		return RequestError{StatusCode: resp.StatusCode, Body: strings.TrimSpace(string(body)), RetryAfter: resp.Header.Get("Retry-After")}
 	}
 	if out == nil || len(body) == 0 {
 		return nil
