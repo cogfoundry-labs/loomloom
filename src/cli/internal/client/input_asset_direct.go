@@ -19,6 +19,8 @@ import (
 	"time"
 )
 
+const DefaultInputAssetUploadTimeout = 65 * time.Minute
+
 type directUploadAuthorization struct {
 	Ticket            string            `json:"ticket"`
 	UploadURL         string            `json:"uploadUrl"`
@@ -30,6 +32,13 @@ type directUploadAuthorization struct {
 // UploadInputAsset prefers direct OSS uploads. Only an unavailable init endpoint
 // may fall back to the legacy stream; uncertain completions retry the same ticket.
 func (c *Client) UploadInputAsset(ctx context.Context, path string, opts StreamUploadOptions, out any) error {
+	// Upload phases use request contexts without changing the shared API client's timeout.
+	uploadHTTPClient := *c.httpClient
+	uploadHTTPClient.Timeout = 0
+	uploadClient := *c
+	uploadClient.httpClient = &uploadHTTPClient
+	c = &uploadClient
+
 	f, err := os.Open(path)
 	if err != nil {
 		return fmt.Errorf("open input file: %w", err)
@@ -61,7 +70,7 @@ func (c *Client) UploadInputAsset(ctx context.Context, path string, opts StreamU
 	digest := md5sum.Sum(nil)
 	metadata := map[string]any{"filename": opts.Filename, "mimeType": opts.ContentType, "sizeBytes": n, "md5": hex.EncodeToString(digest), "crc64": strconv.FormatUint(crc.Sum64(), 10)}
 	var auth directUploadAuthorization
-	initCtx, cancelInit := context.WithTimeout(ctx, 15*time.Second)
+	initCtx, cancelInit := context.WithTimeout(ctx, min(15*time.Second, c.inputAssetUploadTimeout))
 	err = c.PostJSON(initCtx, "/inputAssets:initDirectUpload", metadata, &auth)
 	cancelInit()
 	if err != nil {
@@ -72,7 +81,9 @@ func (c *Client) UploadInputAsset(ctx context.Context, path string, opts StreamU
 			}
 			_ = json.Unmarshal([]byte(response.Body), &body)
 			if response.StatusCode == 404 || response.StatusCode == 501 || body.Code == "input_direct_upload_disabled" {
-				return c.PostStreamFile(ctx, "/inputAssets:uploadStream", path, opts, out)
+				streamCtx, cancelStream := context.WithTimeout(ctx, c.inputAssetUploadTimeout)
+				defer cancelStream()
+				return c.PostStreamFile(streamCtx, "/inputAssets:uploadStream", path, opts, out)
 			}
 		}
 		return err
@@ -100,7 +111,9 @@ func (c *Client) UploadInputAsset(ctx context.Context, path string, opts StreamU
 	if _, err = f.Seek(0, io.SeekStart); err != nil {
 		return err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPut, auth.UploadURL, io.LimitReader(f, n))
+	putCtx, cancelPut := context.WithTimeout(ctx, c.inputAssetUploadTimeout)
+	defer cancelPut()
+	req, err := http.NewRequestWithContext(putCtx, http.MethodPut, auth.UploadURL, io.LimitReader(f, n))
 	if err != nil {
 		return fmt.Errorf("invalid direct upload request")
 	}
@@ -109,16 +122,19 @@ func (c *Client) UploadInputAsset(ctx context.Context, path string, opts StreamU
 		req.Header.Set(k, v)
 	}
 	// This client has no platform authentication, cookies, redirects or URL logs.
-	ossClient := &http.Client{Timeout: c.httpClient.Timeout, Transport: c.httpClient.Transport, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	ossClient := &http.Client{Transport: c.httpClient.Transport, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	response, putErr := ossClient.Do(req)
 	if putErr != nil {
-		if ctx.Err() != nil {
-			return ctx.Err()
+		kind := transportErrorKind(putErr)
+		c.logf("object upload failed error=%s", kind)
+		if putCtx.Err() != nil {
+			return putCtx.Err()
 		}
-		return fmt.Errorf("object upload failed; retry the upload")
+		return fmt.Errorf("object upload failed (%s); retry the upload", kind)
 	}
 	_, _ = io.Copy(io.Discard, io.LimitReader(response.Body, 4096))
 	_ = response.Body.Close()
+	cancelPut()
 	if response.StatusCode < 200 || response.StatusCode >= 300 {
 		return fmt.Errorf("object upload failed: status=%d", response.StatusCode)
 	}
@@ -129,7 +145,7 @@ func (c *Client) UploadInputAsset(ctx context.Context, path string, opts StreamU
 	completionCtx, cancelCompletion := context.WithTimeout(ctx, 3*time.Minute)
 	defer cancelCompletion()
 	for attempt := 0; attempt < 3; attempt++ {
-		completeCtx, cancelComplete := context.WithTimeout(completionCtx, 65*time.Second)
+		completeCtx, cancelComplete := context.WithTimeout(completionCtx, min(65*time.Second, c.inputAssetUploadTimeout))
 		err = c.PostJSON(completeCtx, "/inputAssets:completeDirectUpload", map[string]string{"ticket": auth.Ticket}, &raw)
 		cancelComplete()
 		if err == nil {

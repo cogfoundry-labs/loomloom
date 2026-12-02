@@ -3,16 +3,226 @@ package client
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
+
+type directUploadRoundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f directUploadRoundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) {
+	return f(r)
+}
+
+func directUploadFixture(t *testing.T) (string, string) {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "input.txt")
+	if err := os.WriteFile(path, []byte("123456789"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	data, err := json.Marshal(directUploadAuthorization{
+		Ticket: "private-ticket", UploadURL: "https://storage.example.invalid/private-object?signature=private-signature",
+		Headers:         map[string]string{"Content-MD5": "JfnnlDI7RTiF9RgfG2JNCw==", "Content-Length": "9", "Content-Type": "text/plain", "x-oss-object-acl": "private", "x-oss-forbid-overwrite": "true"},
+		UploadExpiresAt: time.Now().Add(time.Hour).UTC().Format(time.RFC3339), CompleteExpiresAt: time.Now().Add(24 * time.Hour).UTC().Format(time.RFC3339),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return path, string(data)
+}
+
+func directUploadTestResponse(status int, body string) *http.Response {
+	return &http.Response{StatusCode: status, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(body))}
+}
+
+func TestDirectInputAssetUploadUsesPhaseDeadlinesWithoutChangingOtherRequests(t *testing.T) {
+	for _, tc := range []struct {
+		name                string
+		timeout, parent     time.Duration
+		init, put, complete time.Duration
+		fallback            bool
+	}{
+		{name: "default", init: 15 * time.Second, put: 65 * time.Minute, complete: 65 * time.Second},
+		{name: "explicit 30 seconds", timeout: 30 * time.Second, init: 15 * time.Second, put: 30 * time.Second, complete: 30 * time.Second},
+		{name: "explicit longer upload", timeout: 90 * time.Minute, init: 15 * time.Second, put: 90 * time.Minute, complete: 65 * time.Second},
+		{name: "parent deadline", parent: 10 * time.Second, init: 10 * time.Second, put: 10 * time.Second, complete: 10 * time.Second},
+		{name: "legacy fallback", init: 15 * time.Second, put: 65 * time.Minute, fallback: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			path, authorization := directUploadFixture(t)
+			c, err := New(Config{BaseURL: "https://api.example.invalid/loom/v1", Timeout: tc.timeout})
+			if err != nil {
+				t.Fatal(err)
+			}
+			originalClient := c.httpClient
+			ordinaryTimeout := c.httpClient.Timeout
+			calls := make(map[string]int)
+			c.httpClient.Transport = directUploadRoundTripFunc(func(r *http.Request) (*http.Response, error) {
+				if r.Body != nil {
+					defer r.Body.Close()
+					_, _ = io.Copy(io.Discard, r.Body)
+				}
+				calls[r.URL.Path]++
+				var budget time.Duration
+				status, body := http.StatusOK, `{"inputAssetId":"ia_result","expiresAt":null}`
+				switch r.URL.Path {
+				case "/loom/v1/inputAssets:initDirectUpload":
+					budget, body = tc.init, authorization
+					if tc.fallback {
+						status, body = http.StatusNotFound, `{}`
+					}
+				case "/private-object", "/loom/v1/inputAssets:uploadStream":
+					budget = tc.put
+				case "/loom/v1/inputAssets:completeDirectUpload":
+					budget = tc.complete
+				case "/loom/v1/ordinary":
+					budget = ordinaryTimeout
+				default:
+					t.Fatalf("unexpected request %s", r.URL.Path)
+				}
+				deadline, ok := r.Context().Deadline()
+				remaining := time.Until(deadline)
+				if !ok || remaining > budget || remaining < budget-time.Second {
+					t.Errorf("%s deadline remaining=%s, want approximately %s", r.URL.Path, remaining, budget)
+				}
+				return directUploadTestResponse(status, body), nil
+			})
+			ctx := context.Background()
+			if tc.parent > 0 {
+				var cancel context.CancelFunc
+				ctx, cancel = context.WithTimeout(ctx, tc.parent)
+				defer cancel()
+			}
+			var result map[string]any
+			if err := c.UploadInputAsset(ctx, path, StreamUploadOptions{Filename: "input.txt", ContentType: "text/plain"}, &result); err != nil {
+				t.Fatal(err)
+			}
+			if result["inputAssetId"] != "ia_result" || calls["/loom/v1/inputAssets:initDirectUpload"] != 1 {
+				t.Fatal("upload did not complete through its authorization")
+			}
+			if tc.fallback {
+				if calls["/loom/v1/inputAssets:uploadStream"] != 1 || calls["/private-object"] != 0 {
+					t.Fatalf("unexpected fallback requests: %v", calls)
+				}
+			} else if calls["/private-object"] != 1 || calls["/loom/v1/inputAssets:completeDirectUpload"] != 1 {
+				t.Fatalf("unexpected direct requests: %v", calls)
+			}
+			if c.httpClient != originalClient || c.httpClient.Timeout != ordinaryTimeout {
+				t.Fatal("upload changed the shared HTTP client")
+			}
+			if err := c.GetJSON(context.Background(), "/ordinary", &result); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestDirectInputAssetUploadStopsOnTimeoutOrCancellation(t *testing.T) {
+	for _, cancelParent := range []bool{false, true} {
+		name := "upload timeout"
+		if cancelParent {
+			name = "parent cancellation"
+		}
+		t.Run(name, func(t *testing.T) {
+			path, authorization := directUploadFixture(t)
+			c, err := New(Config{BaseURL: "https://api.example.invalid/loom/v1", Timeout: 100 * time.Millisecond})
+			if err != nil {
+				t.Fatal(err)
+			}
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			puts := 0
+			c.httpClient.Transport = directUploadRoundTripFunc(func(r *http.Request) (*http.Response, error) {
+				if r.Body != nil {
+					defer r.Body.Close()
+				}
+				if strings.HasSuffix(r.URL.Path, ":initDirectUpload") {
+					return directUploadTestResponse(http.StatusOK, authorization), nil
+				}
+				if r.Method != http.MethodPut {
+					t.Fatalf("unexpected request after upload cancellation: %s", r.URL.Path)
+				}
+				puts++
+				if cancelParent {
+					cancel()
+				}
+				<-r.Context().Done()
+				return nil, r.Context().Err()
+			})
+			var result map[string]any
+			err = c.UploadInputAsset(ctx, path, StreamUploadOptions{Filename: "input.txt", ContentType: "text/plain"}, &result)
+			want := context.DeadlineExceeded
+			if cancelParent {
+				want = context.Canceled
+			}
+			if !errors.Is(err, want) || puts != 1 {
+				t.Fatalf("error=%v puts=%d, want %v after one PUT", err, puts, want)
+			}
+		})
+	}
+}
+
+func TestDirectInputAssetUploadReportsSafeTransportErrorKinds(t *testing.T) {
+	for _, tc := range []struct {
+		name, kind string
+		err        error
+	}{
+		{"DNS", "dns", &net.DNSError{Err: "private-network-detail", Name: "private-host"}},
+		{"certificate", "tls", &tls.CertificateVerificationError{Err: errors.New("private-network-detail")}},
+		{"TLS record", "tls", tls.RecordHeaderError{Msg: "private-network-detail"}},
+		{"TLS alert", "tls", tls.AlertError(40)},
+		{"reset", "connection_reset", &net.OpError{Op: "write", Net: "tcp", Err: syscall.ECONNRESET}},
+		{"refused", "connection_refused", &net.OpError{Op: "dial", Net: "tcp", Err: syscall.ECONNREFUSED}},
+		{"timeout", "timeout", context.DeadlineExceeded},
+		{"canceled", "canceled", context.Canceled},
+		{"unknown", "network", errors.New("private-network-detail")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			path, authorization := directUploadFixture(t)
+			var logs bytes.Buffer
+			c, err := New(Config{BaseURL: "https://api.example.invalid/loom/v1", Token: "private-token", Verbose: true, LogWriter: &logs})
+			if err != nil {
+				t.Fatal(err)
+			}
+			c.httpClient.Transport = directUploadRoundTripFunc(func(r *http.Request) (*http.Response, error) {
+				if r.Body != nil {
+					defer r.Body.Close()
+				}
+				if strings.HasSuffix(r.URL.Path, ":initDirectUpload") {
+					return directUploadTestResponse(http.StatusOK, authorization), nil
+				}
+				if r.Method != http.MethodPut {
+					t.Fatalf("unexpected request after failed upload: %s", r.URL.Path)
+				}
+				return nil, &url.Error{Op: "Put", URL: r.URL.String(), Err: tc.err}
+			})
+			var result map[string]any
+			err = c.UploadInputAsset(t.Context(), path, StreamUploadOptions{Filename: "input.txt", ContentType: "text/plain"}, &result)
+			if err == nil || !strings.Contains(err.Error(), "object upload failed ("+tc.kind+")") {
+				t.Fatalf("error=%v, want safe category %s", err, tc.kind)
+			}
+			if !strings.Contains(logs.String(), "object upload failed error="+tc.kind) {
+				t.Fatalf("missing safe failure category in logs: %s", logs.String())
+			}
+			for _, secret := range []string{"private-token", "private-signature", "private-ticket", "private-object", "private-network-detail", "private-host", "storage.example.invalid"} {
+				if strings.Contains(err.Error()+logs.String(), secret) {
+					t.Fatal("transport failure leaked sensitive data")
+				}
+			}
+		})
+	}
+}
 
 func TestDirectInputAssetUploadSeparatesCredentialsAndRetriesCompletion(t *testing.T) {
 	for _, retryStatus := range []int{429, 503} {

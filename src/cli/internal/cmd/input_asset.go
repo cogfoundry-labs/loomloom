@@ -16,7 +16,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const defaultInputAssetUploadTimeout = 65 * time.Minute
+const defaultInputAssetUploadTimeout = client.DefaultInputAssetUploadTimeout
 
 type uploadInputAssetResponse struct {
 	InputAssetID string          `json:"inputAssetId"`
