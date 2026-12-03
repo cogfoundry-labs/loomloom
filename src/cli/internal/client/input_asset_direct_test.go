@@ -6,6 +6,7 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -44,6 +45,66 @@ func directUploadFixture(t *testing.T) (string, string) {
 
 func directUploadTestResponse(status int, body string) *http.Response {
 	return &http.Response{StatusCode: status, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(body))}
+}
+
+func TestDirectInputAssetUploadSizeLimits(t *testing.T) {
+	for _, tc := range []struct {
+		name, mime string
+		size       int64
+		limitMiB   int
+	}{
+		{"audio above old limit", "audio/mpeg", (10 << 20) + 1, 0},
+		{"20 MiB audio", "audio/wav", 20 << 20, 0},
+		{"50 MiB audio", "audio/mp4", 50 << 20, 0},
+		{"audio too large", "audio/ogg", (50 << 20) + 1, 50},
+		{"image too large", "image/png", (10 << 20) + 1, 10},
+		{"video too large", "video/mp4", (200 << 20) + 1, 200},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "input")
+			if err := os.WriteFile(path, nil, 0600); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Truncate(path, tc.size); err != nil {
+				t.Fatal(err)
+			}
+			c, err := New(Config{BaseURL: "https://api.example.invalid/loom/v1"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			calls := 0
+			c.httpClient.Transport = directUploadRoundTripFunc(func(r *http.Request) (*http.Response, error) {
+				calls++
+				defer r.Body.Close()
+				if tc.limitMiB != 0 || r.URL.Path != "/loom/v1/inputAssets:initDirectUpload" {
+					t.Fatalf("unexpected request: %s", r.URL.Path)
+				}
+				var metadata struct {
+					SizeBytes int64  `json:"sizeBytes"`
+					MIMEType  string `json:"mimeType"`
+				}
+				if err := json.NewDecoder(r.Body).Decode(&metadata); err != nil {
+					t.Fatal(err)
+				}
+				if metadata.SizeBytes != tc.size || metadata.MIMEType != tc.mime {
+					t.Fatalf("unexpected metadata: %+v", metadata)
+				}
+				return directUploadTestResponse(http.StatusBadRequest, `{"error":"fixture stops after size validation"}`), nil
+			})
+			err = c.UploadInputAsset(context.Background(), path, StreamUploadOptions{Filename: "input", ContentType: tc.mime}, nil)
+			if tc.limitMiB != 0 {
+				want := fmt.Sprintf("input file exceeds %d MiB limit", tc.limitMiB)
+				if err == nil || err.Error() != want || calls != 0 {
+					t.Fatalf("error=%v requests=%d, want %q without a request", err, calls, want)
+				}
+			} else {
+				var response RequestError
+				if calls != 1 || !errors.As(err, &response) || response.StatusCode != http.StatusBadRequest {
+					t.Fatalf("error=%v requests=%d, expected the init fixture response", err, calls)
+				}
+			}
+		})
+	}
 }
 
 func TestDirectInputAssetUploadUsesPhaseDeadlinesWithoutChangingOtherRequests(t *testing.T) {

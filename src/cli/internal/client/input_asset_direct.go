@@ -54,6 +54,8 @@ func (c *Client) UploadInputAsset(ctx context.Context, path string, opts StreamU
 	limit := int64(10 << 20)
 	if strings.HasPrefix(opts.ContentType, "video/") {
 		limit = 200 << 20
+	} else if strings.HasPrefix(opts.ContentType, "audio/") {
+		limit = 50 << 20
 	}
 	if info.Size() > limit {
 		return fmt.Errorf("input file exceeds %d MiB limit", limit>>20)
