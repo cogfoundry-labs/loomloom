@@ -45,9 +45,11 @@ These flags are available to LoomLoom subcommands:
 |---|---|
 | `--server <url>` / `-s` | Use the specified LoomLoom Server for this command. |
 | `--token <token>` / `-t` | Use the specified Bearer Token for authentication. Treat tokens as sensitive credentials. |
-| `--timeout <duration>` | Set the per-request HTTP timeout. The default is `30s`. |
+| `--timeout <duration>` | Set the per-request HTTP timeout. The default is `30s`; `input-asset upload` defaults to `65m` unless explicitly overridden. |
 | `--output text|json` / `-o` | Select text or JSON output. The default is `text`. |
 | `--verbose` / `-v` | Write diagnostic logs to stderr. |
+
+`input-asset upload` also uses `--timeout` as the overall command deadline; authorization and completion requests have shorter limits. For direct object-storage network failures, `--verbose` reports an error category such as `timeout`, `dns`, `tls`, or `connection_reset` without printing the signed upload URL.
 
 `loomloom --version` prints the CLI version and exits.
 

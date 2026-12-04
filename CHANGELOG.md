@@ -79,6 +79,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   loopback-only Registry fixture for offline distribution tests. CI and
   publication use the same pinned npm version and retain the security audit.
 
+## [0.9.0-beta.1] - 2026-12-04
+
+### Added
+- `loomloom input-asset upload` sends files directly to object storage when
+  the server supports direct upload, then registers the asset for use in task
+  inputs. It falls back to streaming when the server does not support direct
+  upload or has disabled it.
+
+### Fixed
+- Input uploads accept audio files up to 50 MiB. The limits for video and
+  other files are 200 MiB and 10 MiB, respectively.
+- Direct uploads apply timeouts to each network phase, retry transient
+  registration failures with backoff, and keep signed upload URLs out of
+  transport errors.
+
 ## [0.8.0-beta.2] - 2026-11-19
 
 ### Added
@@ -227,6 +242,7 @@ Initial release.
 - Market pricing shown in user-facing money units.
 
 [Unreleased]: https://github.com/cogfoundry-labs/loomloom/compare/v0.3.3...HEAD
+[0.9.0-beta.1]: https://github.com/cogfoundry-labs/loomloom/compare/v0.8.0...v0.9.0-beta.1
 [0.8.0-beta.1]: https://github.com/cogfoundry-labs/loomloom/releases/tag/v0.8.0-beta.1
 [0.3.3]: https://github.com/cogfoundry-labs/loomloom/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/cogfoundry-labs/loomloom/compare/v0.3.1...v0.3.2

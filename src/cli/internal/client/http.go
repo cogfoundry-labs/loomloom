@@ -4,17 +4,20 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"crypto/tls"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"mime/multipart"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/cogfoundry-labs/loomloom/src/cli/internal/platform"
@@ -39,6 +42,7 @@ type SuccessMeta struct {
 type RequestError struct {
 	StatusCode int
 	Body       string
+	RetryAfter string
 }
 
 func (e RequestError) Error() string {
@@ -46,12 +50,13 @@ func (e RequestError) Error() string {
 }
 
 type Client struct {
-	baseURL    string
-	token      string
-	httpClient *http.Client
-	verbose    bool
-	logWriter  io.Writer
-	onSuccess  func(SuccessMeta)
+	baseURL                 string
+	token                   string
+	httpClient              *http.Client
+	inputAssetUploadTimeout time.Duration
+	verbose                 bool
+	logWriter               io.Writer
+	onSuccess               func(SuccessMeta)
 }
 
 func New(cfg Config) (*Client, error) {
@@ -60,8 +65,10 @@ func New(cfg Config) (*Client, error) {
 		return nil, err
 	}
 	timeout := cfg.Timeout
+	uploadTimeout := cfg.Timeout
 	if timeout <= 0 {
 		timeout = 30 * time.Second
+		uploadTimeout = DefaultInputAssetUploadTimeout
 	}
 	logWriter := cfg.LogWriter
 	if logWriter == nil {
@@ -84,9 +91,10 @@ func New(cfg Config) (*Client, error) {
 				return nil
 			},
 		},
-		verbose:   cfg.Verbose,
-		logWriter: logWriter,
-		onSuccess: cfg.OnSuccess,
+		inputAssetUploadTimeout: uploadTimeout,
+		verbose:                 cfg.Verbose,
+		logWriter:               logWriter,
+		onSuccess:               cfg.OnSuccess,
 	}, nil
 }
 
@@ -145,6 +153,10 @@ func responseRequestID(resp *http.Response) string {
 }
 
 func transportErrorKind(err error) string {
+	var dnsError *net.DNSError
+	var certificateError *tls.CertificateVerificationError
+	var recordError tls.RecordHeaderError
+	var alertError tls.AlertError
 	switch {
 	case err == nil:
 		return ""
@@ -152,6 +164,14 @@ func transportErrorKind(err error) string {
 		return "timeout"
 	case errors.Is(err, context.Canceled):
 		return "canceled"
+	case errors.As(err, &dnsError):
+		return "dns"
+	case errors.As(err, &certificateError), errors.As(err, &recordError), errors.As(err, &alertError):
+		return "tls"
+	case errors.Is(err, syscall.ECONNRESET):
+		return "connection_reset"
+	case errors.Is(err, syscall.ECONNREFUSED):
+		return "connection_refused"
 	default:
 		return "network"
 	}
@@ -465,7 +485,7 @@ func decodeResponse(resp *http.Response, out any) error {
 		return fmt.Errorf("read response body: %w", err)
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return RequestError{StatusCode: resp.StatusCode, Body: strings.TrimSpace(string(body))}
+		return RequestError{StatusCode: resp.StatusCode, Body: strings.TrimSpace(string(body)), RetryAfter: resp.Header.Get("Retry-After")}
 	}
 	if out == nil || len(body) == 0 {
 		return nil
