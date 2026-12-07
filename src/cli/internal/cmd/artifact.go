@@ -28,6 +28,7 @@ func newArtifactCmd(opts *rootOptions) *cobra.Command {
 
 func newArtifactListCmd(opts *rootOptions) *cobra.Command {
 	var pageSize int
+	var pageToken string
 
 	cmd := &cobra.Command{
 		Use:   "list <run-id>",
@@ -46,6 +47,9 @@ func newArtifactListCmd(opts *rootOptions) *cobra.Command {
 				query.Set("pageSize", fmt.Sprintf("%d", pageSize))
 			}
 
+			if pageToken != "" {
+				query.Set("pageToken", pageToken)
+			}
 			var resp listRunArtifactsResponse
 			if err := httpClient.GetJSONWithQuery(ctx, "/users/me/runs/"+args[0]+"/artifacts", query, &resp); err != nil {
 				return err
@@ -60,6 +64,7 @@ func newArtifactListCmd(opts *rootOptions) *cobra.Command {
 		},
 	}
 	cmd.Flags().IntVar(&pageSize, "page-size", 50, "Page size")
+	cmd.Flags().StringVar(&pageToken, "page-token", "", "Continuation token from the previous page")
 	return cmd
 }
 
@@ -85,19 +90,50 @@ func newArtifactDownloadCmd(opts *rootOptions) *cobra.Command {
 			}
 
 			downloads := make([]map[string]any, 0)
-			ctx, cancel := context.WithTimeout(cmd.Context(), opts.timeout)
-			query := url.Values{}
-			query.Set("pageSize", "200")
-
-			var resp listRunArtifactsResponse
-			err = httpClient.GetJSONWithQuery(ctx, "/users/me/runs/"+args[0]+"/artifacts", query, &resp)
-			cancel()
-			if err != nil {
-				return err
+			artifacts := make([]artifactEntry, 0)
+			seenArtifacts := make(map[string]bool)
+			seenTokens := make(map[string]bool)
+			pageToken := ""
+			totalCount := 0
+			for {
+				query := url.Values{"pageSize": {"200"}}
+				if pageToken != "" {
+					query.Set("pageToken", pageToken)
+				}
+				ctx, cancel := context.WithTimeout(cmd.Context(), opts.timeout)
+				var page listRunArtifactsResponse
+				err := httpClient.GetJSONWithQuery(ctx, "/users/me/runs/"+args[0]+"/artifacts", query, &page)
+				cancel()
+				if err != nil {
+					return fmt.Errorf("artifact listing incomplete after %d items: %w", len(artifacts), err)
+				}
+				if page.TotalCount > totalCount {
+					totalCount = page.TotalCount
+				}
+				for _, artifact := range page.Artifacts {
+					if artifact.ArtifactID == "" {
+						return fmt.Errorf("artifact listing contains an item without an ID")
+					}
+					if !seenArtifacts[artifact.ArtifactID] {
+						artifacts = append(artifacts, artifact)
+						seenArtifacts[artifact.ArtifactID] = true
+					}
+				}
+				if page.NextPageToken == "" {
+					break
+				}
+				if seenTokens[page.NextPageToken] {
+					return fmt.Errorf("artifact listing returned a repeated continuation token")
+				}
+				seenTokens[page.NextPageToken] = true
+				pageToken = page.NextPageToken
+			}
+			if len(artifacts) < totalCount {
+				return fmt.Errorf("artifact listing incomplete: received %d of %d items", len(artifacts), totalCount)
 			}
 
-			filenames := artifactDownloadFilenames(resp.Artifacts)
-			for index, artifact := range resp.Artifacts {
+			filenames := artifactDownloadFilenames(artifacts)
+			for index, artifact := range artifacts {
 				filename := filenames[index]
 				targetPath, err := resolveFilePath(filepath.Join(baseDir, filename), filename)
 				if err != nil {
@@ -134,8 +170,11 @@ func newArtifactDownloadCmd(opts *rootOptions) *cobra.Command {
 			}
 
 			result := map[string]any{
-				"runId":     args[0],
-				"downloads": downloads,
+				"runId":           args[0],
+				"downloads":       downloads,
+				"totalCount":      len(artifacts),
+				"downloadedCount": len(downloads),
+				"skippedCount":    len(artifacts) - len(downloads),
 			}
 			if opts.output == "json" {
 				enc := json.NewEncoder(cmd.OutOrStdout())
@@ -151,6 +190,9 @@ func newArtifactDownloadCmd(opts *rootOptions) *cobra.Command {
 				if _, err := fmt.Fprintf(tw, "%v\t%v\t%v\t%v\t%v\t%v\n", item["artifactId"], item["taskId"], item["stepId"], item["mimeType"], item["path"], item["bytes"]); err != nil {
 					return err
 				}
+			}
+			if skipped := len(artifacts) - len(downloads); skipped > 0 {
+				fmt.Fprintf(cmd.ErrOrStderr(), "%d artifacts skipped: no accessible content\n", skipped)
 			}
 			return tw.Flush()
 		},
