@@ -692,3 +692,50 @@ func TestRunStepExecutionsListsOwnRunNodes(t *testing.T) {
 		t.Fatalf("result=%v", result)
 	}
 }
+
+func TestRunResultRowsSupportsUnifiedOutputsAndDeliverables(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{
+			"outputs": [
+				{"key":"prompt","name":"分镜提示词","type":"text"},
+				{"key":"meta","name":"元数据","type":"json"},
+				{"key":"image","name":"主图","type":"image"}
+			],
+			"items": [
+				{
+					"rowIndex": 0,
+					"status": "completed",
+					"deliverables": [
+						{"id":"val_1","outputKey":"prompt","sourceRowIndex":0,"ordinal":0,"kind":"value","mimeType":"text/plain","inlineText":"scene one"},
+						{"id":"val_2","outputKey":"meta","sourceRowIndex":0,"ordinal":0,"kind":"value","mimeType":"application/json","valueJson":"{\"id\":9007199254740993}"},
+						{"id":"art_1","outputKey":"image","sourceRowIndex":0,"ordinal":0,"kind":"file","mimeType":"image/png","accessUrl":"https://signed.example/a.png?token=secret-sig"}
+					]
+				}
+			],
+			"totalCount": 1
+		}`))
+	}))
+	defer server.Close()
+
+	for _, format := range []string{"json", "text"} {
+		t.Run(format, func(t *testing.T) {
+			opts := &rootOptions{server: server.URL + "/loom/v1", timeout: time.Second, output: format}
+			cmd := newRunResultRowsCmd(opts)
+			var out bytes.Buffer
+			cmd.SetOut(&out)
+			cmd.SetArgs([]string{"run_deliv"})
+			if err := cmd.Execute(); err != nil {
+				t.Fatalf("result-rows (%s) error = %v", format, err)
+			}
+			for _, want := range []string{"prompt", "scene one", "9007199254740993"} {
+				if !strings.Contains(out.String(), want) {
+					t.Fatalf("%s output missing %q: %s", format, want, out.String())
+				}
+			}
+			if format == "text" && strings.Contains(out.String(), "secret-sig") {
+				t.Fatalf("text output leaked signed accessUrl: %s", out.String())
+			}
+		})
+	}
+}

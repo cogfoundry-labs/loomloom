@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"io"
 	"math/big"
-	"mime"
 	"net/http"
 	neturl "net/url"
 	"os"
@@ -174,7 +173,7 @@ type listRunTasksResponse struct {
 type listRunArtifactsResponse struct {
 	Artifacts     []artifactEntry `json:"artifacts"`
 	NextPageToken string          `json:"nextPageToken"`
-	TotalCount    int             `json:"totalCount"`
+	TotalCount    flexInt         `json:"totalCount"`
 }
 
 func (r *listRunArtifactsResponse) UnmarshalJSON(data []byte) error {
@@ -182,7 +181,7 @@ func (r *listRunArtifactsResponse) UnmarshalJSON(data []byte) error {
 		Artifacts     []artifactEntry `json:"artifacts"`
 		Items         []artifactEntry `json:"items"`
 		NextPageToken string          `json:"nextPageToken"`
-		TotalCount    int             `json:"totalCount"`
+		TotalCount    flexInt         `json:"totalCount"`
 	}
 	var parsed alias
 	if err := json.Unmarshal(data, &parsed); err != nil {
@@ -990,8 +989,8 @@ func inferArtifactFilename(artifact artifactEntry) string {
 	if artifact.InlineText != "" {
 		return artifact.ArtifactID + ".txt"
 	}
-	if exts, _ := mime.ExtensionsByType(artifact.MimeType); len(exts) > 0 {
-		return artifact.ArtifactID + exts[0]
+	if ext, ok := staticExtensionForMIME(artifact.MimeType); ok {
+		return artifact.ArtifactID + ext
 	}
 	return artifact.ArtifactID
 }

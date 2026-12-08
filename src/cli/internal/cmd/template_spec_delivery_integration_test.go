@@ -23,11 +23,8 @@ import (
 // retained fixtures can be inspected; Public API has no template delete route.
 func TestTemplateSpecDeliveryIntegration(t *testing.T) {
 	server, token := os.Getenv("LOOMLOOM_DELIVERY_TEST_SERVER"), os.Getenv("LOOMLOOM_DELIVERY_TEST_TOKEN")
-	if server == "" && token == "" {
-		t.Skip("live delivery authoring test is opt-in")
-	}
-	if server == "" || token == "" {
-		t.Fatal("both delivery test server and token are required")
+	if server == "" || token == "" || os.Getenv("LOOMLOOM_DELIVERY_TEST_RUN_ID") != "" {
+		t.Skip("live delivery authoring test is opt-in (requires LOOMLOOM_DELIVERY_TEST_SERVER and LOOMLOOM_DELIVERY_TEST_TOKEN without LOOMLOOM_DELIVERY_TEST_RUN_ID)")
 	}
 	opts := &rootOptions{server: server, token: token, output: "json", timeout: 60 * time.Second}
 	run := func(command *cobra.Command, args ...string) (map[string]any, error) {
@@ -81,15 +78,15 @@ func TestTemplateSpecDeliveryIntegration(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	// Fail on authentication/capability errors before creating remote fixtures.
+	// Mandatory deliveryOutputs gate: v2 specs without deliveryOutputs must be rejected.
 	delete(spec, "deliveryOutputs")
 	write()
-	oldCheck := must(newTemplateSpecCheckCmd(opts), path)
+	expectRejected(newTemplateSpecCheckCmd(opts), path)
 	spec["deliveryOutputs"] = declaration
 	write()
 	newCheck := must(newTemplateSpecCheckCmd(opts), path)
-	if oldCheck["definitionHash"] == nil || newCheck["definitionHash"] == nil || oldCheck["definitionHash"] == newCheck["definitionHash"] {
-		t.Fatal("delivery declaration did not change definition hash")
+	if newCheck["definitionHash"] == nil {
+		t.Fatal("delivery declaration check omitted definitionHash")
 	}
 	items := declaration.(map[string]any)["items"].([]any)
 	invalid := map[string]any{
@@ -125,77 +122,57 @@ func TestTemplateSpecDeliveryIntegration(t *testing.T) {
 		}
 		return result
 	}
-	for _, declared := range []bool{false, true} {
-		spec["meta"].(map[string]any)["name"] = fmt.Sprintf("CLI delivery regression %s declared=%t", time.Now().UTC().Format("20060102T150405.000000000"), declared)
-		var want any
-		if declared {
-			want = declaration
-			spec["deliveryOutputs"] = want
-		} else {
-			delete(spec, "deliveryOutputs")
-		}
-		write()
-		created := must(newTemplateSpecCreateCmd(opts), path)
-		templateID, ok := created["templateId"].(string)
-		if !ok || templateID == "" {
-			t.Fatal("create omitted templateId")
-		}
-		versionID, ok := created["versionId"].(string)
-		if !ok || versionID == "" {
-			t.Fatal("create omitted versionId")
-		}
-		t.Logf("created dedicated fixture template=%s version=%s declared=%t", templateID, versionID, declared)
-		exported := read(templateID, versionID, want)
-		// Edit an exported spec, then save a new version with a different declaration.
-		var edited map[string]any
-		data, err := json.Marshal(exported)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := json.Unmarshal(data, &edited); err != nil {
-			t.Fatal(err)
-		}
-		if declared {
-			edited["deliveryOutputs"].(map[string]any)["items"].([]any)[0].(map[string]any)["label"] = "最终结果文件"
-		} else {
-			edited["deliveryOutputs"] = declaration
-		}
-		spec = edited
-		write()
-		updated := must(newTemplateSpecCreateVersionCmd(opts), templateID, path)
-		nextID, ok := updated["versionId"].(string)
-		if !ok || nextID == "" || nextID == versionID {
-			t.Fatal("new immutable version ID missing")
-		}
-		wantUpdated := spec["deliveryOutputs"]
-		read(templateID, nextID, wantUpdated)
-		read(templateID, versionID, want)
-		details := must(newTemplateSpecGetCmd(opts), templateID)
-		if details["latestVersionId"] != nextID || details["publishedVersionId"] != nextID {
-			t.Fatal("latest/published version pointers differ from newly saved version")
-		}
-		// Server validation must reject bad saves without appending a version.
-		before := must(newTemplateSpecVersionsCmd(opts), templateID)
-		spec["deliveryOutputs"] = invalid["missing-port"]
-		write()
-		expectRejected(newTemplateSpecCreateVersionCmd(opts), templateID, path)
-		after := must(newTemplateSpecVersionsCmd(opts), templateID)
-		if !reflect.DeepEqual(before, after) {
-			t.Fatal("failed validation changed version list")
-		}
-		// Removing an optional declaration affects only another new version.
-		spec = read(templateID, nextID, wantUpdated)
-		delete(spec, "deliveryOutputs")
-		write()
-		removed := must(newTemplateSpecCreateVersionCmd(opts), templateID, path)
-		removedID, ok := removed["versionId"].(string)
-		if !ok || removedID == "" || removedID == nextID {
-			t.Fatal("removal did not create an immutable version")
-		}
-		read(templateID, removedID, nil)
-		read(templateID, nextID, wantUpdated)
-		t.Logf("verified export/edit/new-version/history and rejection without mutation: template=%s newVersion=%s", templateID, nextID)
+	spec["meta"].(map[string]any)["name"] = fmt.Sprintf("CLI delivery regression %s", time.Now().UTC().Format("20060102T150405.000000000"))
+	spec["deliveryOutputs"] = declaration
+	write()
+	created := must(newTemplateSpecCreateCmd(opts), path)
+	templateID, ok := created["templateId"].(string)
+	if !ok || templateID == "" {
+		t.Fatal("create omitted templateId")
 	}
+	versionID, ok := created["versionId"].(string)
+	if !ok || versionID == "" {
+		t.Fatal("create omitted versionId")
+	}
+	t.Logf("created dedicated fixture template=%s version=%s", templateID, versionID)
+	exported := read(templateID, versionID, declaration)
+	var edited map[string]any
+	data, err := json.Marshal(exported)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &edited); err != nil {
+		t.Fatal(err)
+	}
+	edited["deliveryOutputs"].(map[string]any)["items"].([]any)[0].(map[string]any)["label"] = "最终结果文件"
+	spec = edited
+	write()
+	updated := must(newTemplateSpecCreateVersionCmd(opts), templateID, path)
+	nextID, ok := updated["versionId"].(string)
+	if !ok || nextID == "" || nextID == versionID {
+		t.Fatal("new immutable version ID missing")
+	}
+	wantUpdated := spec["deliveryOutputs"]
+	read(templateID, nextID, wantUpdated)
+	read(templateID, versionID, declaration)
+	details := must(newTemplateSpecGetCmd(opts), templateID)
+	if details["latestVersionId"] != nextID || details["publishedVersionId"] != nextID {
+		t.Fatal("latest/published version pointers differ from newly saved version")
+	}
+	// Server validation must reject bad saves and missing deliveryOutputs without appending a version.
+	before := must(newTemplateSpecVersionsCmd(opts), templateID)
+	spec["deliveryOutputs"] = invalid["missing-port"]
+	write()
+	expectRejected(newTemplateSpecCreateVersionCmd(opts), templateID, path)
+	delete(spec, "deliveryOutputs")
+	write()
+	expectRejected(newTemplateSpecCreateVersionCmd(opts), templateID, path)
+	after := must(newTemplateSpecVersionsCmd(opts), templateID)
+	if !reflect.DeepEqual(before, after) {
+		t.Fatal("failed validation changed version list")
+	}
+	read(templateID, nextID, wantUpdated)
+	t.Logf("verified export/edit/new-version/history and rejection without mutation: template=%s newVersion=%s", templateID, nextID)
 }
 
 // Run an explicitly supplied, dedicated delivery fixture. These extra variables
@@ -253,6 +230,8 @@ func TestTemplateSpecDeliveryExecutionIntegration(t *testing.T) {
 	if !bytes.HasPrefix(data, []byte("PK")) {
 		t.Fatal("result workbook is not an XLSX archive")
 	}
+	run(newOutputListCmd(opts), runID)
+	run(newOutputDownloadCmd(opts), runID, "--output-dir", filepath.Join(t.TempDir(), "outputs"))
 	run(newArtifactListCmd(opts), runID)
 	run(newArtifactDownloadCmd(opts), runID, "--output-dir", filepath.Join(t.TempDir(), "artifacts"))
 }

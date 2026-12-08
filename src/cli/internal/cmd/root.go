@@ -109,6 +109,7 @@ func NewRootCmd() *cobra.Command {
 		newTemplateCmd(opts),
 		newTemplateSpecCmd(opts),
 		newSkillCmd(opts),
+		newOutputCmd(opts),
 		newArtifactCmd(opts),
 		newServerCmd(opts),
 	)
@@ -116,6 +117,9 @@ func NewRootCmd() *cobra.Command {
 }
 
 func writeStableUpdateNotice(cmd *cobra.Command, opts *rootOptions) {
+	if _, ok := deliveryLoopbackTestServer(); ok {
+		return
+	}
 	if opts.output != "text" || cmd.Name() == "doctor" || envBool("LOOMLOOM_NO_UPDATE_CHECK") {
 		return
 	}
@@ -149,7 +153,31 @@ func newHTTPClientWithVerification(opts *rootOptions, allowUnverified bool) (*cl
 	})
 }
 
+func deliveryLoopbackTestServer() (string, bool) {
+	raw := strings.TrimSpace(os.Getenv("LOOMLOOM_DELIVERY_TEST_SERVER"))
+	if raw == "" || !platform.IsLoopbackServer(raw) {
+		return "", false
+	}
+	normalized, err := platform.NormalizeServer(raw)
+	if err != nil {
+		return "", false
+	}
+	return normalized, true
+}
+
+func isDeliveryLoopbackTarget(server string) bool {
+	loopbackServer, ok := deliveryLoopbackTestServer()
+	if !ok {
+		return false
+	}
+	normalized, err := platform.NormalizeServer(server)
+	return err == nil && normalized == loopbackServer
+}
+
 func configuredServer() string {
+	if loopbackServer, ok := deliveryLoopbackTestServer(); ok {
+		return loopbackServer
+	}
 	state := platform.LoadState()
 	if active, ok := state.ActiveProfile(); ok {
 		return active.Server
@@ -164,6 +192,14 @@ func configuredServer() string {
 }
 
 func configuredToken(server string) (string, string, error) {
+	if isDeliveryLoopbackTarget(server) {
+		if value := strings.TrimSpace(os.Getenv("LOOMLOOM_DELIVERY_TEST_TOKEN")); value != "" {
+			return value, "LOOMLOOM_DELIVERY_TEST_TOKEN", nil
+		}
+		if value := strings.TrimSpace(os.Getenv("LOOMLOOM_TOKEN")); value != "" {
+			return value, "LOOMLOOM_TOKEN", nil
+		}
+	}
 	state := platform.LoadState()
 	if profile, ok := state.FindProfile(server); ok {
 		if strings.TrimSpace(profile.TokenEnv) != "" {

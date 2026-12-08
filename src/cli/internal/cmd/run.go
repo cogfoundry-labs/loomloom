@@ -478,7 +478,8 @@ type runResultRow struct {
 	Error        string                  `json:"error"`
 	ErrorMessage string                  `json:"errorMessage"`
 	InputJSON    string                  `json:"inputJson"`
-	Artifacts    []runResultRowArtifact  `json:"artifacts"`
+	Deliverables []deliverableItem       `json:"deliverables,omitempty"`
+	Artifacts    []runResultRowArtifact  `json:"artifacts,omitempty"`
 	Values       []runResultRowValue     `json:"values,omitempty"`
 	Loops        []runResultRowLoop      `json:"loops,omitempty"`
 	StepErrors   []runResultRowStepError `json:"stepErrors,omitempty"`
@@ -511,22 +512,25 @@ type runResultRowStepError struct {
 }
 
 type listRunResultRowsResponse struct {
-	Rows          []runResultRow `json:"rows"`
-	NextPageToken string         `json:"nextPageToken"`
-	TotalCount    int            `json:"totalCount"`
+	Outputs       []deliverableSlot `json:"outputs,omitempty"`
+	Rows          []runResultRow    `json:"rows"`
+	NextPageToken string            `json:"nextPageToken"`
+	TotalCount    int               `json:"totalCount"`
 }
 
 func (r *listRunResultRowsResponse) UnmarshalJSON(data []byte) error {
 	type alias struct {
-		Rows          []runResultRow `json:"rows"`
-		Items         []runResultRow `json:"items"`
-		NextPageToken string         `json:"nextPageToken"`
-		TotalCount    int            `json:"totalCount"`
+		Outputs       []deliverableSlot `json:"outputs"`
+		Rows          []runResultRow    `json:"rows"`
+		Items         []runResultRow    `json:"items"`
+		NextPageToken string            `json:"nextPageToken"`
+		TotalCount    flexInt           `json:"totalCount"`
 	}
 	var parsed alias
 	if err := json.Unmarshal(data, &parsed); err != nil {
 		return err
 	}
+	r.Outputs = parsed.Outputs
 	r.Rows = parsed.Rows
 	if len(r.Rows) == 0 {
 		r.Rows = parsed.Items
@@ -537,7 +541,7 @@ func (r *listRunResultRowsResponse) UnmarshalJSON(data []byte) error {
 		}
 	}
 	r.NextPageToken = parsed.NextPageToken
-	r.TotalCount = parsed.TotalCount
+	r.TotalCount = int(parsed.TotalCount)
 	return nil
 }
 
@@ -599,7 +603,11 @@ func newRunResultRowsCmd(opts *rootOptions) *cobra.Command {
 				for _, step := range row.StepErrors {
 					errors = append(errors, fmt.Sprintf("%s:%s %s %s", step.StepID, step.Status, step.ErrorCode, step.ErrorMessage))
 				}
-				if _, err := fmt.Fprintf(tw, "%d\t%s\t%d\t%s\t%s\t%s\t%s\n", row.RowIndex, oneLine(row.Status), len(row.Artifacts), runResultPreview(row), oneLine(strings.Join(loops, " | ")), oneLine(strings.Join(errors, " | ")), oneLine(input)); err != nil {
+				itemCount := len(row.Artifacts)
+				if itemCount == 0 && len(row.Deliverables) > 0 {
+					itemCount = len(row.Deliverables)
+				}
+				if _, err := fmt.Fprintf(tw, "%d\t%s\t%d\t%s\t%s\t%s\t%s\n", row.RowIndex, oneLine(row.Status), itemCount, runResultPreview(row), oneLine(strings.Join(loops, " | ")), oneLine(strings.Join(errors, " | ")), oneLine(input)); err != nil {
 					return err
 				}
 			}
@@ -616,6 +624,34 @@ func newRunResultRowsCmd(opts *rootOptions) *cobra.Command {
 }
 
 func runResultPreview(row runResultRow) string {
+	if len(row.Deliverables) > 0 {
+		parts := make([]string, 0, len(row.Deliverables))
+		hasAccessURL := false
+		for _, item := range row.Deliverables {
+			prefix := ""
+			if strings.TrimSpace(item.OutputKey) != "" {
+				prefix = strings.TrimSpace(item.OutputKey) + "="
+			}
+			switch {
+			case strings.TrimSpace(item.InlineText) != "":
+				parts = append(parts, prefix+oneLine(item.InlineText))
+			case item.hasValueJSON:
+				parts = append(parts, prefix+oneLine(item.ValueJSON))
+			case strings.TrimSpace(item.AccessURL) != "":
+				hasAccessURL = true
+			}
+		}
+		if len(parts) > 0 {
+			preview := strings.Join(parts, " | ")
+			if len(preview) > 160 {
+				return preview[:157] + "..."
+			}
+			return preview
+		}
+		if hasAccessURL {
+			return "download_url_available"
+		}
+	}
 	if len(row.Values) > 0 {
 		values := make([]string, 0, len(row.Values))
 		for _, value := range row.Values {
