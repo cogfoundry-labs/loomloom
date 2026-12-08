@@ -11,15 +11,21 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
 
 func TestOutputListSendsScopeRawJsonAndPageToken(t *testing.T) {
-	var gotPath, gotQuery string
+	var (
+		mu                sync.Mutex
+		gotPath, gotQuery string
+	)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
 		gotPath = r.URL.Path
 		gotQuery = r.URL.RawQuery
+		mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{
 			"items": [
@@ -61,12 +67,15 @@ func TestOutputListSendsScopeRawJsonAndPageToken(t *testing.T) {
 	if err := cmd.Execute(); err != nil {
 		t.Fatalf("output list json error = %v", err)
 	}
-	if gotPath != "/loom/v1/users/me/runs/run-42/outputs" {
-		t.Fatalf("path=%q want outputs endpoint", gotPath)
+	mu.Lock()
+	firstPath, firstQuery := gotPath, gotQuery
+	mu.Unlock()
+	if firstPath != "/loom/v1/users/me/runs/run-42/outputs" {
+		t.Fatalf("path=%q want outputs endpoint", firstPath)
 	}
 	for _, want := range []string{"outputScope=all", "valueEncoding=rawJson", "pageSize=25", "pageToken=cursor-1"} {
-		if !strings.Contains(gotQuery, want) {
-			t.Fatalf("query=%q missing %q", gotQuery, want)
+		if !strings.Contains(firstQuery, want) {
+			t.Fatalf("query=%q missing %q", firstQuery, want)
 		}
 	}
 	var decoded listRunOutputsResponse
@@ -92,8 +101,11 @@ func TestOutputListSendsScopeRawJsonAndPageToken(t *testing.T) {
 	if err := textCmd.Execute(); err != nil {
 		t.Fatalf("output list text error = %v", err)
 	}
-	if !strings.Contains(gotQuery, "outputScope=results") || !strings.Contains(gotQuery, "pageSize=50") {
-		t.Fatalf("default query=%q missing outputScope=results or pageSize=50", gotQuery)
+	mu.Lock()
+	secondQuery := gotQuery
+	mu.Unlock()
+	if !strings.Contains(secondQuery, "outputScope=results") || !strings.Contains(secondQuery, "pageSize=50") {
+		t.Fatalf("default query=%q missing outputScope=results or pageSize=50", secondQuery)
 	}
 	if strings.Contains(textOut.String(), "sig=secret-token") {
 		t.Fatalf("text output leaked signed URL: %s", textOut.String())
@@ -316,14 +328,14 @@ func TestOutputDownloadMixedMultiPageCounts(t *testing.T) {
 	for _, totalItems := range []int{200, 201, 350} {
 		t.Run(fmt.Sprintf("items=%d", totalItems), func(t *testing.T) {
 			var (
-				server      *httptest.Server
+				mu          sync.Mutex
 				items       []map[string]any
 				blobs       map[string][]byte
 				expected    []expectedDeliverableFile
 				pageQueries []string
 			)
 
-			server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if data, ok := blobs[r.URL.Path]; ok {
 					w.WriteHeader(http.StatusOK)
 					_, _ = w.Write(data)
@@ -333,7 +345,9 @@ func TestOutputDownloadMixedMultiPageCounts(t *testing.T) {
 					http.NotFound(w, r)
 					return
 				}
+				mu.Lock()
 				pageQueries = append(pageQueries, r.URL.RawQuery)
+				mu.Unlock()
 				q := r.URL.Query()
 				if q.Get("outputScope") != "results" || q.Get("valueEncoding") != "rawJson" || q.Get("pageSize") != "200" {
 					t.Errorf("unexpected query params: %s", r.URL.RawQuery)
@@ -366,9 +380,10 @@ func TestOutputDownloadMixedMultiPageCounts(t *testing.T) {
 					"failedRowCount":     0,
 				})
 			}))
+			baseURL := "http://" + server.Listener.Addr().String()
+			items, blobs, expected = buildMixedDeliverableDataset(baseURL, totalItems)
+			server.Start()
 			defer server.Close()
-
-			items, blobs, expected = buildMixedDeliverableDataset(server.URL, totalItems)
 
 			outDir := filepath.Join(t.TempDir(), "deliverables")
 			opts := &rootOptions{server: server.URL + "/loom/v1", timeout: 5 * time.Second, output: "json"}
@@ -386,8 +401,11 @@ func TestOutputDownloadMixedMultiPageCounts(t *testing.T) {
 			}
 
 			wantPages := (totalItems + 199) / 200
-			if len(pageQueries) != wantPages {
-				t.Fatalf("pages=%d want %d (queries=%v)", len(pageQueries), wantPages, pageQueries)
+			mu.Lock()
+			gotQueries := append([]string(nil), pageQueries...)
+			mu.Unlock()
+			if len(gotQueries) != wantPages {
+				t.Fatalf("pages=%d want %d (queries=%v)", len(gotQueries), wantPages, gotQueries)
 			}
 
 			var result struct {
@@ -576,11 +594,17 @@ func TestOutputDownloadFailClosedGates(t *testing.T) {
 		{
 			name: "duplicate-id-across-pages",
 			handler: func(_ string) http.HandlerFunc {
-				calls := 0
+				var (
+					mu    sync.Mutex
+					calls int
+				)
 				return func(w http.ResponseWriter, _ *http.Request) {
+					mu.Lock()
 					calls++
+					callNum := calls
+					mu.Unlock()
 					next := ""
-					if calls == 1 {
+					if callNum == 1 {
 						next = "page-2"
 					}
 					w.Header().Set("Content-Type", "application/json")
@@ -658,14 +682,12 @@ func TestOutputDownloadFailClosedGates(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			var (
-				srv     *httptest.Server
-				handler http.HandlerFunc
-			)
-			srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			var handler http.HandlerFunc
+			srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				handler(w, r)
 			}))
-			handler = tc.handler(srv.URL)
+			handler = tc.handler("http://" + srv.Listener.Addr().String())
+			srv.Start()
 			defer srv.Close()
 
 			outDir := filepath.Join(t.TempDir(), "should-not-commit")
@@ -695,8 +717,8 @@ func TestOutputDownloadFailClosedGates(t *testing.T) {
 }
 
 func TestOutputDownloadAllowIncompleteSavesReadyItemsAndReportsCounts(t *testing.T) {
-	var server *httptest.Server
-	server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	var baseURL string
+	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/ok.png":
 			_, _ = w.Write([]byte("PNG_OK"))
@@ -715,11 +737,13 @@ func TestOutputDownloadAllowIncompleteSavesReadyItemsAndReportsCounts(t *testing
 				"collectionComplete": false,
 				"runStatus": "partially_failed",
 				"failedRowCount": 2
-			}`, server.URL+"/ok.png", server.URL+"/broken.png")
+			}`, baseURL+"/ok.png", baseURL+"/broken.png")
 		default:
 			http.NotFound(w, r)
 		}
 	}))
+	baseURL = "http://" + server.Listener.Addr().String()
+	server.Start()
 	defer server.Close()
 
 	outDir := filepath.Join(t.TempDir(), "partial-out")
@@ -778,13 +802,13 @@ func TestOutputDownloadRealBinaryWithLoopbackHook(t *testing.T) {
 	binPath := buildTestLoomLoomBinary(t)
 
 	var (
-		server   *httptest.Server
+		mu       sync.Mutex
 		items    []map[string]any
 		blobs    map[string][]byte
 		expected []expectedDeliverableFile
 		gotAuth  string
 	)
-	server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if data, ok := blobs[r.URL.Path]; ok {
 			_, _ = w.Write(data)
 			return
@@ -793,7 +817,9 @@ func TestOutputDownloadRealBinaryWithLoopbackHook(t *testing.T) {
 			http.NotFound(w, r)
 			return
 		}
+		mu.Lock()
 		gotAuth = r.Header.Get("Authorization")
+		mu.Unlock()
 		offset := 0
 		if tok := r.URL.Query().Get("pageToken"); tok != "" {
 			offset, _ = strconv.Atoi(strings.TrimPrefix(tok, "cursor_"))
@@ -813,9 +839,10 @@ func TestOutputDownloadRealBinaryWithLoopbackHook(t *testing.T) {
 			"failedRowCount":     0,
 		})
 	}))
+	baseURL := "http://" + server.Listener.Addr().String()
+	items, blobs, expected = buildMixedDeliverableDataset(baseURL, 350)
+	server.Start()
 	defer server.Close()
-
-	items, blobs, expected = buildMixedDeliverableDataset(server.URL, 350)
 
 	cleanHome := t.TempDir()
 	outDir := filepath.Join(t.TempDir(), "bin-350")
@@ -834,8 +861,11 @@ func TestOutputDownloadRealBinaryWithLoopbackHook(t *testing.T) {
 	if err := cmd.Run(); err != nil {
 		t.Fatalf("real binary failed: %v\nstdout=%s\nstderr=%s", err, stdout.String(), stderr.String())
 	}
-	if gotAuth != "Bearer loopback-token-xyz" {
-		t.Fatalf("Authorization=%q want Bearer loopback-token-xyz", gotAuth)
+	mu.Lock()
+	authHeader := gotAuth
+	mu.Unlock()
+	if authHeader != "Bearer loopback-token-xyz" {
+		t.Fatalf("Authorization=%q want Bearer loopback-token-xyz", authHeader)
 	}
 	for _, exp := range expected {
 		data, err := os.ReadFile(filepath.Join(outDir, exp.filename))

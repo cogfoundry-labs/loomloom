@@ -10,16 +10,22 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
 
 func TestArtifactListSupportsPageSizeAndPageToken(t *testing.T) {
-	var requestedPath string
-	var requestedQuery string
+	var (
+		mu             sync.Mutex
+		requestedPath  string
+		requestedQuery string
+	)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
 		requestedPath = r.URL.Path
 		requestedQuery = r.URL.RawQuery
+		mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"artifacts":[],"nextPageToken":"tok-2","totalCount":0}`))
 	}))
@@ -33,11 +39,14 @@ func TestArtifactListSupportsPageSizeAndPageToken(t *testing.T) {
 	if err := cmd.Execute(); err != nil {
 		t.Fatalf("artifact list command error = %v", err)
 	}
-	if requestedPath != "/loom/v1/users/me/runs/run-1/artifacts" {
-		t.Fatalf("path=%q want artifacts endpoint", requestedPath)
+	mu.Lock()
+	gotPath, gotQuery := requestedPath, requestedQuery
+	mu.Unlock()
+	if gotPath != "/loom/v1/users/me/runs/run-1/artifacts" {
+		t.Fatalf("path=%q want artifacts endpoint", gotPath)
 	}
-	if requestedQuery != "pageSize=5&pageToken=tok-1" {
-		t.Fatalf("query=%q want pageSize=5&pageToken=tok-1", requestedQuery)
+	if gotQuery != "pageSize=5&pageToken=tok-1" {
+		t.Fatalf("query=%q want pageSize=5&pageToken=tok-1", gotQuery)
 	}
 }
 
@@ -79,9 +88,12 @@ func TestArtifactDownloadRejectsUnsupportedFilterFlags(t *testing.T) {
 
 func TestArtifactDownloadMultiPageAndCrossPageCollisionFreeFilenames(t *testing.T) {
 	const totalArtifacts = 250
-	var requestedQueries []string
-	var server *httptest.Server
-	server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	var (
+		mu               sync.Mutex
+		requestedQueries []string
+		baseURL          string
+	)
+	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.Path, "/blob/") {
 			_, _ = w.Write([]byte("content-" + strings.TrimPrefix(r.URL.Path, "/blob/")))
 			return
@@ -90,7 +102,9 @@ func TestArtifactDownloadMultiPageAndCrossPageCollisionFreeFilenames(t *testing.
 			http.NotFound(w, r)
 			return
 		}
+		mu.Lock()
 		requestedQueries = append(requestedQueries, r.URL.RawQuery)
+		mu.Unlock()
 		offset := 0
 		if tok := r.URL.Query().Get("pageToken"); tok != "" {
 			var err error
@@ -108,7 +122,7 @@ func TestArtifactDownloadMultiPageAndCrossPageCollisionFreeFilenames(t *testing.
 			pageItems = append(pageItems, map[string]any{
 				"artifactId": id,
 				"mimeType":   "video/mp4",
-				"accessUrl":  fmt.Sprintf("%s/blob/%s/0000.mp4", server.URL, id),
+				"accessUrl":  fmt.Sprintf("%s/blob/%s/0000.mp4", baseURL, id),
 			})
 		}
 		next := ""
@@ -122,6 +136,8 @@ func TestArtifactDownloadMultiPageAndCrossPageCollisionFreeFilenames(t *testing.
 			"totalCount":    totalArtifacts,
 		})
 	}))
+	baseURL = "http://" + server.Listener.Addr().String()
+	server.Start()
 	defer server.Close()
 
 	outputDir := filepath.Join(t.TempDir(), "artifacts")
@@ -134,8 +150,11 @@ func TestArtifactDownloadMultiPageAndCrossPageCollisionFreeFilenames(t *testing.
 	if err := cmd.Execute(); err != nil {
 		t.Fatalf("artifact download command error = %v", err)
 	}
-	if len(requestedQueries) != 2 || requestedQueries[0] != "pageSize=200" || requestedQueries[1] != "pageSize=200&pageToken=200" {
-		t.Fatalf("queries=%v want 2 pages", requestedQueries)
+	mu.Lock()
+	gotQueries := append([]string(nil), requestedQueries...)
+	mu.Unlock()
+	if len(gotQueries) != 2 || gotQueries[0] != "pageSize=200" || gotQueries[1] != "pageSize=200&pageToken=200" {
+		t.Fatalf("queries=%v want 2 pages", gotQueries)
 	}
 	entries, err := os.ReadDir(outputDir)
 	if err != nil {
@@ -159,8 +178,8 @@ func TestArtifactDownloadMultiPageAndCrossPageCollisionFreeFilenames(t *testing.
 }
 
 func TestArtifactDownloadPreservesArtifactsWithDuplicateRemoteFilenames(t *testing.T) {
-	var server *httptest.Server
-	server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	var baseURL string
+	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/loom/v1/users/me/runs/run-1/artifacts":
 			w.Header().Set("Content-Type", "application/json")
@@ -169,7 +188,7 @@ func TestArtifactDownloadPreservesArtifactsWithDuplicateRemoteFilenames(t *testi
 					{"artifactId":"artifact-1","mimeType":"video/mp4","accessUrl":%q},
 					{"artifactId":"artifact-2","mimeType":"video/mp4","accessUrl":%q}
 				]
-			}`, server.URL+"/task-1/0000.mp4", server.URL+"/task-2/0000.mp4")
+			}`, baseURL+"/task-1/0000.mp4", baseURL+"/task-2/0000.mp4")
 		case "/task-1/0000.mp4":
 			_, _ = w.Write([]byte("first"))
 		case "/task-2/0000.mp4":
@@ -178,6 +197,8 @@ func TestArtifactDownloadPreservesArtifactsWithDuplicateRemoteFilenames(t *testi
 			http.NotFound(w, r)
 		}
 	}))
+	baseURL = "http://" + server.Listener.Addr().String()
+	server.Start()
 	defer server.Close()
 
 	outputDir := t.TempDir()
@@ -252,15 +273,21 @@ func TestArtifactDownloadFailClosedAndAllowIncomplete(t *testing.T) {
 	})
 
 	t.Run("fail-on-token-cycle-and-count-mismatch", func(t *testing.T) {
-		calls := 0
+		var (
+			mu    sync.Mutex
+			calls int
+		)
 		cycleServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			mu.Lock()
 			calls++
+			callNum := calls
+			mu.Unlock()
 			w.Header().Set("Content-Type", "application/json")
 			_, _ = fmt.Fprintf(w, `{
 				"artifacts":[{"artifactId":"art-%d","mimeType":"text/plain","inlineText":"ok"}],
 				"nextPageToken":"repeat-me",
 				"totalCount":5
-			}`, calls)
+			}`, callNum)
 		}))
 		defer cycleServer.Close()
 
