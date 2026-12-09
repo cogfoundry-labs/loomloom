@@ -12,7 +12,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.10.0] - 2026-12-09
+
+Verified against LoomLoom Server `v0.24.0` and `v0.24.1`.
+
 ### Added
+- `loomloom output list` and `loomloom output download`: unified deliverable
+  read and batch download commands supporting both file deliverables and
+  structured value deliverables (`file | value`) with cross-platform MIME
+  extension resolution and keyset pagination.
+
+### Changed
+- `loomloom artifact list` and `loomloom artifact download` now traverse all
+  result pages automatically instead of truncating at the first page, and align
+  with the explicit `DeliverableSlot` contract (`outputKey` / `deliverables`).
+
+### Added (historical unreleased)
 - `run step-executions <run-id>` lists each node execution of your own
   template's Run: inputs, outputs, Code error tracebacks, model usage, and every
   Loop round's state and decision.
