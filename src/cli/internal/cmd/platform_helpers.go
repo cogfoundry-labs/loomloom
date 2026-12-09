@@ -48,6 +48,9 @@ func validatePlatformHint(inferred platform.Platform) error {
 }
 
 func validateTokenPlatform(opts *rootOptions, allowUnverified bool) error {
+	if isDeliveryLoopbackTarget(opts.server) {
+		return nil
+	}
 	resolved, err := resolvePlatform(opts)
 	if err != nil {
 		return err

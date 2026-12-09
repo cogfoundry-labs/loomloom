@@ -168,6 +168,18 @@ func NormalizeServer(raw string) (string, error) {
 	return strings.TrimRight(parsed.String(), "/"), nil
 }
 
+func IsLoopbackServer(raw string) bool {
+	normalized, err := NormalizeServer(raw)
+	if err != nil {
+		return false
+	}
+	parsed, err := url.Parse(normalized)
+	if err != nil {
+		return false
+	}
+	return isLoopbackHost(parsed.Hostname())
+}
+
 func isLoopbackHost(host string) bool {
 	host = strings.Trim(strings.ToLower(strings.TrimSpace(host)), "[]")
 	if host == "localhost" {
