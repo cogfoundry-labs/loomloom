@@ -1,6 +1,6 @@
-# loomloom workflows
+# LoomCog workflows
 
-This guide covers the main end-to-end workflows supported by loomloom, from using official templates, creating and running private templates, and publishing them as SkillApps — all through CLI commands.
+This guide covers the main end-to-end workflows supported by LoomCog, from using official templates, creating and running private templates, and publishing them as SkillApps — all through CLI commands.
 
 If you have more than one Server profile, select the platform for the workflow before continuing:
 

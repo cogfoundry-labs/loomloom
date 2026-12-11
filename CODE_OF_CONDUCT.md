@@ -2,7 +2,7 @@
 
 ## Our pledge
 
-We want loomloom to be a welcoming, harassment-free community for everyone, regardless of experience, background, or identity. Everyone who participates — in issues, pull requests, discussions, and chat — is expected to help keep it that way.
+We want LoomCog to be a welcoming, harassment-free community for everyone, regardless of experience, background, or identity. Everyone who participates — in issues, pull requests, discussions, and chat — is expected to help keep it that way.
 
 ## Expected behavior
 

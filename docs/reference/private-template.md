@@ -1,6 +1,6 @@
 # Understand your private template
 
-In loomloom, templates are reusable AI work IR that define how AI work is executed.
+In LoomCog, templates are reusable AI work IR that define how AI work is executed.
 
 A private template is a user-created template defined with `TemplateSpec`. It supports multiple immutable versions and can be executed either through a workbook or directly from row data as inputs.
 

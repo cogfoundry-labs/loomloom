@@ -1,6 +1,6 @@
 # Build your first SkillApp
 
-loomloom allows developers to publish a private template version as a SkillApp.
+LoomCog allows developers to publish a private template version as a SkillApp.
 
 A published SkillApp is created from an immutable execution snapshot of the selected private template version. The original private template remains private and continues to evolve independently.
 

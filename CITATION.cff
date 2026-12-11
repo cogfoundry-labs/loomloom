@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use loomloom in your work, please cite it using the metadata below."
-title: loomloom
+message: "If you use LoomCog in your work, please cite it using the metadata below."
+title: LoomCog
 abstract: >-
   An open-source compiler and runtime for AI work: turn prompts, skills, and
   multi-step agent workflows into versioned, packageable AI systems that run

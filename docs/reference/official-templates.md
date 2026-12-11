@@ -1,8 +1,8 @@
 # Official templates
 
-In loomloom, templates are reusable AI work IR that define how AI work is executed.
+In LoomCog, templates are reusable AI work IR that define how AI work is executed.
 
-Official templates are platform-maintained templates (for example, `text-v1`); their availability depends on the loomloom execution platform you are connected to. Always use `loomloom template list` to view the latest available templates.
+Official templates are platform-maintained templates (for example, `text-v1`); their availability depends on the LoomCog execution platform you are connected to. Always use `loomloom template list` to view the latest available templates.
 
 For exact field keys, labels, enum values, versions, and schema details, run:
 
@@ -63,7 +63,7 @@ Schema versions and available model values can differ between platforms. Inspect
 | `failed` | Run failed completely. |
 | `cancelled` | Run was canceled. |
 
-You can monitor and manage your loomloom runs in the following ways:
+You can monitor and manage your LoomCog runs in the following ways:
 
 - **Monitor runs from the CLI:** Use `loomloom run get <run-id>` or `loomloom run watch <run-id>` to check execution status.
-- **Manage your account:** Use the console of your loomloom execution platform to check account balance, recharge credits, and view transaction status.
+- **Manage your account:** Use the console of your LoomCog execution platform to check account balance, recharge credits, and view transaction status.

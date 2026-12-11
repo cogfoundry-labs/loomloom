@@ -1,6 +1,6 @@
-# Contributing to loomloom
+# Contributing to LoomCog
 
-Thanks for your interest in contributing! loomloom is in **beta**, so things move quickly and feedback is especially valuable. These guidelines are intentionally light — when in doubt, open an issue and ask.
+Thanks for your interest in contributing! LoomCog is in **beta**, so things move quickly and feedback is especially valuable. These guidelines are intentionally light — when in doubt, open an issue and ask.
 
 ## Ways to contribute
 
@@ -47,7 +47,7 @@ A good bug report includes:
 
 - What you expected to happen and what actually happened.
 - Exact steps or commands to reproduce it.
-- Your OS, and the loomloom version (`loomloom --version`).
+- Your OS, and the LoomCog version (`loomloom --version`).
 - Relevant error output (with any tokens or private data redacted).
 
 ## Releases
@@ -65,4 +65,4 @@ By contributing, you agree that your contributions are licensed under the [Apach
 
 ---
 
-Thanks for helping make loomloom better! 🧵
+Thanks for helping make LoomCog better! 🧵

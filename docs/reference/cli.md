@@ -1,6 +1,6 @@
-# loomloom CLI command reference
+# LoomCog CLI command reference
 
-This document provides a complete reference for the loomloom CLI.
+This document provides a complete reference for the LoomCog CLI.
 
 If you are new, start with:
 
@@ -8,11 +8,11 @@ If you are new, start with:
 - `loomloom template list` (see available workflows)
 - `loomloom template download` (get your first workbook workflow)
 
-For how to install, configure, and uninstall loomloom CLI on your local development machine using different options, check the [installation guide](../quick-start/installation.md).
+For how to install, configure, and uninstall LoomCog CLI on your local development machine using different options, check the [installation guide](../quick-start/installation.md).
 
 ## How to read this CLI
 
-loomloom's CLI is organized into the following command groups, in the order they appear below:
+LoomCog's CLI is organized into the following command groups, in the order they appear below:
 
 1. **Configuration and diagnostics** → authenticate, manage servers, and check system health
 2. **Inputs** → upload data for workflows
@@ -39,11 +39,11 @@ Useful inspection commands:
 
 ## Global flags
 
-These flags are available to LoomLoom subcommands:
+These flags are available to LoomCog subcommands:
 
 | Flag | Description |
 |---|---|
-| `--server <url>` / `-s` | Use the specified LoomLoom Server for this command. |
+| `--server <url>` / `-s` | Use the specified LoomCog Server for this command. |
 | `--token <token>` / `-t` | Use the specified Bearer Token for authentication. Treat tokens as sensitive credentials. |
 | `--timeout <duration>` | Set the per-request HTTP timeout. The default is `30s`; `input-asset upload` defaults to `65m` unless explicitly overridden. |
 | `--output text|json` / `-o` | Select text or JSON output. The default is `text`. |
@@ -171,7 +171,7 @@ Generated files from workflows (images, videos, documents, etc.)
 |---|---|
 | `loomloom capability resolve --input <modality> --output-modality <modality>` | Resolve task modalities to current TemplateSpec authoring choices. |
 | `loomloom model list --step-type <type>` | List executable models for a step type. |
-| `loomloom balance` | Show the currently observable settled LoomLoom balance. Gateway remains the final model-request admission authority. |
+| `loomloom balance` | Show the currently observable settled LoomCog balance. Gateway remains the final model-request admission authority. |
 | `loomloom asset list` | Aggregated list of my private templates and available Market SkillApps; does not include official templates. |
 
 ## 7. Private templates (created via TemplateSpec)

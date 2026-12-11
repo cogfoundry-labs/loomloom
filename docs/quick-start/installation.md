@@ -1,6 +1,6 @@
-# Install loomloom CLI and agent skill
+# Install LoomCog CLI and agent skill
 
-loomloom is a CLI for defining, compiling, executing, and managing AI work as software. npm installs the CLI only; the shell and PowerShell installers install both the CLI and the bundled `loomloom` agent skill when given an explicit Skill destination. See the [CLI reference](../reference/cli.md) for commands.
+LoomCog is a CLI for defining, compiling, executing, and managing AI work as software. npm installs the CLI only; the shell and PowerShell installers install both the CLI and the bundled `loomloom` agent skill when given an explicit Skill destination. See the [CLI reference](../reference/cli.md) for commands.
 
 **Recommended:** if npm and the `skills` manager support your Agent, use [npm CLI and one-command Agent setup](#npm-cli-and-one-command-agent-setup). It requires one explicit Agent id and lets the manager select that Agent's supported Skill root.
 
@@ -19,7 +19,7 @@ The installer does not detect or select an agent. Pass the complete destination 
 - Do not use `~/.codex/skills/loomloom` unless Codex is the target agent; it does not install the skill for WorkBuddy or another agent.
 - If the target agent's skill root is unknown, ask the user or inspect that agent's configuration. After installation, verify that the selected destination contains `SKILL.md`.
 
-The following sections describe how to install, configure, and uninstall loomloom on your local development machine using different options.
+The following sections describe how to install, configure, and uninstall LoomCog on your local development machine using different options.
 
 **Install:**
 [npm CLI and one-command Agent setup](#npm-cli-and-one-command-agent-setup) · [Agent-assisted setup](#agent-assisted-setup) · [macOS / Linux](#macos--linux) · [Windows (PowerShell)](#windows-powershell) · [Verify the CLI and skill](#verify-the-cli-and-skill)
@@ -59,7 +59,7 @@ npx --yes @cogfoundry/loomloom@beta --version
 `npm install` installs the CLI only; it never writes an Agent Skill directory.
 The npm package carries a read-only copy of the matching official Skill so the
 explicit setup command does not need to fetch it from GitHub.
-For CLI plus the matching general LoomLoom Skill, run the explicit npm setup
+For CLI plus the matching general LoomCog Skill, run the explicit npm setup
 command and name one target Agent:
 
 ```bash
@@ -181,12 +181,12 @@ Test-Path "$LoomloomSkillDir\SKILL.md"
 
 ### Agent-assisted setup
 
-If you use an AI agent that supports Skills, you can ask it to install and configure loomloom for you. The agent determines its supported skill root and passes the complete destination to the installer.
+If you use an AI agent that supports Skills, you can ask it to install and configure LoomCog for you. The agent determines its supported skill root and passes the complete destination to the installer.
 
 Copy the following prompt and send it to your AI agent:
 
 ```text
-Install loomloom from:
+Install LoomCog from:
 https://github.com/cogfoundry-labs/loomloom
 
 After installation, run:
@@ -205,9 +205,9 @@ Choose a configuration path: use [browser login](#browser-login) on an interacti
 
 ### Browser login
 
-To get the loomloom CLI working, connect it to a loomloom server with a valid credential. Browser login is the preferred setup method for the CogFoundry and ShengSuanYun presets.
+To get the LoomCog CLI working, connect it to a LoomCog server with a valid credential. Browser login is the preferred setup method for the CogFoundry and ShengSuanYun presets.
 
-A loomloom server is an endpoint operated by an execution platform; it provides the managed runtime for compiled AI systems. In an interactive terminal, `loomloom login` lets you choose between the preset platforms. You can also pass the selected server explicitly:
+A LoomCog server is an endpoint operated by an execution platform; it provides the managed runtime for compiled AI systems. In an interactive terminal, `loomloom login` lets you choose between the preset platforms. You can also pass the selected server explicitly:
 
 ```bash
 loomloom login --server https://loomloom.shengsuanyun.com/loom/v1
@@ -216,7 +216,7 @@ loomloom login --server https://loomloom.cogfoundry.ai/loom/v1
 
 The CLI verifies the returned credential before saving and activating the server profile. Use `--no-browser` to print the authorization URL, or `--login-timeout 10m` when more than the default five minutes is needed.
 
-| Execution platform | loomloom server | API key fallback | Account and balance |
+| Execution platform | LoomCog server | API key fallback | Account and balance |
 |:---|:---|:---|:---|
 | <img src="../../assets/images/logo/logo-cogfoundry-light.svg" width="24" align="center" /> **CogFoundry** | `https://loomloom.cogfoundry.ai/loom/v1` | [API keys](https://console.cogfoundry.ai/api-keys) | [Credits](https://console.cogfoundry.ai/credits) |
 | <img src="../../assets/images/logo/logo-shengsuanyun-light.svg" width="24" align="center" /> **ShengSuanYun** | `https://loomloom.shengsuanyun.com/loom/v1` | [API keys](https://console.shengsuanyun.com/user/keys) | [Recharge](https://console.shengsuanyun.com/user/recharge) |
@@ -251,7 +251,7 @@ loomloom server remove <name-or-server>
 
 ## Uninstall
 
-The following commands uninstall the loomloom CLI and/or the bundled loomloom agent skill from your local machine. Complete and skill-only uninstallations require the same complete skill destination used during installation.
+The following commands uninstall the LoomCog CLI and/or the bundled `loomloom` agent skill from your local machine. Complete and skill-only uninstallations require the same complete skill destination used during installation.
 
 ### macOS / Linux uninstallation
 
@@ -260,10 +260,10 @@ Uninstall using `curl`:
 ```bash
 LOOMLOOM_SKILL_DIR="/absolute/path/to/your/agent/skills/loomloom"
 
-# Uninstall loomloom CLI and the loomloom agent skill
+# Uninstall LoomCog CLI and the loomloom agent skill
 curl -fsSL https://raw.githubusercontent.com/cogfoundry-labs/loomloom/main/scripts/uninstall.sh | bash -s -- --skill-dir "$LOOMLOOM_SKILL_DIR"
 
-# Uninstall loomloom CLI only
+# Uninstall LoomCog CLI only
 curl -fsSL https://raw.githubusercontent.com/cogfoundry-labs/loomloom/main/scripts/uninstall.sh | bash -s -- --cli-only
 
 # Uninstall the loomloom agent skill only
@@ -277,10 +277,10 @@ Uninstall using `irm`:
 ```powershell
 $LoomloomSkillDir = "C:\path\to\your\agent\skills\loomloom"
 
-# Uninstall loomloom CLI and the loomloom agent skill
+# Uninstall LoomCog CLI and the loomloom agent skill
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/cogfoundry-labs/loomloom/main/scripts/uninstall.ps1))) -SkillDir $LoomloomSkillDir
 
-# Uninstall loomloom CLI only
+# Uninstall LoomCog CLI only
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/cogfoundry-labs/loomloom/main/scripts/uninstall.ps1))) -CliOnly
 
 # Uninstall the loomloom agent skill only
@@ -289,4 +289,4 @@ $LoomloomSkillDir = "C:\path\to\your\agent\skills\loomloom"
 
 Notes:
 
-- Uninstalling loomloom CLI does not remove your shell configuration or environment variables. Remove them manually if they are no longer needed.
+- Uninstalling LoomCog CLI does not remove your shell configuration or environment variables. Remove them manually if they are no longer needed.
