@@ -11,10 +11,10 @@ import (
 )
 
 var bundledSkillDirs = []string{
-	"agent-guidance/loomloom",
+	"agent-guidance/loomcog",
 }
 
-const canonicalSkillReferencesDir = "agent-guidance/loomloom/references"
+const canonicalSkillReferencesDir = "agent-guidance/loomcog/references"
 
 func TestBundledSkillsMatchUserLanguage(t *testing.T) {
 	root := findRepoRoot(t)
@@ -27,7 +27,7 @@ func TestBundledSkillsMatchUserLanguage(t *testing.T) {
 			"Respond in the language evident from the user's messages",
 			"default to Chinese for ShengSuanYun and English for CogFoundry",
 			"including predefined templates, confirmations, warnings, and errors",
-			"only from the user's explicit selection or a successful `loomloom doctor --output json` result",
+			"only from the user's explicit selection or a successful `loomcog doctor --output json` result",
 			"Never infer it from a hostname, location, language, or other context",
 		} {
 			if !strings.Contains(string(text), want) {
@@ -50,11 +50,11 @@ func TestBundledSkillDocumentsInstallationPaths(t *testing.T) {
 			t.Fatalf("read %s: %v", rel, err)
 		}
 		for _, want := range []string{
-			"npx @cogfoundry/loomloom@<version> install --agent <agent-id> --yes",
+			"npx @cogfoundry/loomcog@<version> install --agent <agent-id> --yes",
 			"Do not omit `--agent` in an Agent or non-interactive session",
 			"For the shell or PowerShell installers, determine the current Agent's supported Skill root",
 			"Do not guess a Skill root or fall back to another Agent's directory",
-			"Verify either the npm setup success result or `<agent-skill-root>/loomloom/SKILL.md`",
+			"Verify either the npm setup success result or `<agent-skill-root>/loomcog/SKILL.md`",
 		} {
 			if !strings.Contains(string(text), want) {
 				t.Errorf("%s missing installation rule %q", rel, want)
@@ -139,7 +139,7 @@ func TestBundledSkillsUseDoctorPlatformFacts(t *testing.T) {
 	root := findRepoRoot(t)
 	text := readCanonicalSkillReference(t, root, "setup.md")
 	for _, want := range []string{
-		"loomloom doctor --output json",
+		"loomcog doctor --output json",
 		"credential_action",
 		"If Doctor reports `healthy=true`, continue with the existing credential",
 		"API Token authentication is available for every platform",
@@ -149,20 +149,20 @@ func TestBundledSkillsUseDoctorPlatformFacts(t *testing.T) {
 		"present both preset platforms",
 		"Do not start either platform's authentication flow before the choice",
 		"an unbound `LOOMLOOM_TOKEN` without a verified Server profile",
-		"the LoomLoom repository owner or download source",
+		"the LoomCog repository owner or download source",
 		"the installed CLI version, release channel, or apparent documentation maturity",
 		"the user's language, location, region, or a platform recommendation",
 		"Do not answer with only one platform's credential URL",
 		"show both preset platforms and ask the user to select one before starting authentication",
-		"Do not run `loomloom login` yet",
+		"Do not run `loomcog login` yet",
 		"After the user selects ShengSuanYun or CogFoundry",
-		"loomloom login",
+		"loomcog login",
 		"After the user selects a custom platform",
 		"After either authentication flow completes",
 		"All source templates in this reference are written in English",
 		"Translate and localize every user-facing message",
 		"The official Chinese name of ShengSuanYun is `胜算云`",
-		"LoomLoom does not yet have a configured platform and credential. Choose a platform:",
+		"LoomCog does not yet have a configured platform and credential. Choose a platform:",
 		"This service is jointly supported by CogFoundry and is recommended for users in Mainland China",
 		"https://loomloom.shengsuanyun.com/loom/v1",
 		"https://console.shengsuanyun.com/user/keys",
@@ -179,16 +179,16 @@ func TestBundledSkillsUseDoctorPlatformFacts(t *testing.T) {
 		"Your balance is insufficient to continue this execution. Please recharge and retry.",
 		"ShengSuanYun and CogFoundry are preset platforms, not a whitelist",
 		"treat that as a request to register and activate that Server",
-		"loomloom doctor --server <exact-server> --token <exact-token> --output json",
+		"loomcog doctor --server <exact-server> --token <exact-token> --output json",
 		"Do not use temporary `LOOMLOOM_SERVER=... LOOMLOOM_TOKEN=...` assignments",
 		"If Doctor fails, do not persist or switch anything; keep the current configuration active",
 		"next_action=persist_token",
-		"loomloom server use <name-or-server>",
+		"loomcog server use <name-or-server>",
 		"environment_token_set=true",
 		"selected profile's `token_env`",
 		"Ask whether the user wants the Agent to remove the local environment Token configuration",
 		"Only after the user explicitly confirms",
-		"loomloom server list --output json",
+		"loomcog server list --output json",
 		"Never assume a fixed environment variable name",
 		"without exposing its value or modifying unrelated configuration",
 		"without exposing their values or modifying unrelated configuration",
@@ -309,7 +309,7 @@ func TestBundledSkillDistinguishesStaticAndDynamicProfileDefaults(t *testing.T) 
 
 func TestBundledSkillGuidesLegacyTemplateSpecV1Upgrade(t *testing.T) {
 	root := findRepoRoot(t)
-	data, err := os.ReadFile(filepath.Join(root, "agent-guidance", "loomloom", "SKILL.md"))
+	data, err := os.ReadFile(filepath.Join(root, "agent-guidance", "loomcog", "SKILL.md"))
 	if err != nil {
 		t.Fatalf("read SKILL.md: %v", err)
 	}
@@ -319,16 +319,16 @@ func TestBundledSkillGuidesLegacyTemplateSpecV1Upgrade(t *testing.T) {
 		"used to create a new template or save a new version",
 		"never overwrite or claim to repair the historical v1 version",
 		"Before changing, copying, or appending a version to an existing private",
-		"loomloom template-spec get <template-id> --output json",
-		"loomloom template-spec versions <template-id> --output json",
+		"loomcog template-spec get <template-id> --output json",
+		"loomcog template-spec versions <template-id> --output json",
 		"inspect that version's returned `specVersion`",
 		"do not submit its historical JSON to `create-version`",
 		"Do not force this upgrade",
 		"only wants to run an existing v1 version",
-		"loomloom template-spec docs spec --lang zh-CN",
-		"loomloom capability resolve --input <modality> --output-modality <modality> --output json",
-		"loomloom template-spec authoring-context --output json",
-		"loomloom template-spec contracts <model-id> --output json",
+		"loomcog template-spec docs spec --lang zh-CN",
+		"loomcog capability resolve --input <modality> --output-modality <modality> --output json",
+		"loomcog template-spec authoring-context --output json",
+		"loomcog template-spec contracts <model-id> --output json",
 		"Every non-empty v1",
 		"bind that instruction to `systemInstruction`",
 		"`workbook.instructions` is only a user filling guide",
@@ -339,14 +339,14 @@ func TestBundledSkillGuidesLegacyTemplateSpecV1Upgrade(t *testing.T) {
 		"promise a lossless or automatic v1-to-v2 conversion",
 	} {
 		if !strings.Contains(text, want) {
-			t.Fatalf("agent-guidance/loomloom/SKILL.md missing %q", want)
+			t.Fatalf("agent-guidance/loomcog/SKILL.md missing %q", want)
 		}
 	}
 }
 
 func TestBundledSkillRequiresValidatedPackageForAgentAssistedTemplates(t *testing.T) {
 	root := findRepoRoot(t)
-	skillData, err := os.ReadFile(filepath.Join(root, "agent-guidance", "loomloom", "SKILL.md"))
+	skillData, err := os.ReadFile(filepath.Join(root, "agent-guidance", "loomcog", "SKILL.md"))
 	if err != nil {
 		t.Fatalf("read SKILL.md: %v", err)
 	}
@@ -364,14 +364,14 @@ func TestBundledSkillRequiresValidatedPackageForAgentAssistedTemplates(t *testin
 		"Do not present backend package modes or backend-generated packages as user choices",
 	} {
 		if !strings.Contains(string(skillData), want) {
-			t.Fatalf("agent-guidance/loomloom/SKILL.md missing %q", want)
+			t.Fatalf("agent-guidance/loomcog/SKILL.md missing %q", want)
 		}
 	}
 	for _, want := range []string{
 		"online search or current information",
 		"include the local Skill in the TemplatePlan before creating the private template",
 		"Do not present package modes or backend package-generation behavior as user choices",
-		"loomloom skill package private show <template-id>",
+		"loomcog skill package private show <template-id>",
 		"Require `validationStatus=passed`",
 		"do not publish the incomplete template to Market",
 	} {
@@ -395,7 +395,7 @@ func TestBundledSkillsExposeTemplateSpecDocsLanguageOption(t *testing.T) {
 	text := readCanonicalSkillReference(t, root, "template-spec.md")
 	for _, want := range []string{
 		"TemplateSpec docs default to English and are also available in Chinese",
-		"loomloom template-spec docs spec --lang zh-CN",
+		"loomcog template-spec docs spec --lang zh-CN",
 		"Select the documentation language as appropriate for the conversation and task",
 	} {
 		if !strings.Contains(text, want) {
@@ -410,8 +410,8 @@ func TestBundledSkillsDocumentLoginTimeoutBoundaries(t *testing.T) {
 	cli := readCanonicalSkillReference(t, root, "cli.md")
 
 	for _, want := range []string{
-		"loomloom login --login-timeout 10m",
-		"loomloom login --no-browser --login-timeout 10m",
+		"loomcog login --login-timeout 10m",
+		"loomcog login --no-browser --login-timeout 10m",
 		"`--login-timeout` controls only the human authorization window",
 		"the global `--timeout` flag controls individual HTTP requests",
 	} {
@@ -421,7 +421,7 @@ func TestBundledSkillsDocumentLoginTimeoutBoundaries(t *testing.T) {
 	}
 
 	for _, want := range []string{
-		"loomloom login [--no-browser] [--login-timeout <duration>]",
+		"loomcog login [--no-browser] [--login-timeout <duration>]",
 		"The global `--timeout` flag remains the per-request HTTP timeout",
 	} {
 		if !strings.Contains(cli, want) {
@@ -439,8 +439,8 @@ func TestBundledSkillsDocumentDistributionFallbackAndAPIReferences(t *testing.T)
 		"If the user explicitly requests Gitee, use the Gitee installer directly",
 		"ask whether they want to retry through Gitee",
 		"Do not switch to Gitee until the user agrees",
-		"must not select or change the LoomLoom platform, Server, or credentials",
-		"https://gitee.com/cogfoundry/loomloom/raw/main/scripts/install-gitee.sh",
+		"must not select or change the LoomCog platform, Server, or credentials",
+		"https://gitee.com/cogfoundry/LoomCog/raw/main/scripts/install-gitee.sh",
 		"-Source gitee",
 	} {
 		if !strings.Contains(setup, want) {
@@ -455,7 +455,7 @@ func TestBundledSkillsDocumentDistributionFallbackAndAPIReferences(t *testing.T)
 		}
 		for _, want := range []string{
 			"Use platform-specific official API documentation when needed",
-			"successful `loomloom doctor --output json` result",
+			"successful `loomcog doctor --output json` result",
 			"https://lean.shengsuanyun.com/apidocs/loomloom/api",
 			"authoritative source for ShengSuanYun API contracts",
 			"CogFoundry API documentation is not yet publicly available",
@@ -533,12 +533,12 @@ func findRepoRoot(t *testing.T) string {
 		t.Fatalf("Getwd error=%v", err)
 	}
 	for {
-		if _, err := os.Stat(filepath.Join(dir, "agent-guidance", "loomloom")); err == nil {
+		if _, err := os.Stat(filepath.Join(dir, "agent-guidance", "loomcog")); err == nil {
 			return dir
 		}
 		parent := filepath.Dir(dir)
 		if parent == dir {
-			t.Fatal("repo root with agent-guidance/loomloom directory not found")
+			t.Fatal("repo root with agent-guidance/loomcog directory not found")
 		}
 		dir = parent
 	}

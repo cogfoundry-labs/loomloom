@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/platform"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/platform"
 )
 
 func saveServerProfiles(t *testing.T) (platform.Profile, platform.Profile) {

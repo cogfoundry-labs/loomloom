@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/platform"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/platform"
 )
 
 func TestTemplatePrecheckFileInsufficientBalanceUsesBoundPlatformMessage(t *testing.T) {
@@ -113,8 +113,8 @@ func TestTemplateSubmitFilePrintsGeneratedClientRequestID(t *testing.T) {
 		t.Fatalf("template submit-file error = %v", err)
 	}
 	generated, ok := submitBody["clientRequestId"].(string)
-	if !ok || !strings.HasPrefix(generated, "loomloom-cli-") {
-		t.Fatalf("clientRequestId=%#v want generated loomloom-cli-*", submitBody["clientRequestId"])
+	if !ok || !strings.HasPrefix(generated, "loomcog-cli-") {
+		t.Fatalf("clientRequestId=%#v want generated loomcog-cli-*", submitBody["clientRequestId"])
 	}
 	if !strings.Contains(stderr.String(), "clientRequestId: "+generated) {
 		t.Fatalf("stderr=%q want generated clientRequestId", stderr.String())
@@ -150,7 +150,7 @@ func TestTemplateSubmitFilePrintsGeneratedClientRequestIDBeforeRequestFailure(t 
 	if err == nil {
 		t.Fatal("template submit-file error = nil, want request failure")
 	}
-	if !strings.Contains(stderr.String(), "clientRequestId: loomloom-cli-") {
+	if !strings.Contains(stderr.String(), "clientRequestId: loomcog-cli-") {
 		t.Fatalf("stderr=%q want generated clientRequestId before request failure", stderr.String())
 	}
 }

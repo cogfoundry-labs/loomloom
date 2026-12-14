@@ -85,11 +85,11 @@ stages:
 
             GITEE_SYNC_TOKEN="$LOOMLOOM_GITEE_TOKEN" \
               scripts/publish-gitee-release.sh \
-                --repo cogfoundry/loomloom \
+                --repo cogfoundry/LoomCog \
                 --tag "$tag_name" \
                 --assets-dir release
 
-            echo "published Gitee release: https://gitee.com/cogfoundry/loomloom/releases/tag/$tag_name"
+            echo "published Gitee release: https://gitee.com/cogfoundry/LoomCog/releases/tag/$tag_name"
 
         caches:
           - /go/pkg/mod

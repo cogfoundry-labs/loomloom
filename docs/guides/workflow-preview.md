@@ -12,7 +12,7 @@ The default viewer entry is the ShengSuanYun production URL:
 No viewer configuration is needed for the default. Run:
 
 ```bash
-loomloom template-spec preview ./draft.json --title "Product workflow"
+loomcog template-spec preview ./draft.json --title "Product workflow"
 ```
 
 The CLI opens the browser and prints a private `127.0.0.1` URL with a random
@@ -27,10 +27,10 @@ Installing only the npm CLI does not update an existing Agent Skill. To install
 this Beta and its matching guidance for Codex, use:
 
 ```bash
-npx @cogfoundry/loomloom@0.6.2-beta.3 install --agent codex --yes
+npx @cogfoundry/loomcog@0.6.2-beta.3 install --agent codex --yes
 ```
 
-Choose the explicit target Agent for other tools. `loomloom update` follows
+Choose the explicit target Agent for other tools. `loomcog update` follows
 stable latest, so use the exact Beta setup command when selecting a Beta.
 The viewer URL is separate from both installation and the cloud API profile.
 Resolution order is explicit `--viewer-url`, then a non-empty
@@ -40,7 +40,7 @@ remain effective; remove an old override to return to the production viewer.
 For another deployment, provide its published HTTPS entry:
 
 ```bash
-loomloom template-spec preview ./draft.json --no-open --output json \
+loomcog template-spec preview ./draft.json --no-open --output json \
   --viewer-url 'https://viewer.example/workbench/viewer/v1/bootstrap.js'
 ```
 
@@ -104,7 +104,7 @@ telemetry or diagnostics. Stop only that retained process when finished.
 
 ## Saved versions
 
-`loomloom template-spec view-link <template-id> <version-id>` remains a separate,
+`loomcog template-spec view-link <template-id> <version-id>` remains a separate,
 owner-authenticated online operation. Successful create/create-version responses
 can include `viewUrl`; link errors do not undo saves or justify retrying mutations.
 This online path is not used by local preview.

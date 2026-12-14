@@ -8,12 +8,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/authflow"
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/platform"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/authflow"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/platform"
 	"github.com/spf13/cobra"
 )
 
-const loginAppName = "LoomLoom CLI"
+const loginAppName = "LoomCog CLI"
 
 func newLoginCmd(opts *rootOptions) *cobra.Command {
 	return newLoginCmdWithRunner(opts, authflow.Login)
@@ -39,7 +39,7 @@ func newLoginCmdWithRunner(opts *rootOptions, runLogin loginRunner) *cobra.Comma
 			}
 			if resolvedPlatform.AuthPageURL == "" || resolvedPlatform.AccountAPIURL == "" {
 				return fmt.Errorf(
-					"platform %s does not support browser login; configure a token instead (see `loomloom doctor`)",
+					"platform %s does not support browser login; configure a token instead (see `loomcog doctor`)",
 					resolvedPlatform.DisplayName,
 				)
 			}
@@ -131,7 +131,7 @@ func callbackPageVariantForPlatform(platformID platform.ID) authflow.CallbackPag
 func newLogoutCmd(opts *rootOptions) *cobra.Command {
 	return &cobra.Command{
 		Use:   "logout",
-		Short: "Remove the browser login credential saved by `loomloom login`",
+		Short: "Remove the browser login credential saved by `loomcog login`",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			state := platform.LoadState()
 			profile, ok := state.FindProfile(opts.server)
@@ -184,7 +184,7 @@ func verifyLoginToken(cmd *cobra.Command, opts *rootOptions) error {
 			return fmt.Errorf("登录获取的凭据未通过当前 Server 验证，请确认 Server 与登录平台一致后重试")
 		}
 		if isPermissionFailure(err) {
-			return fmt.Errorf("登录获取的凭据已认证，但当前身份无权访问私有 LoomLoom 资源")
+			return fmt.Errorf("登录获取的凭据已认证，但当前身份无权访问私有 LoomCog 资源")
 		}
 		return fmt.Errorf("verify login token against %s: %w", opts.server, err)
 	}

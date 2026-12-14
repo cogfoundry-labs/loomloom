@@ -10,7 +10,7 @@ import (
 )
 
 // loadTemplateSpecTransportFile performs transport-safe JSON parsing only.
-// Semantic and authority validation belongs to the selected LoomLoom server.
+// Semantic and authority validation belongs to the selected LoomCog server.
 func loadTemplateSpecTransportFile(path string) ([]byte, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {

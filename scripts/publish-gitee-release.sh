@@ -212,7 +212,7 @@ create_release() {
     --form "access_token=${GITEE_SYNC_TOKEN}" \
     --form "tag_name=${TAG}" \
     --form "name=${TAG}" \
-    --form "body=LoomLoom ${TAG}" \
+    --form "body=LoomCog ${TAG}" \
     --form "target_commitish=${TARGET_COMMITISH}" \
     --form "prerelease=${PRERELEASE}" \
     "$RELEASES_URL"; then

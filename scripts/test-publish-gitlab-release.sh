@@ -19,10 +19,10 @@ assert_equal() {
 
 CI_API_V4_URL="https://gitlab.example/api/v4"
 CI_PROJECT_ID="123"
-CI_PROJECT_URL="https://gitlab.example/cogfoundry/loomloom"
+CI_PROJECT_URL="https://gitlab.example/cogfoundry/LoomCog"
 CI_COMMIT_TAG="v0.2.1"
 CI_JOB_TOKEN="test-job-token"
-GITLAB_RELEASE_PACKAGE_NAME="loomloom"
+GITLAB_RELEASE_PACKAGE_NAME="loomcog"
 PACKAGE_NAME="$GITLAB_RELEASE_PACKAGE_NAME"
 
 validate_release_tag "v0.2.1"
@@ -31,20 +31,20 @@ validate_release_tag "v0.2.1-beta.2"
 validate_release_tag "v0.2.1-rc.3"
 
 assert_equal \
-  "LoomLoom v0.2.1" \
+  "LoomCog v0.2.1" \
   "$(release_name "v0.2.1")" \
   "stable release name"
 assert_equal \
-  "LoomLoom v0.2.1-internal.1 (Pre-release)" \
+  "LoomCog v0.2.1-internal.1 (Pre-release)" \
   "$(release_name "v0.2.1-internal.1")" \
   "prerelease name"
 assert_equal \
-  "https://gitlab.example/api/v4/projects/123/packages/generic/loomloom/v0.2.1/loomloom-darwin-arm64.tar.gz" \
-  "$(package_file_url "loomloom-darwin-arm64.tar.gz")" \
+  "https://gitlab.example/api/v4/projects/123/packages/generic/loomcog/v0.2.1/loomcog-darwin-arm64.tar.gz" \
+  "$(package_file_url "loomcog-darwin-arm64.tar.gz")" \
   "package URL"
 assert_equal \
-  "https://gitlab.example/cogfoundry/loomloom/-/releases/v0.2.1/downloads/loomloom-darwin-arm64.tar.gz" \
-  "$(release_direct_url "loomloom-darwin-arm64.tar.gz")" \
+  "https://gitlab.example/cogfoundry/LoomCog/-/releases/v0.2.1/downloads/loomcog-darwin-arm64.tar.gz" \
+  "$(release_direct_url "loomcog-darwin-arm64.tar.gz")" \
   "release direct URL"
 
 if (validate_release_tag "v0.2" >/dev/null 2>&1); then
@@ -61,13 +61,13 @@ fake_package_dir="$test_dir/package"
 fake_release_file="$test_dir/release.json"
 fake_links_file="$test_dir/links.json"
 mkdir -p "$assets_dir" "$fake_package_dir"
-printf 'test release asset\n' > "$assets_dir/loomloom-test.tar.gz"
+printf 'test release asset\n' > "$assets_dir/loomcog-test.tar.gz"
 write_test_checksums() (
   cd "$assets_dir"
   if command -v sha256sum >/dev/null 2>&1; then
-    sha256sum loomloom-test.tar.gz > checksums.txt
+    sha256sum loomcog-test.tar.gz > checksums.txt
   else
-    shasum -a 256 loomloom-test.tar.gz > checksums.txt
+    shasum -a 256 loomcog-test.tar.gz > checksums.txt
   fi
 )
 write_test_checksums
@@ -193,7 +193,7 @@ create_release "$assets_dir"
 assert_equal "2" "$(find "$fake_package_dir" -type f | wc -l | tr -d ' ')" "published package asset count"
 assert_equal "2" "$(jq 'length' "$fake_links_file")" "release asset link count"
 
-printf 'changed release asset\n' > "$assets_dir/loomloom-test.tar.gz"
+printf 'changed release asset\n' > "$assets_dir/loomcog-test.tar.gz"
 write_test_checksums
 if (upload_package "$assets_dir" >/dev/null 2>&1); then
   fail_test "a published package asset was overwritten with different content"

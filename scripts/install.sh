@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-GITHUB_REPO="cogfoundry-labs/loomloom"
-GITEE_REPO="${GITEE_REPO:-cogfoundry/loomloom}"
+GITHUB_REPO="cogfoundry-labs/LoomCog"
+GITEE_REPO="${GITEE_REPO:-cogfoundry/LoomCog}"
 VERSION="${VERSION:-latest}"
 CHANNEL="${CHANNEL:-stable}"
 INSTALL_DIR="${INSTALL_DIR:-$HOME/.local/bin}"
@@ -16,8 +16,8 @@ usage() {
 Usage: install.sh [options]
 
 Options:
-  --install-dir <path>     Directory for loomloom (default: ~/.local/bin)
-  --skill-dir <path>       Complete destination directory for the LoomLoom Skill
+  --install-dir <path>     Directory for loomcog (default: ~/.local/bin)
+  --skill-dir <path>       Complete destination directory for the LoomCog Skill
   --version <tag|latest>   Release tag to install (default: latest)
   --channel <stable|beta|rc|internal>
                             Release channel to resolve when --version is latest (default: stable)
@@ -68,7 +68,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-validate_loomloom_skill_frontmatter() {
+validate_loomcog_skill_frontmatter() {
   local skill_file="$1" line state="start" name_count=0 value
   [[ -f "$skill_file" && ! -L "$skill_file" ]] || return 1
   while IFS= read -r line || [[ -n "$line" ]]; do
@@ -88,7 +88,7 @@ validate_loomloom_skill_frontmatter() {
           value="${value#"${value%%[![:space:]]*}"}"
           value="${value%"${value##*[![:space:]]}"}"
           case "$value" in
-            loomloom|'"loomloom"'|"'loomloom'") ;;
+            loomcog|'"loomcog"'|"'loomcog'") ;;
             *) return 1 ;;
           esac
           name_count=$((name_count + 1))
@@ -101,20 +101,20 @@ validate_loomloom_skill_frontmatter() {
 
 if [[ -z "$SKILL_DIR" ]]; then
   echo "--skill-dir is required" >&2
-  echo "Provide the complete destination ending in /loomloom." >&2
+  echo "Provide the complete destination ending in /loomcog." >&2
   exit 1
 fi
 
 SKILL_DIR="${SKILL_DIR%/}"
-if [[ "$(basename -- "$SKILL_DIR")" != "loomloom" ]]; then
-  echo "--skill-dir must be the complete LoomLoom Skill directory ending in /loomloom" >&2
+if [[ "$(basename -- "$SKILL_DIR")" != "loomcog" ]]; then
+  echo "--skill-dir must be the complete LoomCog Skill directory ending in /loomcog" >&2
   exit 1
 fi
 
 EXISTING_SKILL_FILE="$SKILL_DIR/SKILL.md"
 if [[ -e "$EXISTING_SKILL_FILE" || -L "$EXISTING_SKILL_FILE" ]]; then
-  if ! validate_loomloom_skill_frontmatter "$EXISTING_SKILL_FILE"; then
-    echo "refusing to overwrite an existing non-LoomLoom Skill: $SKILL_DIR" >&2
+  if ! validate_loomcog_skill_frontmatter "$EXISTING_SKILL_FILE"; then
+    echo "refusing to overwrite an existing non-LoomCog Skill: $SKILL_DIR" >&2
     exit 1
   fi
 fi
@@ -284,7 +284,7 @@ verify_checksum() {
 }
 
 require_cmd curl
-SKILL_ASSET="loomloom-skills.tar.gz"
+SKILL_ASSET="loomcog-skills.tar.gz"
 CHECKSUM_ASSET="checksums.txt"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
@@ -294,11 +294,11 @@ if can_use_homebrew; then
 else
   require_cmd tar
   TAG="$(resolve_tag)"
-  CLI_ASSET="loomloom-${OS}-${ARCH}.tar.gz"
+  CLI_ASSET="loomcog-${OS}-${ARCH}.tar.gz"
   BASE_URL="$(release_download_base_url "$TAG")"
 fi
 
-echo "LoomLoom installer"
+echo "LoomCog installer"
 echo "repo: $(release_repo)"
 echo "source: $RELEASE_SOURCE"
 echo "version: $TAG"
@@ -312,19 +312,19 @@ echo "skill dir: $SKILL_DIR"
 echo
 
 if can_use_homebrew; then
-  if brew list --versions loomloom >/dev/null 2>&1; then
-    brew upgrade loomloom || true
+  if brew list --versions loomcog >/dev/null 2>&1; then
+    brew upgrade loomcog || true
   else
-    brew install "$HOMEBREW_TAP/loomloom"
+    brew install "$HOMEBREW_TAP/loomcog"
   fi
-  local_cli_path="$INSTALL_DIR/loomloom"
+  local_cli_path="$INSTALL_DIR/loomcog"
   if [[ -f "$local_cli_path" ]]; then
     rm -f "$local_cli_path"
     echo "removed shadowing local CLI: $local_cli_path"
   fi
-  CLI_PATH="$(command -v loomloom || true)"
+  CLI_PATH="$(command -v loomcog || true)"
   if [[ -z "$CLI_PATH" ]]; then
-    echo "failed to resolve loomloom after Homebrew install" >&2
+    echo "failed to resolve loomcog after Homebrew install" >&2
     exit 1
   fi
 else
@@ -335,8 +335,8 @@ else
 
   mkdir -p "$TMP_DIR/cli"
   tar -xzf "$TMP_DIR/$CLI_ASSET" -C "$TMP_DIR/cli"
-  install -m 0755 "$TMP_DIR/cli/loomloom" "$INSTALL_DIR/loomloom"
-  CLI_PATH="$INSTALL_DIR/loomloom"
+  install -m 0755 "$TMP_DIR/cli/loomcog" "$INSTALL_DIR/loomcog"
+  CLI_PATH="$INSTALL_DIR/loomcog"
 fi
 
 [[ -n "${BASE_URL:-}" ]] || BASE_URL="$(release_download_base_url "$(resolve_tag)")"
@@ -349,9 +349,9 @@ verify_checksum "$VERIFY_TOOL" "$TMP_DIR/$CHECKSUM_ASSET" "$SKILL_ASSET" "$TMP_D
 
 mkdir -p "$TMP_DIR/skills"
 tar -xzf "$TMP_DIR/$SKILL_ASSET" -C "$TMP_DIR/skills"
-SKILL_SOURCE="$TMP_DIR/skills/skills/loomloom"
+SKILL_SOURCE="$TMP_DIR/skills/skills/loomcog"
 if [[ ! -f "$SKILL_SOURCE/SKILL.md" ]]; then
-  echo "release asset does not contain skills/loomloom/SKILL.md" >&2
+  echo "release asset does not contain skills/loomcog/SKILL.md" >&2
   exit 1
 fi
 FINAL_SKILL_DIR="$SKILL_DIR"
@@ -367,6 +367,6 @@ echo "  $CLI_PATH"
 echo "  $FINAL_SKILL_DIR/SKILL.md"
 echo
 echo "next:"
-echo "  export LOOMLOOM_SERVER=<your LoomLoom server URL>"
+echo "  export LOOMLOOM_SERVER=<your LoomCog server URL>"
 echo "  export LOOMLOOM_TOKEN=your-token"
-echo "  loomloom doctor"
+echo "  loomcog doctor"

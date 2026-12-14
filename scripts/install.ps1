@@ -1,5 +1,5 @@
 param(
-  [string]$InstallDir = "$HOME\AppData\Local\Programs\loomloom",
+  [string]$InstallDir = "$HOME\AppData\Local\Programs\loomcog",
   [string]$SkillDir = "",
   [string]$Version = "latest",
   [ValidateSet("stable", "beta", "rc", "internal")]
@@ -10,7 +10,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-function Test-LoomLoomSkillFrontmatter {
+function Test-LoomCogSkillFrontmatter {
   param([string]$SkillFile)
 
   $lines = @(Get-Content -LiteralPath $SkillFile)
@@ -24,7 +24,7 @@ function Test-LoomLoomSkillFrontmatter {
     }
     if ($line -cmatch '^\s*name\s*:\s*(.*?)\s*$') {
       $value = $Matches[1]
-      if ($value -cnotin @("loomloom", '"loomloom"', "'loomloom'")) { return $false }
+      if ($value -cnotin @("loomcog", '"loomcog"', "'loomcog'")) { return $false }
       $nameCount++
     }
   }
@@ -40,8 +40,8 @@ $skillDirTrimChars = [char[]]@(
   [System.IO.Path]::AltDirectorySeparatorChar
 )
 $SkillDir = $SkillDir.TrimEnd($skillDirTrimChars)
-if ([System.IO.Path]::GetFileName($SkillDir) -ine "loomloom") {
-  throw "-SkillDir must be the complete LoomLoom Skill directory ending in loomloom"
+if ([System.IO.Path]::GetFileName($SkillDir) -ine "loomcog") {
+  throw "-SkillDir must be the complete LoomCog Skill directory ending in loomcog"
 }
 
 $existingSkillFile = Join-Path $SkillDir "SKILL.md"
@@ -49,13 +49,13 @@ if (Test-Path -LiteralPath $existingSkillFile) {
   $existingSkillItem = Get-Item -LiteralPath $existingSkillFile -Force
   if ((-not (Test-Path -LiteralPath $existingSkillFile -PathType Leaf)) -or
       (($existingSkillItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) -or
-      (-not (Test-LoomLoomSkillFrontmatter -SkillFile $existingSkillFile))) {
-    throw "refusing to overwrite an existing non-LoomLoom Skill: $SkillDir"
+      (-not (Test-LoomCogSkillFrontmatter -SkillFile $existingSkillFile))) {
+    throw "refusing to overwrite an existing non-LoomCog Skill: $SkillDir"
   }
 }
 
-$GithubRepo = "cogfoundry-labs/loomloom"
-$GiteeRepo = if ($env:GITEE_REPO) { $env:GITEE_REPO } else { "cogfoundry/loomloom" }
+$GithubRepo = "cogfoundry-labs/LoomCog"
+$GiteeRepo = if ($env:GITEE_REPO) { $env:GITEE_REPO } else { "cogfoundry/LoomCog" }
 
 if ($Source -eq "gitee") {
   $Repo = $GiteeRepo
@@ -72,9 +72,9 @@ else {
 
 function Get-ReleaseHeaders {
   if ($Source -eq "github") {
-    return @{ Accept = "application/vnd.github+json"; "User-Agent" = "loomloom-installer" }
+    return @{ Accept = "application/vnd.github+json"; "User-Agent" = "loomcog-installer" }
   }
-  return @{ "User-Agent" = "loomloom-installer" }
+  return @{ "User-Agent" = "loomcog-installer" }
 }
 
 function Get-RemoteTags {
@@ -142,19 +142,19 @@ $arch = switch ($env:PROCESSOR_ARCHITECTURE.ToLowerInvariant()) {
 }
 
 $tag = Resolve-Tag -Requested $Version -ChannelName $Channel
-$cliAsset = "loomloom-windows-$arch.zip"
-$skillsAsset = "loomloom-skills.zip"
+$cliAsset = "loomcog-windows-$arch.zip"
+$skillsAsset = "loomcog-skills.zip"
 $checksumsAsset = "checksums.txt"
 $baseUrl = "$ReleaseBaseHost/$Repo/releases/download/$tag"
 
-$tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("LoomLoom-" + [System.Guid]::NewGuid().ToString("N"))
+$tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("LoomCog-" + [System.Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $tmpDir | Out-Null
 try {
   $cliZip = Join-Path $tmpDir $cliAsset
   $skillsZip = Join-Path $tmpDir $skillsAsset
   $checksumsPath = Join-Path $tmpDir $checksumsAsset
 
-  Write-Host "LoomLoom installer"
+  Write-Host "LoomCog installer"
   Write-Host "repo: $Repo"
   Write-Host "source: $Source"
   Write-Host "version: $tag"
@@ -171,17 +171,17 @@ try {
   $cliExtract = Join-Path $tmpDir "cli"
   Expand-Archive -LiteralPath $cliZip -DestinationPath $cliExtract -Force
   New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
-  Copy-Item -LiteralPath (Join-Path $cliExtract "loomloom.exe") -Destination (Join-Path $InstallDir "loomloom.exe") -Force
+  Copy-Item -LiteralPath (Join-Path $cliExtract "loomcog.exe") -Destination (Join-Path $InstallDir "loomcog.exe") -Force
 
   Invoke-WebRequest -Uri "$baseUrl/$skillsAsset" -OutFile $skillsZip
   Assert-Checksum -AssetName $skillsAsset -FilePath $skillsZip -ChecksumMap $checksumMap
 
   $skillsExtract = Join-Path $tmpDir "skills"
   Expand-Archive -LiteralPath $skillsZip -DestinationPath $skillsExtract -Force
-  $skillSource = Join-Path $skillsExtract "skills\loomloom"
+  $skillSource = Join-Path $skillsExtract "skills\loomcog"
   $sourceSkillFile = Join-Path $skillSource "SKILL.md"
   if (-not (Test-Path -LiteralPath $sourceSkillFile -PathType Leaf)) {
-    throw "release asset does not contain skills\loomloom\SKILL.md"
+    throw "release asset does not contain skills\loomcog\SKILL.md"
   }
   $finalSkillDir = $SkillDir
   New-Item -ItemType Directory -Force -Path $finalSkillDir | Out-Null
@@ -193,14 +193,14 @@ try {
   }
 
   Write-Host "installed:"
-  Write-Host "  $(Join-Path $InstallDir 'loomloom.exe')"
+  Write-Host "  $(Join-Path $InstallDir 'loomcog.exe')"
   Write-Host "  $installedSkillFile"
   Write-Host ""
   Write-Host "next:"
   Write-Host "  Add $InstallDir to PATH if needed"
-  Write-Host "  `$env:LOOMLOOM_SERVER='<your LoomLoom server URL>'"
+  Write-Host "  `$env:LOOMLOOM_SERVER='<your LoomCog server URL>'"
   Write-Host "  `$env:LOOMLOOM_TOKEN='your-token'"
-  Write-Host "  loomloom doctor"
+  Write-Host "  loomcog doctor"
 }
 finally {
   if (Test-Path $tmpDir) {

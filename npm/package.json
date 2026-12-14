@@ -1,8 +1,8 @@
 {
-  "name": "loomloom-npm-release-tools",
+  "name": "loomcog-npm-release-tools",
   "version": "0.0.0",
   "private": true,
-  "description": "Build and verify LoomLoom npm distribution packages",
+  "description": "Build and verify LoomCog npm distribution packages",
   "type": "module",
   "engines": {
     "node": ">=22"

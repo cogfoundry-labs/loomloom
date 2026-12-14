@@ -20,8 +20,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/platform"
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/presentation"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/platform"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/presentation"
 )
 
 type Config struct {

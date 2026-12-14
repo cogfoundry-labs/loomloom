@@ -21,7 +21,7 @@ func validateViewerURL(raw string) (*url.URL, error) {
 }
 
 var startupPage = template.Must(template.New("preview").Parse(`<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LoomLoom 本机预览</title></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LoomCog 本机预览</title></head>
 <body><div id="viewer-startup" role="status">正在加载工作流查看器…</div><div id="root"></div>
 <script nonce="{{.Nonce}}">
 (() => {

@@ -19,7 +19,7 @@ var (
 )
 
 const (
-	repoOwnerRepo      = "cogfoundry-labs/loomloom"
+	repoOwnerRepo      = "cogfoundry-labs/LoomCog"
 	defaultReleaseAPI  = "https://api.github.com/repos/" + repoOwnerRepo + "/releases/latest"
 	defaultHTTPTimeout = 5 * time.Second
 )
@@ -151,7 +151,7 @@ func fetchLatestVersion(ctx context.Context, apiURL string) (string, error) {
 		return "", err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "loomloom/"+strings.TrimSpace(Version))
+	req.Header.Set("User-Agent", "loomcog/"+strings.TrimSpace(Version))
 
 	httpClient := &http.Client{Timeout: defaultHTTPTimeout}
 	resp, err := httpClient.Do(req)

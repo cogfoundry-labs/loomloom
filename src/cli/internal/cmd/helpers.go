@@ -19,7 +19,7 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/presentation"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/presentation"
 	"github.com/spf13/cobra"
 )
 
@@ -345,7 +345,7 @@ func effectiveClientRequestID(value string) (string, bool) {
 	if value != "" {
 		return value, false
 	}
-	return fmt.Sprintf("loomloom-cli-%d", time.Now().UnixNano()), true
+	return fmt.Sprintf("loomcog-cli-%d", time.Now().UnixNano()), true
 }
 
 func printGeneratedClientRequestID(cmd *cobra.Command, value string, generated bool) {

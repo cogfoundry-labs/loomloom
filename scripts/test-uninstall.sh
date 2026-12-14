@@ -35,8 +35,8 @@ expect_failure() {
 shell_config_file() {
   local home_dir="$1"
   case "$(uname -s)" in
-    Darwin) printf '%s\n' "$home_dir/Library/Application Support/loomloom/config.json" ;;
-    *) printf '%s\n' "$home_dir/.config/loomloom/config.json" ;;
+    Darwin) printf '%s\n' "$home_dir/Library/Application Support/loomcog/config.json" ;;
+    *) printf '%s\n' "$home_dir/.config/loomcog/config.json" ;;
   esac
 }
 
@@ -48,10 +48,10 @@ write_skill_fixture() {
     "$skill_dir/generated-template-spec/machine"
   printf '%s\n' \
     '---' \
-    'name: loomloom' \
-    'description: LoomLoom test Skill' \
+    'name: loomcog' \
+    'description: LoomCog test Skill' \
     '---' \
-    '# LoomLoom' \
+    '# LoomCog' \
     '' \
     '- [Setup](references/setup.md)' >"$skill_dir/SKILL.md"
   printf '# Setup\n' >"$skill_dir/references/setup.md"
@@ -87,11 +87,11 @@ expect_powershell_skill_refusal() {
 run_shell_full_uninstall_test() {
   local case_root="$test_root/shell full"
   local home_dir="$case_root/home"
-  local install_dir="$case_root/bin" skill_dir="$case_root/skill pack/loomloom"
+  local install_dir="$case_root/bin" skill_dir="$case_root/skill pack/loomcog"
   local config_file output count
   config_file="$(shell_config_file "$home_dir")"
   mkdir -p "$(dirname "$config_file")"
-  write_cli_fixture "$install_dir" loomloom
+  write_cli_fixture "$install_dir" loomcog
   write_skill_fixture "$skill_dir"
   printf '%s\n' \
     '{' \
@@ -125,7 +125,7 @@ run_shell_full_uninstall_test() {
         --skill-dir "$skill_dir"
   )"
 
-  [[ ! -e "$install_dir/loomloom" ]] || fail "shell CLI was not removed"
+  [[ ! -e "$install_dir/loomcog" ]] || fail "shell CLI was not removed"
   [[ ! -e "$skill_dir" ]] || fail "shell Skill directory was not removed"
   [[ ! -e "$config_file" ]] || fail "shell config.json was not removed"
   [[ ! -e "$(dirname "$config_file")" ]] || fail "empty shell config directory was not removed"
@@ -155,11 +155,11 @@ run_shell_full_uninstall_test() {
 run_shell_legacy_config_test() {
   local case_root="$test_root/shell legacy"
   local home_dir="$case_root/home"
-  local install_dir="$case_root/bin" skill_dir="$case_root/skill/loomloom"
+  local install_dir="$case_root/bin" skill_dir="$case_root/skill/loomcog"
   local config_file output
   config_file="$(shell_config_file "$home_dir")"
   mkdir -p "$(dirname "$config_file")"
-  write_cli_fixture "$install_dir" loomloom
+  write_cli_fixture "$install_dir" loomcog
   write_skill_fixture "$skill_dir"
   printf '%s\n' \
     '{' \
@@ -190,11 +190,11 @@ run_shell_legacy_config_test() {
 run_shell_partial_uninstall_tests() {
   local case_root="$test_root/shell partial"
   local home_dir="$case_root/home"
-  local install_dir="$case_root/bin" skill_dir="$case_root/skill/loomloom"
+  local install_dir="$case_root/bin" skill_dir="$case_root/skill/loomcog"
   local config_file output
   config_file="$(shell_config_file "$home_dir")"
   mkdir -p "$(dirname "$config_file")"
-  write_cli_fixture "$install_dir" loomloom
+  write_cli_fixture "$install_dir" loomcog
   write_skill_fixture "$skill_dir"
   printf '%s\n' '{"servers":[{"token_env":"LOOMLOOM_TOKEN_PARTIAL"}]}' >"$config_file"
 
@@ -202,18 +202,18 @@ run_shell_partial_uninstall_tests() {
     env -i HOME="$home_dir" PATH="$test_path" XDG_CONFIG_HOME="$home_dir/.config" \
       /bin/bash "$repo_root/scripts/uninstall.sh" --cli-only --install-dir "$install_dir"
   )"
-  [[ ! -e "$install_dir/loomloom" ]] || fail "--cli-only did not remove the CLI"
+  [[ ! -e "$install_dir/loomcog" ]] || fail "--cli-only did not remove the CLI"
   [[ -e "$skill_dir/references/setup.md" ]] || fail "--cli-only removed the Skill"
   [[ -e "$config_file" ]] || fail "--cli-only removed config.json"
   assert_not_contains "$output" "environment token cleanup required"
 
-  write_cli_fixture "$install_dir" loomloom
+  write_cli_fixture "$install_dir" loomcog
   output="$(
     env -i HOME="$home_dir" PATH="$test_path" XDG_CONFIG_HOME="$home_dir/.config" \
       /bin/bash "$repo_root/scripts/uninstall.sh" --skill-only --skill-dir "$skill_dir"
   )"
   [[ ! -e "$skill_dir" ]] || fail "--skill-only did not remove the complete Skill"
-  [[ -e "$install_dir/loomloom" ]] || fail "--skill-only removed the CLI"
+  [[ -e "$install_dir/loomcog" ]] || fail "--skill-only removed the CLI"
   [[ -e "$config_file" ]] || fail "--skill-only removed config.json"
   assert_not_contains "$output" "environment token cleanup required"
 }
@@ -223,18 +223,18 @@ run_shell_safety_tests() {
   local home_dir skill_dir install_dir config_file output parent_dir external_file
 
   home_dir="$case_root/missing target/home"
-  skill_dir="$home_dir/custom-runtime/skills/loomloom"
+  skill_dir="$home_dir/custom-runtime/skills/loomcog"
   write_skill_fixture "$skill_dir"
   expect_failure env -i HOME="$home_dir" PATH="$test_path" \
     /bin/bash "$repo_root/scripts/uninstall.sh" --skill-only
   assert_contains "$failure_output" "--skill-dir is required"
-  [[ -e "$skill_dir/SKILL.md" ]] || fail "missing --skill-dir removed the LoomLoom Skill"
+  [[ -e "$skill_dir/SKILL.md" ]] || fail "missing --skill-dir removed the LoomCog Skill"
 
   output="$(
     env -i HOME="$home_dir" PATH="$test_path" \
       /bin/bash "$repo_root/scripts/uninstall.sh" --skill-only --skill-dir "$skill_dir"
   )"
-  [[ ! -e "$skill_dir" ]] || fail "explicit LoomLoom Skill was not removed"
+  [[ ! -e "$skill_dir" ]] || fail "explicit LoomCog Skill was not removed"
   assert_contains "$output" "removed:"
 
   home_dir="$case_root/home target"
@@ -267,15 +267,15 @@ run_shell_safety_tests() {
   assert_contains "$failure_output" "dangerous path"
 
   home_dir="$case_root/identity/home"
-  skill_dir="$case_root/identity/loomloom"
+  skill_dir="$case_root/identity/loomcog"
   write_skill_fixture "$skill_dir"
-  sed 's/^name: loomloom$/name: another-skill/' "$skill_dir/SKILL.md" >"$skill_dir/SKILL.tmp"
+  sed 's/^name: loomcog$/name: another-skill/' "$skill_dir/SKILL.md" >"$skill_dir/SKILL.tmp"
   mv "$skill_dir/SKILL.tmp" "$skill_dir/SKILL.md"
   expect_shell_skill_refusal "$home_dir" "$skill_dir" "frontmatter"
-  [[ -e "$skill_dir" ]] || fail "non-LoomLoom Skill was removed"
+  [[ -e "$skill_dir" ]] || fail "non-LoomCog Skill was removed"
 
   home_dir="$case_root/unrelated/home"
-  skill_dir="$case_root/unrelated/loomloom"
+  skill_dir="$case_root/unrelated/loomcog"
   write_skill_fixture "$skill_dir"
   printf 'keep\n' >"$skill_dir/unrelated.txt"
   printf 'hidden\n' >"$skill_dir/.user-settings"
@@ -304,10 +304,10 @@ run_shell_safety_tests() {
       /bin/bash "$repo_root/scripts/uninstall.sh" --skill-only --skill-dir "$skill_dir" </dev/null
   )"
   [[ -e "$skill_dir/unrelated.txt" ]] || fail "repeat uninstall removed preserved user file"
-  assert_contains "$output" "no LoomLoom Skill content found"
+  assert_contains "$output" "no LoomCog Skill content found"
 
   home_dir="$case_root/unreferenced/home"
-  skill_dir="$case_root/unreferenced/loomloom"
+  skill_dir="$case_root/unreferenced/loomcog"
   write_skill_fixture "$skill_dir"
   printf '# Extra\n' >"$skill_dir/references/extra.md"
   printf '# Extra\n' >"$skill_dir/generated-template-spec/custom-inside.md"
@@ -316,39 +316,39 @@ run_shell_safety_tests() {
   [[ ! -e "$skill_dir" ]] || fail "official directories with extra files were not removed"
 
   home_dir="$case_root/referenced/home"
-  skill_dir="$case_root/referenced/parent/loomloom"
+  skill_dir="$case_root/referenced/parent/loomcog"
   write_skill_fixture "$skill_dir"
   printf '\n- [Extra](references/extra.md#details)\n' >>"$skill_dir/SKILL.md"
   printf '# Extra\n' >"$skill_dir/references/extra.md"
   output="$(
     env -i HOME="$home_dir" PATH="$test_path" \
       /bin/bash "$repo_root/scripts/uninstall.sh" --skill-only \
-        --skill-dir "$skill_dir/../loomloom/"
+        --skill-dir "$skill_dir/../loomcog/"
   )"
   [[ ! -e "$skill_dir" ]] || fail "new explicitly referenced reference was not removed"
   assert_contains "$output" "removed:"
 
   home_dir="$case_root/preflight/home"
   install_dir="$case_root/preflight/bin"
-  skill_dir="$case_root/preflight/loomloom"
+  skill_dir="$case_root/preflight/loomcog"
   config_file="$(shell_config_file "$home_dir")"
-  write_cli_fixture "$install_dir" loomloom
+  write_cli_fixture "$install_dir" loomcog
   write_skill_fixture "$skill_dir"
-  sed 's/^name: loomloom$/name: another-skill/' "$skill_dir/SKILL.md" >"$skill_dir/SKILL.tmp"
+  sed 's/^name: loomcog$/name: another-skill/' "$skill_dir/SKILL.md" >"$skill_dir/SKILL.tmp"
   mv "$skill_dir/SKILL.tmp" "$skill_dir/SKILL.md"
   mkdir -p "$(dirname "$config_file")"
   printf '{}\n' >"$config_file"
   expect_failure env -i HOME="$home_dir" PATH="$test_path" XDG_CONFIG_HOME="$home_dir/.config" \
     /bin/bash "$repo_root/scripts/uninstall.sh" --install-dir "$install_dir" --skill-dir "$skill_dir"
-  [[ -e "$install_dir/loomloom" ]] || fail "CLI was removed before Skill validation failed"
+  [[ -e "$install_dir/loomcog" ]] || fail "CLI was removed before Skill validation failed"
   [[ -e "$config_file" ]] || fail "config was removed before Skill validation failed"
 
   home_dir="$case_root/scan failure/home"
   install_dir="$case_root/scan failure/bin"
-  skill_dir="$case_root/scan failure/loomloom"
+  skill_dir="$case_root/scan failure/loomcog"
   config_file="$(shell_config_file "$home_dir")"
   local fake_find_bin="$case_root/scan failure/fake-bin"
-  write_cli_fixture "$install_dir" loomloom
+  write_cli_fixture "$install_dir" loomcog
   write_skill_fixture "$skill_dir"
   printf 'keep\n' >"$skill_dir/user.txt"
   mkdir -p "$(dirname "$config_file")" "$fake_find_bin"
@@ -358,19 +358,19 @@ run_shell_safety_tests() {
   expect_failure env -i HOME="$home_dir" PATH="$fake_find_bin:$test_path" XDG_CONFIG_HOME="$home_dir/.config" \
     /bin/bash "$repo_root/scripts/uninstall.sh" --install-dir "$install_dir" --skill-dir "$skill_dir"
   assert_contains "$failure_output" "cannot enumerate Skill directory"
-  [[ -e "$install_dir/loomloom" ]] || fail "CLI was removed after Skill directory scan failed"
+  [[ -e "$install_dir/loomcog" ]] || fail "CLI was removed after Skill directory scan failed"
   [[ -e "$config_file" ]] || fail "config was removed after Skill directory scan failed"
   [[ -e "$skill_dir/user.txt" ]] || fail "user file was removed after Skill directory scan failed"
 
   home_dir="$case_root/incomplete/home"
-  skill_dir="$case_root/incomplete/loomloom"
+  skill_dir="$case_root/incomplete/loomcog"
   write_skill_fixture "$skill_dir"
   rm -f "$skill_dir/SKILL.md"
   expect_shell_skill_refusal "$home_dir" "$skill_dir" "SKILL.md is missing while"
   [[ -e "$skill_dir/references/setup.md" ]] || fail "incomplete Skill references were removed"
 
   home_dir="$case_root/generated name collision/home"
-  skill_dir="$case_root/generated name collision/loomloom"
+  skill_dir="$case_root/generated name collision/loomcog"
   write_skill_fixture "$skill_dir"
   rm -rf "$skill_dir/generated-template-spec"
   printf 'user file\n' >"$skill_dir/generated-template-spec"
@@ -382,7 +382,7 @@ run_shell_safety_tests() {
   [[ ! -e "$skill_dir/SKILL.md" && ! -e "$skill_dir/references" ]] || fail "official Skill content was not removed around name collision"
 
   home_dir="$case_root/generated symlink collision/home"
-  skill_dir="$case_root/generated symlink collision/loomloom"
+  skill_dir="$case_root/generated symlink collision/loomcog"
   external_file="$case_root/generated symlink collision/external"
   write_skill_fixture "$skill_dir"
   rm -rf "$skill_dir/generated-template-spec"
@@ -398,7 +398,7 @@ run_shell_safety_tests() {
   assert_contains "$output" "generated-template-spec"
 
   home_dir="$case_root/internal symlink/home"
-  skill_dir="$case_root/internal symlink/loomloom"
+  skill_dir="$case_root/internal symlink/loomcog"
   external_file="$case_root/internal symlink/external.txt"
   mkdir -p "$(dirname "$external_file")"
   printf 'external\n' >"$external_file"
@@ -410,20 +410,20 @@ run_shell_safety_tests() {
 
   home_dir="$case_root/mutual/home"
   install_dir="$case_root/mutual/bin"
-  skill_dir="$case_root/mutual/loomloom"
-  write_cli_fixture "$install_dir" loomloom
+  skill_dir="$case_root/mutual/loomcog"
+  write_cli_fixture "$install_dir" loomcog
   write_skill_fixture "$skill_dir"
   expect_failure env -i HOME="$home_dir" PATH="$test_path" \
     /bin/bash "$repo_root/scripts/uninstall.sh" --cli-only --skill-only \
       --install-dir "$install_dir" --skill-dir "$skill_dir"
   assert_contains "$failure_output" "cli-only and skill-only cannot be used together"
-  [[ -e "$install_dir/loomloom" && -e "$skill_dir" ]] || fail "mutually exclusive Bash flags removed files"
+  [[ -e "$install_dir/loomcog" && -e "$skill_dir" ]] || fail "mutually exclusive Bash flags removed files"
 
   expect_failure env -i HOME="$home_dir" PATH="$test_path" \
     /bin/bash "$repo_root/scripts/uninstall.sh" --skill-only --cli-only \
       --install-dir "$install_dir" --skill-dir "$skill_dir"
   assert_contains "$failure_output" "cli-only and skill-only cannot be used together"
-  [[ -e "$install_dir/loomloom" && -e "$skill_dir" ]] || fail "reversed mutually exclusive Bash flags removed files"
+  [[ -e "$install_dir/loomcog" && -e "$skill_dir" ]] || fail "reversed mutually exclusive Bash flags removed files"
 }
 
 run_shell_interactive_user_file_tests() {
@@ -437,7 +437,7 @@ run_shell_interactive_user_file_tests() {
   local case_root="$test_root/shell interactive"
   local home_dir="$case_root/home" skill_dir output external_dir
 
-  skill_dir="$case_root/remove user files/loomloom"
+  skill_dir="$case_root/remove user files/loomcog"
   write_skill_fixture "$skill_dir"
   printf 'remove\n' >"$skill_dir/user-file.txt"
   external_dir="$case_root/remove external target"
@@ -474,7 +474,7 @@ run_shell_interactive_user_file_tests() {
   assert_contains "$output" "Keep these files? [Y/n]"
   assert_contains "$output" "removed Skill directory and detected user files:"
 
-  skill_dir="$case_root/keep user files/loomloom"
+  skill_dir="$case_root/keep user files/loomcog"
   write_skill_fixture "$skill_dir"
   printf 'keep\n' >"$skill_dir/user-file.txt"
   mkdir -p "$skill_dir/custom"
@@ -508,7 +508,7 @@ run_shell_interactive_user_file_tests() {
   assert_contains "$output" "Keep these files? [Y/n]"
   assert_contains "$output" "custom/"
 
-  skill_dir="$case_root/default answer/loomloom"
+  skill_dir="$case_root/default answer/loomcog"
   write_skill_fixture "$skill_dir"
   printf 'keep\n' >"$skill_dir/user-file.txt"
   # shellcheck disable=SC2016 # Expect expands these environment variables in the spawned process.
@@ -536,7 +536,7 @@ run_shell_interactive_user_file_tests() {
   )"
   [[ -e "$skill_dir/user-file.txt" ]] || fail "interactive default answer did not preserve user file"
 
-  skill_dir="$case_root/invalid then mixed-case answer/loomloom"
+  skill_dir="$case_root/invalid then mixed-case answer/loomcog"
   write_skill_fixture "$skill_dir"
   printf 'keep\n' >"$skill_dir/user-file.txt"
   # shellcheck disable=SC2016 # Expect expands these environment variables in the spawned process.
@@ -579,10 +579,10 @@ run_shell_interactive_user_file_tests() {
   local install_dir="$case_root/cancel/bin"
   local config_file
   home_dir="$case_root/cancel/home"
-  skill_dir="$case_root/cancel/skill/loomloom"
+  skill_dir="$case_root/cancel/skill/loomcog"
   config_file="$(shell_config_file "$home_dir")"
   mkdir -p "$(dirname "$config_file")"
-  write_cli_fixture "$install_dir" loomloom
+  write_cli_fixture "$install_dir" loomcog
   write_skill_fixture "$skill_dir"
   printf 'keep\n' >"$skill_dir/user-file.txt"
   printf '{}\n' >"$config_file"
@@ -607,7 +607,7 @@ run_shell_interactive_user_file_tests() {
         timeout { puts stderr "timed out waiting for cancelled uninstaller to exit"; exit 126 }
       }
     ' >/dev/null
-  [[ -e "$install_dir/loomloom" ]] || fail "Ctrl-C removed the CLI"
+  [[ -e "$install_dir/loomcog" ]] || fail "Ctrl-C removed the CLI"
   [[ -e "$skill_dir/SKILL.md" ]] || fail "Ctrl-C removed SKILL.md"
   [[ -e "$skill_dir/references/setup.md" ]] || fail "Ctrl-C removed references"
   [[ -e "$skill_dir/generated-template-spec/manifest.json" ]] || fail "Ctrl-C removed generated TemplateSpec docs"
@@ -628,7 +628,7 @@ run_powershell_interactive_user_file_tests() {
   local home_dir="$case_root/home" skill_dir output external_dir
   local app_data="$home_dir/AppData/Roaming"
 
-  skill_dir="$case_root/remove user files/loomloom"
+  skill_dir="$case_root/remove user files/loomcog"
   write_skill_fixture "$skill_dir"
   printf 'remove\n' >"$skill_dir/user-file.txt"
   external_dir="$case_root/remove external target"
@@ -667,7 +667,7 @@ run_powershell_interactive_user_file_tests() {
   assert_contains "$output" "Keep these files? [Y/n]"
   assert_contains "$output" "removed Skill directory and detected user files:"
 
-  skill_dir="$case_root/keep user files/loomloom"
+  skill_dir="$case_root/keep user files/loomcog"
   write_skill_fixture "$skill_dir"
   printf 'keep\n' >"$skill_dir/user-file.txt"
   mkdir -p "$skill_dir/custom"
@@ -703,7 +703,7 @@ run_powershell_interactive_user_file_tests() {
   assert_contains "$output" "Keep these files? [Y/n]"
   assert_contains "$output" "custom/"
 
-  skill_dir="$case_root/default answer/loomloom"
+  skill_dir="$case_root/default answer/loomcog"
   write_skill_fixture "$skill_dir"
   printf 'keep\n' >"$skill_dir/user-file.txt"
   # shellcheck disable=SC2016 # Expect expands these environment variables in the spawned process.
@@ -733,7 +733,7 @@ run_powershell_interactive_user_file_tests() {
   )"
   [[ -e "$skill_dir/user-file.txt" ]] || fail "PowerShell interactive default answer did not preserve user file"
 
-  skill_dir="$case_root/invalid then mixed-case answer/loomloom"
+  skill_dir="$case_root/invalid then mixed-case answer/loomcog"
   write_skill_fixture "$skill_dir"
   printf 'keep\n' >"$skill_dir/user-file.txt"
   # shellcheck disable=SC2016 # Expect expands these environment variables in the spawned process.
@@ -787,10 +787,10 @@ run_powershell_full_uninstall_test() {
   local case_root="$test_root/powershell full"
   local home_dir="$case_root/home"
   local app_data="$home_dir/AppData/Roaming" install_dir="$case_root/bin"
-  local skill_dir="$case_root/skill pack/loomloom" config_file="$app_data/loomloom/config.json"
+  local skill_dir="$case_root/skill pack/loomcog" config_file="$app_data/loomcog/config.json"
   local output
   mkdir -p "$(dirname "$config_file")"
-  write_cli_fixture "$install_dir" loomloom.exe
+  write_cli_fixture "$install_dir" loomcog.exe
   write_skill_fixture "$skill_dir"
   printf '%s\n' \
     '{' \
@@ -811,7 +811,7 @@ run_powershell_full_uninstall_test() {
         -SkillDir "$skill_dir"
   )"
 
-  [[ ! -e "$install_dir/loomloom.exe" ]] || fail "PowerShell CLI was not removed"
+  [[ ! -e "$install_dir/loomcog.exe" ]] || fail "PowerShell CLI was not removed"
   [[ ! -e "$skill_dir" ]] || fail "PowerShell Skill directory was not removed"
   [[ ! -e "$config_file" ]] || fail "PowerShell config.json was not removed"
   [[ ! -e "$(dirname "$config_file")" ]] || fail "empty PowerShell config directory was not removed"
@@ -835,19 +835,19 @@ run_powershell_safety_tests() {
   local case_root="$test_root/powershell safety"
   local home_dir="$case_root/home"
   local app_data="$home_dir/AppData/Roaming"
-  local install_dir="$case_root/bin" skill_dir="$case_root/skill/loomloom"
+  local install_dir="$case_root/bin" skill_dir="$case_root/skill/loomcog"
 
   expect_failure env -i HOME="$home_dir" APPDATA="$app_data" PATH="$test_path" \
     "$pwsh_path" -NoProfile -File "$repo_root/scripts/uninstall.ps1" -SkillOnly
   assert_contains "$failure_output" "-SkillDir is required"
 
-  write_cli_fixture "$install_dir" loomloom.exe
+  write_cli_fixture "$install_dir" loomcog.exe
   write_skill_fixture "$skill_dir"
   expect_failure env -i HOME="$home_dir" APPDATA="$app_data" PATH="$test_path" \
     "$pwsh_path" -NoProfile -File "$repo_root/scripts/uninstall.ps1" \
       -CliOnly -SkillOnly -InstallDir "$install_dir" -SkillDir "$skill_dir"
   assert_contains "$failure_output" "cli-only and skill-only cannot be used together"
-  [[ -e "$install_dir/loomloom.exe" && -e "$skill_dir" ]] || fail "mutually exclusive PowerShell flags removed files"
+  [[ -e "$install_dir/loomcog.exe" && -e "$skill_dir" ]] || fail "mutually exclusive PowerShell flags removed files"
 
   local dangerous_home="$case_root/dangerous home"
   write_skill_fixture "$dangerous_home"
@@ -885,31 +885,31 @@ run_powershell_safety_tests() {
   assert_contains "$failure_output" "dangerous path"
   assert_not_contains "$failure_output" "Remove-Item must not be called"
 
-  local invalid_dir="$case_root/invalid skill/loomloom"
+  local invalid_dir="$case_root/invalid skill/loomcog"
   write_skill_fixture "$invalid_dir"
-  sed 's/^name: loomloom$/name: another-skill/' "$invalid_dir/SKILL.md" >"$invalid_dir/SKILL.tmp"
+  sed 's/^name: loomcog$/name: another-skill/' "$invalid_dir/SKILL.md" >"$invalid_dir/SKILL.tmp"
   mv "$invalid_dir/SKILL.tmp" "$invalid_dir/SKILL.md"
   expect_powershell_skill_refusal "$pwsh_path" "$home_dir" "$invalid_dir" "frontmatter"
-  [[ -e "$invalid_dir" ]] || fail "PowerShell removed non-LoomLoom Skill"
+  [[ -e "$invalid_dir" ]] || fail "PowerShell removed non-LoomCog Skill"
 
   local preflight_home="$case_root/preflight/home"
   local preflight_app_data="$preflight_home/AppData/Roaming"
   local preflight_install_dir="$case_root/preflight/bin"
-  local preflight_skill_dir="$case_root/preflight/loomloom"
-  local preflight_config_file="$preflight_app_data/loomloom/config.json"
-  write_cli_fixture "$preflight_install_dir" loomloom.exe
+  local preflight_skill_dir="$case_root/preflight/loomcog"
+  local preflight_config_file="$preflight_app_data/loomcog/config.json"
+  write_cli_fixture "$preflight_install_dir" loomcog.exe
   write_skill_fixture "$preflight_skill_dir"
-  sed 's/^name: loomloom$/name: another-skill/' "$preflight_skill_dir/SKILL.md" >"$preflight_skill_dir/SKILL.tmp"
+  sed 's/^name: loomcog$/name: another-skill/' "$preflight_skill_dir/SKILL.md" >"$preflight_skill_dir/SKILL.tmp"
   mv "$preflight_skill_dir/SKILL.tmp" "$preflight_skill_dir/SKILL.md"
   mkdir -p "$(dirname "$preflight_config_file")"
   printf '{}\n' >"$preflight_config_file"
   expect_failure env -i HOME="$preflight_home" APPDATA="$preflight_app_data" PATH="$test_path" \
     "$pwsh_path" -NoProfile -File "$repo_root/scripts/uninstall.ps1" \
       -InstallDir "$preflight_install_dir" -SkillDir "$preflight_skill_dir"
-  [[ -e "$preflight_install_dir/loomloom.exe" ]] || fail "PowerShell removed CLI before Skill validation failed"
+  [[ -e "$preflight_install_dir/loomcog.exe" ]] || fail "PowerShell removed CLI before Skill validation failed"
   [[ -e "$preflight_config_file" ]] || fail "PowerShell removed config before Skill validation failed"
 
-  local unrelated_dir="$case_root/unrelated skill/loomloom"
+  local unrelated_dir="$case_root/unrelated skill/loomcog"
   write_skill_fixture "$unrelated_dir"
   printf 'keep\n' >"$unrelated_dir/unrelated.txt"
   printf 'hidden\n' >"$unrelated_dir/.user-settings"
@@ -939,9 +939,9 @@ run_powershell_safety_tests() {
       "$pwsh_path" -NoProfile -File "$repo_root/scripts/uninstall.ps1" -SkillOnly -SkillDir "$unrelated_dir" </dev/null
   )"
   [[ -e "$unrelated_dir/unrelated.txt" ]] || fail "PowerShell repeat uninstall removed user file"
-  assert_contains "$output" "no LoomLoom Skill content found"
+  assert_contains "$output" "no LoomCog Skill content found"
 
-  local unreferenced_dir="$case_root/unreferenced skill/loomloom"
+  local unreferenced_dir="$case_root/unreferenced skill/loomcog"
   write_skill_fixture "$unreferenced_dir"
   printf '# Extra\n' >"$unreferenced_dir/references/extra.md"
   printf '# Extra\n' >"$unreferenced_dir/generated-template-spec/custom-inside.md"
@@ -949,7 +949,7 @@ run_powershell_safety_tests() {
     "$pwsh_path" -NoProfile -File "$repo_root/scripts/uninstall.ps1" -SkillOnly -SkillDir "$unreferenced_dir" >/dev/null
   [[ ! -e "$unreferenced_dir" ]] || fail "PowerShell did not remove official directories with extra files"
 
-  local referenced_dir="$case_root/referenced skill/loomloom"
+  local referenced_dir="$case_root/referenced skill/loomcog"
   write_skill_fixture "$referenced_dir"
   printf '\n- [Extra](references/extra.md#details)\n' >>"$referenced_dir/SKILL.md"
   printf '# Extra\n' >"$referenced_dir/references/extra.md"
@@ -957,13 +957,13 @@ run_powershell_safety_tests() {
     "$pwsh_path" -NoProfile -File "$repo_root/scripts/uninstall.ps1" -SkillOnly -SkillDir "$referenced_dir" >/dev/null
   [[ ! -e "$referenced_dir" ]] || fail "PowerShell did not remove explicitly referenced reference"
 
-  local incomplete_dir="$case_root/incomplete skill/loomloom"
+  local incomplete_dir="$case_root/incomplete skill/loomcog"
   write_skill_fixture "$incomplete_dir"
   rm -f "$incomplete_dir/SKILL.md"
   expect_powershell_skill_refusal "$pwsh_path" "$home_dir" "$incomplete_dir" "SKILL.md is missing while"
   [[ -e "$incomplete_dir/references/setup.md" ]] || fail "PowerShell removed incomplete Skill references"
 
-  local generated_collision_dir="$case_root/generated name collision/loomloom"
+  local generated_collision_dir="$case_root/generated name collision/loomcog"
   write_skill_fixture "$generated_collision_dir"
   rm -rf "$generated_collision_dir/generated-template-spec"
   printf 'user file\n' >"$generated_collision_dir/generated-template-spec"
@@ -974,7 +974,7 @@ run_powershell_safety_tests() {
   [[ -f "$generated_collision_dir/generated-template-spec" ]] || fail "PowerShell did not preserve generated-template-spec user file"
   [[ ! -e "$generated_collision_dir/SKILL.md" && ! -e "$generated_collision_dir/references" ]] || fail "PowerShell did not remove official content around name collision"
 
-  local generated_symlink_dir="$case_root/generated symlink collision/loomloom"
+  local generated_symlink_dir="$case_root/generated symlink collision/loomcog"
   local generated_symlink_target="$case_root/generated symlink external"
   write_skill_fixture "$generated_symlink_dir"
   rm -rf "$generated_symlink_dir/generated-template-spec"
@@ -989,7 +989,7 @@ run_powershell_safety_tests() {
   [[ -e "$generated_symlink_target/keep.txt" ]] || fail "PowerShell changed generated-template-spec user symlink target"
   assert_contains "$output" "generated-template-spec"
 
-  local internal_link_dir="$case_root/internal symlink skill/loomloom"
+  local internal_link_dir="$case_root/internal symlink skill/loomcog"
   local external_file="$case_root/internal symlink external.txt"
   printf 'external\n' >"$external_file"
   write_skill_fixture "$internal_link_dir"
@@ -1009,8 +1009,8 @@ run_powershell_safety_tests() {
   chmod +x "$brew_bin/brew"
   expect_failure env -i HOME="$home_dir" APPDATA="$app_data" PATH="$brew_bin:$test_path" \
     "$pwsh_path" -NoProfile -File "$repo_root/scripts/uninstall.ps1" -CliOnly -InstallDir "$case_root/missing-bin"
-  assert_contains "$failure_output" "failed to uninstall Homebrew formula: loomloom"
-  assert_not_contains "$failure_output" "removed Homebrew formula: loomloom"
+  assert_contains "$failure_output" "failed to uninstall Homebrew formula: loomcog"
+  assert_not_contains "$failure_output" "removed Homebrew formula: loomcog"
 }
 
 run_shell_full_uninstall_test

@@ -8,22 +8,22 @@ trap 'rm -rf "$tmp_dir"' EXIT
 
 release_dir="$tmp_dir/release-source"
 mkdir -p "$release_dir"
-printf 'test release asset\n' > "$release_dir/loomloom-test.tar.gz"
+printf 'test release asset\n' > "$release_dir/loomcog-test.tar.gz"
 if command -v sha256sum >/dev/null 2>&1; then
-  (cd "$release_dir" && sha256sum loomloom-test.tar.gz > checksums.txt)
+  (cd "$release_dir" && sha256sum loomcog-test.tar.gz > checksums.txt)
 else
-  (cd "$release_dir" && shasum -a 256 loomloom-test.tar.gz > checksums.txt)
+  (cd "$release_dir" && shasum -a 256 loomcog-test.tar.gz > checksums.txt)
 fi
 
 output_dir="$tmp_dir/output"
 GITHUB_RELEASE_DOWNLOAD_BASE_URL="file://$release_dir" \
   "$downloader" \
-    --repo cogfoundry-labs/loomloom \
+    --repo cogfoundry-labs/LoomCog \
     --tag v0.2.0 \
     --output-dir "$output_dir"
 
 cmp "$release_dir/checksums.txt" "$output_dir/checksums.txt"
-cmp "$release_dir/loomloom-test.tar.gz" "$output_dir/loomloom-test.tar.gz"
+cmp "$release_dir/loomcog-test.tar.gz" "$output_dir/loomcog-test.tar.gz"
 
 if GITHUB_RELEASE_DOWNLOAD_BASE_URL="file://$release_dir" \
   "$downloader" --repo invalid --tag v0.2.0 --output-dir "$tmp_dir/invalid-repo"; then
@@ -32,7 +32,7 @@ if GITHUB_RELEASE_DOWNLOAD_BASE_URL="file://$release_dir" \
 fi
 
 if GITHUB_RELEASE_DOWNLOAD_BASE_URL="file://$release_dir" \
-  "$downloader" --repo cogfoundry-labs/loomloom --tag latest --output-dir "$tmp_dir/invalid-tag"; then
+  "$downloader" --repo cogfoundry-labs/LoomCog --tag latest --output-dir "$tmp_dir/invalid-tag"; then
   echo "downloader accepted an invalid tag" >&2
   exit 1
 fi
@@ -42,7 +42,7 @@ mkdir -p "$unsafe_dir"
 printf '%064d  ../escape\n' 0 > "$unsafe_dir/checksums.txt"
 if GITHUB_RELEASE_DOWNLOAD_BASE_URL="file://$unsafe_dir" \
   "$downloader" \
-    --repo cogfoundry-labs/loomloom \
+    --repo cogfoundry-labs/LoomCog \
     --tag v0.2.0 \
     --output-dir "$tmp_dir/unsafe-output"; then
   echo "downloader accepted an unsafe release asset name" >&2

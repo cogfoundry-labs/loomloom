@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/platform"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/platform"
 )
 
 func healthyDoctorServer(t *testing.T, authenticatedStatus int) *httptest.Server {

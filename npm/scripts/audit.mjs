@@ -11,7 +11,7 @@ export const acceptedAdvisories = [
     expires: '2027-01-09',
     reason: 'Bundled in the pinned npm 11.21.1 CLI and reached only through node-gyp; release tooling runs pack, '
       + 'publish, view and dist-tag, which fetch through make-fetch-happen. Private release tooling only, not shipped '
-      + 'in LoomLoom npm packages or Go binaries.',
+      + 'in LoomCog npm packages or Go binaries.',
   })),
   ...[
     'GHSA-25mm-r35j-6hgm', 'GHSA-mhqm-9wj8-w7r4', 'GHSA-jmj2-9c5q-vw73', 'GHSA-hqgx-p3r3-2cfg',
@@ -25,7 +25,7 @@ export const acceptedAdvisories = [
     node: 'node_modules/npm/node_modules/tar',
     expires: '2027-01-09',
     reason: 'Bundled in the pinned npm CLI (checked 11.21.1, 11.21.3, and 12.2.3; no upstream npm release ships a '
-      + 'patched node-tar yet). Private release tooling only operates on locally built, SHA-256 verified LoomLoom '
+      + 'patched node-tar yet). Private release tooling only operates on locally built, SHA-256 verified LoomCog '
       + 'tarballs and never extracts untrusted archives.',
   })),
 ];

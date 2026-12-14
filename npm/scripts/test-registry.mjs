@@ -24,7 +24,7 @@ const tarballsDir = assertSafeGeneratedPath(args.tarballs_dir);
 const manifest = JSON.parse(
   fs.readFileSync(path.join(tarballsDir, "publish-manifest.json"), "utf8"),
 );
-const testRoot = fs.mkdtempSync(path.join(os.tmpdir(), "loomloom-npm-registry-"));
+const testRoot = fs.mkdtempSync(path.join(os.tmpdir(), "loomcog-npm-registry-"));
 const userConfig = path.join(testRoot, "npmrc");
 const npmEnv = {
   ...process.env,
@@ -52,14 +52,14 @@ function run(command, commandArgs, options = {}) {
 
 function installedCommand(prefix) {
   return process.platform === "win32"
-    ? path.join(prefix, "loomloom.cmd")
-    : path.join(prefix, "bin", "loomloom");
+    ? path.join(prefix, "loomcog.cmd")
+    : path.join(prefix, "bin", "loomcog");
 }
 
 function localCommand(prefix) {
   return process.platform === "win32"
-    ? path.join(prefix, "node_modules", ".bin", "loomloom.cmd")
-    : path.join(prefix, "node_modules", ".bin", "loomloom");
+    ? path.join(prefix, "node_modules", ".bin", "loomcog.cmd")
+    : path.join(prefix, "node_modules", ".bin", "loomcog");
 }
 
 try {
@@ -72,8 +72,8 @@ try {
   }
   const mainPackage = manifest.packages.at(-1);
   const mainSpecifier = mainPackage.publishTag === "latest"
-    ? "@cogfoundry/loomloom"
-    : `@cogfoundry/loomloom@${mainPackage.publishTag}`;
+    ? "@cogfoundry/loomcog"
+    : `@cogfoundry/loomcog@${mainPackage.publishTag}`;
 
   registryFixture = await startRegistry(manifest.packages, tarballsDir);
   const { url: registry, token } = registryFixture;
@@ -127,10 +127,10 @@ try {
     prefix,
     "--ignore-scripts",
   ]);
-  const loomloom = installedCommand(prefix);
-  run(loomloom, ["--version"]);
-  run(loomloom, ["--help"]);
-  const invalid = run(loomloom, ["definitely-not-a-command"], {
+  const loomcog = installedCommand(prefix);
+  run(loomcog, ["--version"]);
+  run(loomcog, ["--help"]);
+  const invalid = run(loomcog, ["definitely-not-a-command"], {
     capture: true,
     expectedStatus: 1,
   });
@@ -146,7 +146,7 @@ try {
     registry,
     `--package=${mainSpecifier}`,
     "--",
-    "loomloom",
+    "loomcog",
     "--help",
   ]);
   run(npxCommand, [
@@ -182,15 +182,15 @@ try {
     ...npmCommandArgs,
     "uninstall",
     "--global",
-    "@cogfoundry/loomloom",
+    "@cogfoundry/loomcog",
     "--registry",
     registry,
     "--prefix",
     prefix,
     "--ignore-scripts",
   ]);
-  if (fs.existsSync(loomloom)) {
-    throw new Error(`global uninstall left command behind: ${loomloom}`);
+  if (fs.existsSync(loomcog)) {
+    throw new Error(`global uninstall left command behind: ${loomcog}`);
   }
 
   console.log(`verified npm install, npm exec, npx, omitted optional dependency, and uninstall via ${registry}`);

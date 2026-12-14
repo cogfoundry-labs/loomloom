@@ -36,7 +36,7 @@ type authoringCapabilityMatch struct {
 }
 
 func newCapabilityCmd(opts *rootOptions) *cobra.Command {
-	cmd := &cobra.Command{Use: "capability", Short: "Resolve LoomLoom capabilities from task intent"}
+	cmd := &cobra.Command{Use: "capability", Short: "Resolve LoomCog capabilities from task intent"}
 	cmd.AddCommand(newCapabilityResolveCmd(opts))
 	return cmd
 }

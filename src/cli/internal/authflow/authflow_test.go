@@ -89,7 +89,7 @@ func TestLoginHappyPath(t *testing.T) {
 	cfg := Config{
 		AuthPageURL:   "https://example.com/auth",
 		AccountAPIURL: accountAPI.URL,
-		AppName:       "LoomLoom CLI",
+		AppName:       "LoomCog CLI",
 		Timeout:       5 * time.Second,
 		OpenURL: browserStub(t, recorder, func(callbackURL, state string) string {
 			return callbackURL + "?code=test-code&state=" + url.QueryEscape(state)
@@ -114,8 +114,8 @@ func TestLoginHappyPath(t *testing.T) {
 	if recorder.method != codeChallengeMethod {
 		t.Fatalf("code_challenge_method = %q want %s", recorder.method, codeChallengeMethod)
 	}
-	if recorder.appName != "LoomLoom CLI" {
-		t.Fatalf("app_name = %q want LoomLoom CLI", recorder.appName)
+	if recorder.appName != "LoomCog CLI" {
+		t.Fatalf("app_name = %q want LoomCog CLI", recorder.appName)
 	}
 	if !strings.HasPrefix(recorder.callbackURL, "http://127.0.0.1:") {
 		t.Fatalf("callback_url = %q want loopback", recorder.callbackURL)
@@ -145,7 +145,7 @@ func TestLoginUsesConfiguredCallbackPageVariant(t *testing.T) {
 			name:         "ShengSuanYun",
 			variant:      CallbackPageShengSuanYun,
 			wantLanguage: "zh-CN",
-			wantText:     "胜算云已将授权响应发送给 LoomLoom CLI",
+			wantText:     "胜算云已将授权响应发送给 LoomCog CLI",
 			unwantedText: "CogFoundry",
 		},
 	}

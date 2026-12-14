@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate LoomLoom text-v1 JSONL rows for batch code review."""
+"""Generate LoomCog text-v1 JSONL rows for batch code review."""
 
 from __future__ import annotations
 

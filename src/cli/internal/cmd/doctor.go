@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/client"
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/platform"
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/version"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/client"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/platform"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/version"
 	"github.com/spf13/cobra"
 )
 
@@ -21,7 +21,7 @@ func newDoctorCmd(opts *rootOptions) *cobra.Command {
 	var requestedName string
 	cmd := &cobra.Command{
 		Use:   "doctor",
-		Short: "Check LoomLoom server reachability and token wiring",
+		Short: "Check LoomCog server reachability and token wiring",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if strings.TrimSpace(opts.server) != "" {
 				normalized, err := platform.NormalizeServer(opts.server)
@@ -72,7 +72,7 @@ func newDoctorCmd(opts *rootOptions) *cobra.Command {
 				return err
 			}
 			if err := platform.SaveState(state); err != nil {
-				return fmt.Errorf("save LoomLoom server profile: %w", err)
+				return fmt.Errorf("save LoomCog server profile: %w", err)
 			}
 
 			nextAction := "persist_token"

@@ -6,14 +6,14 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/platform"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/platform"
 	"github.com/spf13/cobra"
 )
 
 func newServerCmd(opts *rootOptions) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "server",
-		Short: "Manage verified LoomLoom server profiles",
+		Short: "Manage verified LoomCog server profiles",
 	}
 	cmd.AddCommand(
 		newServerListCmd(opts),
@@ -26,7 +26,7 @@ func newServerCmd(opts *rootOptions) *cobra.Command {
 func newServerListCmd(opts *rootOptions) *cobra.Command {
 	return &cobra.Command{
 		Use:   "list",
-		Short: "List verified LoomLoom server profiles",
+		Short: "List verified LoomCog server profiles",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			state := platform.LoadState()
 			profiles := append([]platform.Profile(nil), state.Servers...)
@@ -42,7 +42,7 @@ func newServerListCmd(opts *rootOptions) *cobra.Command {
 				})
 			}
 			if len(profiles) == 0 {
-				_, err := fmt.Fprintln(cmd.OutOrStdout(), "No verified LoomLoom servers configured.")
+				_, err := fmt.Fprintln(cmd.OutOrStdout(), "No verified LoomCog servers configured.")
 				return err
 			}
 			_, _ = fmt.Fprintln(cmd.OutOrStdout(), "ACTIVE\tNAME\tPLATFORM\tTOKEN SET\tSERVER")
@@ -69,7 +69,7 @@ func newServerListCmd(opts *rootOptions) *cobra.Command {
 func newServerUseCmd(opts *rootOptions) *cobra.Command {
 	return &cobra.Command{
 		Use:   "use <name-or-server>",
-		Short: "Set the active LoomLoom server profile",
+		Short: "Set the active LoomCog server profile",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			state := platform.LoadState()
@@ -78,7 +78,7 @@ func newServerUseCmd(opts *rootOptions) *cobra.Command {
 				return err
 			}
 			if err := platform.SaveState(state); err != nil {
-				return fmt.Errorf("save active LoomLoom server: %w", err)
+				return fmt.Errorf("save active LoomCog server: %w", err)
 			}
 			tokenSet := profileTokenSet(profile)
 			if opts.output == "json" {
@@ -96,7 +96,7 @@ func newServerUseCmd(opts *rootOptions) *cobra.Command {
 func newServerRemoveCmd(opts *rootOptions) *cobra.Command {
 	return &cobra.Command{
 		Use:   "remove <name-or-server>",
-		Short: "Remove a saved LoomLoom server profile",
+		Short: "Remove a saved LoomCog server profile",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			state := platform.LoadState()
@@ -105,7 +105,7 @@ func newServerRemoveCmd(opts *rootOptions) *cobra.Command {
 				return err
 			}
 			if err := platform.SaveState(state); err != nil {
-				return fmt.Errorf("remove LoomLoom server profile: %w", err)
+				return fmt.Errorf("remove LoomCog server profile: %w", err)
 			}
 			if opts.output == "json" {
 				return writeJSON(cmd, map[string]any{

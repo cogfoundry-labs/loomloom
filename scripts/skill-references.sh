@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-SKILL_DIR="$ROOT_DIR/agent-guidance/loomloom"
+SKILL_DIR="$ROOT_DIR/agent-guidance/loomcog"
 REFERENCES_DIR="$SKILL_DIR/references"
 REFERENCE_FILES=(
   billing.md
@@ -57,28 +57,28 @@ check_source() {
 
   for file in "${REFERENCE_FILES[@]}"; do
     if [[ ! -s "$REFERENCES_DIR/$file" ]]; then
-      echo "canonical Skill reference is empty or missing: agent-guidance/loomloom/references/$file" >&2
+      echo "canonical Skill reference is empty or missing: agent-guidance/loomcog/references/$file" >&2
       failed=1
       continue
     fi
     if ! head -n 1 "$REFERENCES_DIR/$file" | grep -q '^# '; then
-      echo "canonical Skill reference must start with an H1 heading: agent-guidance/loomloom/references/$file" >&2
+      echo "canonical Skill reference must start with an H1 heading: agent-guidance/loomcog/references/$file" >&2
       failed=1
     fi
     line_count=$(wc -l <"$REFERENCES_DIR/$file" | tr -d ' ')
     if (( line_count > 100 )) && ! grep -q '^## Contents$' "$REFERENCES_DIR/$file"; then
-      echo "canonical Skill reference over 100 lines must include a Contents section: agent-guidance/loomloom/references/$file" >&2
+      echo "canonical Skill reference over 100 lines must include a Contents section: agent-guidance/loomcog/references/$file" >&2
       failed=1
     fi
   done
 
   if [[ ! -f "$SKILL_DIR/SKILL.md" ]]; then
-    echo "missing LoomLoom SKILL.md: agent-guidance/loomloom/SKILL.md" >&2
+    echo "missing LoomCog SKILL.md: agent-guidance/loomcog/SKILL.md" >&2
     failed=1
   else
     for file in "${REFERENCE_FILES[@]}"; do
       if ! grep -Fq "references/$file" "$SKILL_DIR/SKILL.md"; then
-        echo "LoomLoom SKILL.md does not route to references/$file: agent-guidance/loomloom/SKILL.md" >&2
+        echo "LoomCog SKILL.md does not route to references/$file: agent-guidance/loomcog/SKILL.md" >&2
         failed=1
       fi
     done
@@ -87,7 +87,7 @@ check_source() {
   if [[ $failed -ne 0 ]]; then
     return 1
   fi
-  echo "LoomLoom Skill references OK"
+  echo "LoomCog Skill references OK"
 }
 
 case "${1:-}" in

@@ -1,5 +1,5 @@
 param(
-  [string]$InstallDir = "$HOME\AppData\Local\Programs\loomloom",
+  [string]$InstallDir = "$HOME\AppData\Local\Programs\loomcog",
   [string]$SkillDir = "",
   [switch]$CliOnly,
   [switch]$SkillOnly
@@ -40,7 +40,7 @@ function Add-TokenEnvironmentName {
 
 function Resolve-ConfigFile {
   $configRoot = if ($env:APPDATA) { $env:APPDATA } else { Join-Path $HOME "AppData\Roaming" }
-  return Join-Path (Join-Path $configRoot "loomloom") "config.json"
+  return Join-Path (Join-Path $configRoot "loomcog") "config.json"
 }
 
 function Add-ConfigTokenEnvironmentName {
@@ -106,7 +106,7 @@ function Resolve-CanonicalExistingDirectory {
   return $resolved
 }
 
-function Test-LoomLoomSkillFrontmatter {
+function Test-LoomCogSkillFrontmatter {
   param([string]$SkillFile)
 
   $lines = @(Get-Content -LiteralPath $SkillFile)
@@ -120,7 +120,7 @@ function Test-LoomLoomSkillFrontmatter {
     }
     if ($line -cmatch '^\s*name\s*:\s*(.*?)\s*$') {
       $value = $Matches[1]
-      if ($value -cnotin @("loomloom", '"loomloom"', "'loomloom'")) { return $false }
+      if ($value -cnotin @("loomcog", '"loomcog"', "'loomcog'")) { return $false }
       $nameCount++
     }
   }
@@ -160,8 +160,8 @@ function Assert-SafeSkillDirectory {
     }
   }
 
-  if ([System.IO.Path]::GetFileName($canonicalPath) -ine "loomloom") {
-    throw "refusing to remove unsafe Skill directory: target basename must be loomloom"
+  if ([System.IO.Path]::GetFileName($canonicalPath) -ine "loomcog") {
+    throw "refusing to remove unsafe Skill directory: target basename must be loomcog"
   }
 
   $skillFile = Join-Path $canonicalPath "SKILL.md"
@@ -178,7 +178,7 @@ function Assert-SafeSkillDirectory {
         (($generatedItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -eq 0)
     }
     if ((Test-Path -LiteralPath $referencesDir) -or $generatedTemplateSpecPresent) {
-      throw "refusing to remove unsafe Skill directory: SKILL.md is missing while LoomLoom Skill directories are still present"
+      throw "refusing to remove unsafe Skill directory: SKILL.md is missing while LoomCog Skill directories are still present"
     }
     return $canonicalPath
   }
@@ -186,8 +186,8 @@ function Assert-SafeSkillDirectory {
   if (($skillItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
     throw "refusing to remove unsafe Skill directory: SKILL.md is a symbolic link or reparse point"
   }
-  if (-not (Test-LoomLoomSkillFrontmatter -SkillFile $skillFile)) {
-    throw "refusing to remove unsafe Skill directory: SKILL.md frontmatter must contain exactly 'name: loomloom'"
+  if (-not (Test-LoomCogSkillFrontmatter -SkillFile $skillFile)) {
+    throw "refusing to remove unsafe Skill directory: SKILL.md frontmatter must contain exactly 'name: loomcog'"
   }
   if (-not (Test-Path -LiteralPath $referencesDir -PathType Container)) {
     throw "refusing to remove unsafe Skill directory: references is missing or is not a directory"
@@ -234,7 +234,7 @@ function Write-UserSkillEntries {
 function Confirm-KeepUserSkillEntries {
   param([object[]]$Entries)
 
-  Write-Host "Detected user files in the LoomLoom Skill directory:"
+  Write-Host "Detected user files in the LoomCog Skill directory:"
   Write-UserSkillEntries -Entries $Entries
 
   $canPrompt = [Environment]::UserInteractive
@@ -306,14 +306,14 @@ function Uninstall-HomebrewCli {
   $brewCmd = Get-Command brew -ErrorAction SilentlyContinue
   if (-not $brewCmd) { return $false }
 
-  & $brewCmd.Source list --versions loomloom *> $null
+  & $brewCmd.Source list --versions loomcog *> $null
   if ($LASTEXITCODE -ne 0) { return $false }
 
-  & $brewCmd.Source uninstall loomloom
+  & $brewCmd.Source uninstall loomcog
   if ($LASTEXITCODE -ne 0) {
-    throw "failed to uninstall Homebrew formula: loomloom"
+    throw "failed to uninstall Homebrew formula: loomcog"
   }
-  Write-Host "removed Homebrew formula: loomloom"
+  Write-Host "removed Homebrew formula: loomcog"
   return $true
 }
 
@@ -321,7 +321,7 @@ if ($removeCli) {
   if (Uninstall-HomebrewCli) {
     $removedAny = $true
   }
-  $cliPath = Join-Path $InstallDir "loomloom.exe"
+  $cliPath = Join-Path $InstallDir "loomcog.exe"
   if (Test-Path -LiteralPath $cliPath) {
     Remove-Item -LiteralPath $cliPath -Force
     Write-Host "removed: $cliPath"
@@ -334,7 +334,7 @@ if ($removeCli) {
 if ($removeSkill) {
   if ($skillDirPresent) {
     if (-not $skillContentPresent) {
-      Write-Host "no LoomLoom Skill content found: $finalSkillDir"
+      Write-Host "no LoomCog Skill content found: $finalSkillDir"
       if ($userSkillEntries.Count -gt 0) {
         Write-Host "preserved existing files in: $finalSkillDir"
         Write-UserSkillEntries -Entries $userSkillEntries
@@ -357,7 +357,7 @@ if ($removeSkill) {
       }
       Remove-Item -LiteralPath (Join-Path $finalSkillDir "references") -Recurse -Force
       Remove-Item -LiteralPath (Join-Path $finalSkillDir "SKILL.md") -Force
-      Write-Host "removed LoomLoom Skill content from: $finalSkillDir"
+      Write-Host "removed LoomCog Skill content from: $finalSkillDir"
       Write-Host "preserved existing files in: $finalSkillDir"
       Write-UserSkillEntries -Entries $userSkillEntries
       $removedAny = $true

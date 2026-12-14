@@ -24,9 +24,9 @@ func TestWriteSkillDirPublishesIntoExistingEmptyDirectory(t *testing.T) {
 		t.Fatalf("SKILL.md=%q", string(skillBytes))
 	}
 
-	metadataBytes, err := os.ReadFile(filepath.Join(outputDir, "loomloom-skill.json"))
+	metadataBytes, err := os.ReadFile(filepath.Join(outputDir, "loomcog-skill.json"))
 	if err != nil {
-		t.Fatalf("read loomloom-skill.json: %v", err)
+		t.Fatalf("read loomcog-skill.json: %v", err)
 	}
 	if string(metadataBytes) != "{\"schema_version\":\"test\"}\n" {
 		t.Fatalf("metadata=%q", string(metadataBytes))
@@ -51,7 +51,7 @@ func TestWriteSkillDirRejectsExistingNonEmptyDirectory(t *testing.T) {
 func TestUninstallBlocksMetadataSchemaMismatch(t *testing.T) {
 	dir := writeStoreTestSkillDir(t, `{
 		"schema_version":"other/v1",
-		"generated_by":"loomloom-cli",
+		"generated_by":"loomcog-cli",
 		"agent":"codex",
 		"skill_name":"test-skill"
 	}`, true)
@@ -70,7 +70,7 @@ func TestUninstallBlocksMetadataSchemaMismatch(t *testing.T) {
 
 func TestUninstallBlocksGeneratedByMismatch(t *testing.T) {
 	dir := writeStoreTestSkillDir(t, `{
-		"schema_version":"loomloom-skill/v1",
+		"schema_version":"loomcog-skill/v1",
 		"generated_by":"someone-else",
 		"agent":"codex",
 		"skill_name":"test-skill"
@@ -90,8 +90,8 @@ func TestUninstallBlocksGeneratedByMismatch(t *testing.T) {
 
 func TestUninstallBlocksMissingSkillMarkdown(t *testing.T) {
 	dir := writeStoreTestSkillDir(t, `{
-		"schema_version":"loomloom-skill/v1",
-		"generated_by":"loomloom-cli",
+		"schema_version":"loomcog-skill/v1",
+		"generated_by":"loomcog-cli",
 		"agent":"codex",
 		"skill_name":"test-skill"
 	}`, false)
@@ -110,8 +110,8 @@ func TestUninstallBlocksMissingSkillMarkdown(t *testing.T) {
 
 func TestUninstallBlocksSymlinkDirectory(t *testing.T) {
 	targetDir := writeStoreTestSkillDir(t, `{
-		"schema_version":"loomloom-skill/v1",
-		"generated_by":"loomloom-cli",
+		"schema_version":"loomcog-skill/v1",
+		"generated_by":"loomcog-cli",
 		"agent":"codex",
 		"skill_name":"test-skill"
 	}`, true)
@@ -140,7 +140,7 @@ func writeStoreTestSkillDir(t *testing.T, metadata string, includeSkillMarkdown 
 			t.Fatal(err)
 		}
 	}
-	if err := os.WriteFile(filepath.Join(dir, "loomloom-skill.json"), []byte(metadata), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "loomcog-skill.json"), []byte(metadata), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	return dir

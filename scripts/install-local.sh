@@ -9,11 +9,11 @@ usage() {
   cat <<'EOF'
 Usage: scripts/install-local.sh [options]
 
-Build and install LoomLoom from the current local checkout.
+Build and install LoomCog from the current local checkout.
 
 Options:
-  --install-dir <path>              Directory for loomloom binary (default: current loomloom dir or ~/.local/bin)
-  --skill-dir <path>                Complete destination directory for the LoomLoom Skill
+  --install-dir <path>              Directory for loomcog binary (default: current loomcog dir or ~/.local/bin)
+  --skill-dir <path>                Complete destination directory for the LoomCog Skill
   --version <version>               Version injected into the local CLI (default: v0.1.0-local)
   --help                            Show this help text
 EOF
@@ -48,7 +48,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-validate_loomloom_skill_frontmatter() {
+validate_loomcog_skill_frontmatter() {
   local skill_file="$1" line state="start" name_count=0 value
   [[ -f "$skill_file" && ! -L "$skill_file" ]] || return 1
   while IFS= read -r line || [[ -n "$line" ]]; do
@@ -68,7 +68,7 @@ validate_loomloom_skill_frontmatter() {
           value="${value#"${value%%[![:space:]]*}"}"
           value="${value%"${value##*[![:space:]]}"}"
           case "$value" in
-            loomloom|'"loomloom"'|"'loomloom'") ;;
+            loomcog|'"loomcog"'|"'loomcog'") ;;
             *) return 1 ;;
           esac
           name_count=$((name_count + 1))
@@ -81,20 +81,20 @@ validate_loomloom_skill_frontmatter() {
 
 if [[ -z "$SKILL_DIR" ]]; then
   echo "--skill-dir is required" >&2
-  echo "Provide the complete destination ending in /loomloom." >&2
+  echo "Provide the complete destination ending in /loomcog." >&2
   exit 1
 fi
 
 SKILL_DIR="${SKILL_DIR%/}"
-if [[ "$(basename -- "$SKILL_DIR")" != "loomloom" ]]; then
-  echo "--skill-dir must be the complete LoomLoom Skill directory ending in /loomloom" >&2
+if [[ "$(basename -- "$SKILL_DIR")" != "loomcog" ]]; then
+  echo "--skill-dir must be the complete LoomCog Skill directory ending in /loomcog" >&2
   exit 1
 fi
 
 existing_skill_file="$SKILL_DIR/SKILL.md"
 if [[ -e "$existing_skill_file" || -L "$existing_skill_file" ]]; then
-  if ! validate_loomloom_skill_frontmatter "$existing_skill_file"; then
-    echo "refusing to overwrite an existing non-LoomLoom Skill: $SKILL_DIR" >&2
+  if ! validate_loomcog_skill_frontmatter "$existing_skill_file"; then
+    echo "refusing to overwrite an existing non-LoomCog Skill: $SKILL_DIR" >&2
     exit 1
   fi
 fi
@@ -114,7 +114,7 @@ resolve_install_dir() {
     return
   fi
   local existing
-  existing="$(command -v loomloom || true)"
+  existing="$(command -v loomcog || true)"
   if [[ -n "$existing" ]]; then
     dirname "$existing"
     return
@@ -127,8 +127,8 @@ require_cmd install
 
 install_dir="$(resolve_install_dir)"
 skill_dir="$SKILL_DIR"
-if [[ ! -f "$repo_root/agent-guidance/loomloom/SKILL.md" ]]; then
-  echo "local checkout does not contain agent-guidance/loomloom/SKILL.md" >&2
+if [[ ! -f "$repo_root/agent-guidance/loomcog/SKILL.md" ]]; then
+  echo "local checkout does not contain agent-guidance/loomcog/SKILL.md" >&2
   exit 1
 fi
 tmp_dir="$(mktemp -d)"
@@ -145,7 +145,7 @@ trap cleanup EXIT
 "$docs_script" prepare-checked
 "$references_script" check
 
-echo "LoomLoom local installer"
+echo "LoomCog local installer"
 echo "repo: $repo_root"
 echo "version: $VERSION"
 echo "install dir: $install_dir"
@@ -158,24 +158,24 @@ mkdir -p "$install_dir" "$skill_dir"
   cd "$repo_root/src/cli"
   GOWORK=off go build \
     -buildvcs=false \
-    -ldflags "-X github.com/cogfoundry-labs/loomloom/src/cli/internal/version.Version=${VERSION}" \
-    -o "$tmp_dir/loomloom" \
-    ./cmd/loomloom
+    -ldflags "-X github.com/cogfoundry-labs/LoomCog/src/cli/internal/version.Version=${VERSION}" \
+    -o "$tmp_dir/loomcog" \
+    ./cmd/loomcog
 )
 
-install -m 0755 "$tmp_dir/loomloom" "$install_dir/loomloom"
-cp -R "$repo_root/agent-guidance/loomloom/." "$skill_dir/"
+install -m 0755 "$tmp_dir/loomcog" "$install_dir/loomcog"
+cp -R "$repo_root/agent-guidance/loomcog/." "$skill_dir/"
 
 if [[ ! -f "$skill_dir/SKILL.md" ]]; then
   echo "Skill installation verification failed" >&2
   exit 1
 fi
 
-"$install_dir/loomloom" template-spec docs spec >/dev/null
-"$install_dir/loomloom" template-spec docs spec --lang zh-CN >/dev/null
+"$install_dir/loomcog" template-spec docs spec >/dev/null
+"$install_dir/loomcog" template-spec docs spec --lang zh-CN >/dev/null
 
 echo "installed:"
-echo "  $install_dir/loomloom"
+echo "  $install_dir/loomcog"
 echo "  $skill_dir/SKILL.md"
 echo
-"$install_dir/loomloom" --version
+"$install_dir/loomcog" --version

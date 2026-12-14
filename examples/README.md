@@ -1,8 +1,8 @@
 # Examples
 
-These are starter inputs for hosted LoomLoom templates and private TemplateSpec authoring.
+These are starter inputs for hosted LoomCog templates and private TemplateSpec authoring.
 
-If you still call the workflow `batchjob`, `batchflow`, or "batch processing", those names map to the same LoomLoom template flow.
+If you still call the workflow `batchjob`, `batchflow`, or "batch processing", those names map to the same LoomCog template flow.
 
 - [Product image generation](official/for-developers/product-image-generation/)
 - [Text-to-image generation](official/for-developers/text-image-generation/)
@@ -30,14 +30,14 @@ Prefer a workflow path with precheck when you need a pre-submission estimate.
 
 ```bash
 # Confirm before submitting; this command creates a real hosted run.
-./src/cli/loomloom run submit text-v1 -f /tmp/symphony-code-review.jsonl --client-request-id <stable-id>
+./src/cli/loomcog run submit text-v1 -f /tmp/symphony-code-review.jsonl --client-request-id <stable-id>
 ```
 
 Recommended follow-up:
 
 ```bash
-./src/cli/loomloom run watch <run-id>
-./src/cli/loomloom artifact download <run-id> --output-dir ./downloads
+./src/cli/loomcog run watch <run-id>
+./src/cli/loomcog artifact download <run-id> --output-dir ./downloads
 ```
 
 Current PoC assumptions:

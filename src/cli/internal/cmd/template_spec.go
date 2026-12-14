@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/client"
-	templatespecdocs "github.com/cogfoundry-labs/loomloom/src/cli/internal/template_spec_docs"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/client"
+	templatespecdocs "github.com/cogfoundry-labs/LoomCog/src/cli/internal/template_spec_docs"
 	"github.com/spf13/cobra"
 )
 
@@ -394,7 +394,7 @@ func printTemplateSpecDocsIndex(cmd *cobra.Command, opts *rootOptions, language 
 			"generatedRevision": manifest.GeneratedRevision,
 			"owner":             manifest.Owner,
 			"topics":            topics,
-			"usage":             "loomloom template-spec docs <topic>",
+			"usage":             "loomcog template-spec docs <topic>",
 		})
 	}
 	_, err = fmt.Fprintf(cmd.OutOrStdout(), "TemplateSpec revision: %s\nLanguage: %s\nLanguage revision: %s\nGenerated revision: %s\nOwner: %s\n\nTemplateSpec docs topics:\n", manifest.SpecRevision, language, templateSpecLanguageRevision(manifest, language), manifest.GeneratedRevision, manifest.Owner)
@@ -413,7 +413,7 @@ func printTemplateSpecDocsIndex(cmd *cobra.Command, opts *rootOptions, language 
 	if err := tw.Flush(); err != nil {
 		return err
 	}
-	_, err = fmt.Fprintln(cmd.OutOrStdout(), "\nUse: loomloom template-spec docs <topic>")
+	_, err = fmt.Fprintln(cmd.OutOrStdout(), "\nUse: loomcog template-spec docs <topic>")
 	return err
 }
 
@@ -554,7 +554,7 @@ func newTemplateSpecModelsCmd(opts *rootOptions) *cobra.Command {
 			query := url.Values{}
 			query.Set("stepType", stepType)
 			if includeUnavailable {
-				return errors.New("--include-unavailable is no longer supported: LoomLoom lists only models with an authoring contract")
+				return errors.New("--include-unavailable is no longer supported: LoomCog lists only models with an authoring contract")
 			}
 
 			var resp listModelsResponse
@@ -571,7 +571,7 @@ func newTemplateSpecModelsCmd(opts *rootOptions) *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&provider, "provider", "", "Optional client-side model provider filter")
-	cmd.Flags().BoolVar(&includeUnavailable, "include-unavailable", false, "Deprecated: LoomLoom no longer exposes unavailable catalog models")
+	cmd.Flags().BoolVar(&includeUnavailable, "include-unavailable", false, "Deprecated: LoomCog no longer exposes unavailable catalog models")
 	return cmd
 }
 

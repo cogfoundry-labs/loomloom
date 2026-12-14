@@ -12,8 +12,8 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/platform"
-	templatespecdocs "github.com/cogfoundry-labs/loomloom/src/cli/internal/template_spec_docs"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/platform"
+	templatespecdocs "github.com/cogfoundry-labs/LoomCog/src/cli/internal/template_spec_docs"
 	"github.com/spf13/cobra"
 )
 
@@ -287,7 +287,7 @@ func TestTemplateSpecDocsCmdListsTopics(t *testing.T) {
 		t.Fatalf("docs command error = %v", err)
 	}
 	output := out.String()
-	for _, want := range []string{"TemplateSpec revision: sha256:", "Owner: loomloom-docs", "spec", "authoring", "examples", "conversation", "metadata", "inputs", "steps", "bindings", "execution-units", "loomloom template-spec docs <topic>"} {
+	for _, want := range []string{"TemplateSpec revision: sha256:", "Owner: loomloom-docs", "spec", "authoring", "examples", "conversation", "metadata", "inputs", "steps", "bindings", "execution-units", "loomcog template-spec docs <topic>"} {
 		if !strings.Contains(output, want) {
 			t.Fatalf("output missing %q: %s", want, output)
 		}
@@ -483,7 +483,7 @@ func TestTemplateSpecDocsCmdSupportsJSON(t *testing.T) {
 		t.Fatalf("specRevision=%v want sha256 revision", payload["specRevision"])
 	}
 	if payload["owner"] != "loomloom-docs" {
-		t.Fatalf("owner=%v want loomloom-docs", payload["owner"])
+		t.Fatalf("owner=%v want loomcog-docs", payload["owner"])
 	}
 	content, _ := payload["content"].(string)
 	for _, want := range []string{"# TemplateSpec v2 examples", "multi-step-fixed-model", "artifact-merge", "compose-value", "content-sequence", "capability-profile"} {
@@ -910,7 +910,7 @@ func TestTemplateSpecSubmitWorkbookPrintsGeneratedClientRequestID(t *testing.T) 
 	if err := cmd.Execute(); err == nil {
 		t.Fatal("submit-workbook error = nil, want request failure")
 	}
-	if !strings.Contains(stderr.String(), "clientRequestId: loomloom-cli-") {
+	if !strings.Contains(stderr.String(), "clientRequestId: loomcog-cli-") {
 		t.Fatalf("stderr=%q want generated clientRequestId before request failure", stderr.String())
 	}
 }
@@ -1219,7 +1219,7 @@ func TestTemplateSpecRunPrintsGeneratedClientRequestIDBeforeRequestFailure(t *te
 	if err := cmd.Execute(); err == nil {
 		t.Fatal("template-spec run error = nil, want request failure")
 	}
-	if !strings.Contains(stderr.String(), "clientRequestId: loomloom-cli-") {
+	if !strings.Contains(stderr.String(), "clientRequestId: loomcog-cli-") {
 		t.Fatalf("stderr=%q want generated clientRequestId before request failure", stderr.String())
 	}
 }

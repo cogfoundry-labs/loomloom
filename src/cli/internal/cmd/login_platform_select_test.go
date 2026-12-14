@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/platform"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/platform"
 )
 
 func TestDecodeMenuKey(t *testing.T) {
@@ -185,7 +185,7 @@ func TestResolveLoginPlatformRequiresExplicitServerWhenNonInteractive(t *testing
 		"pass --server <url> explicitly",
 		"https://loomloom.shengsuanyun.com/loom/v1",
 		"https://loomloom.cogfoundry.ai/loom/v1",
-		"loomloom server use <name>",
+		"loomcog server use <name>",
 	} {
 		if !strings.Contains(err.Error(), want) {
 			t.Fatalf("error = %q want substring %q", err, want)

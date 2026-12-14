@@ -17,19 +17,19 @@ Use this reference for installation, `doctor`, browser login, explicit API Token
 
 ## Installation
 
-- npm CLI-only installation is `npm install -g @cogfoundry/loomloom`; it must not install or overwrite any Agent Skill.
+- npm CLI-only installation is `npm install -g @cogfoundry/loomcog`; it must not install or overwrite any Agent Skill.
 - For npm CLI plus the matching general Skill, name one `skills` Agent explicitly:
 
   ```bash
-  npx @cogfoundry/loomloom@latest install --agent codex --yes
+  npx @cogfoundry/loomcog@latest install --agent codex --yes
   ```
 
-  The npm setup command delegates the selected Agent's Skill root to the `skills` manager, copies the matching official Skill bundled in that npm package, and verifies that the selected Agent reports `loomloom`. In an Agent or non-interactive session, `--agent` is required; never ask the manager to install for every detected Agent.
+  The npm setup command delegates the selected Agent's Skill root to the `skills` manager, copies the matching official Skill bundled in that npm package, and verifies that the selected Agent reports `loomcog`. In an Agent or non-interactive session, `--agent` is required; never ask the manager to install for every detected Agent.
 - For a specific Beta, install the CLI and matching Skill from the **same exact
   version**, for example:
 
   ```bash
-  npx @cogfoundry/loomloom@0.6.2-beta.3 install --agent codex --yes
+  npx @cogfoundry/loomcog@0.6.2-beta.3 install --agent codex --yes
   ```
 
   Use the explicitly selected Agent id. Verify the installed Skill includes
@@ -40,50 +40,50 @@ Use this reference for installation, `doctor`, browser login, explicit API Token
   for explicit viewer overrides and browser resource checks.
 - For an Agent previously installed by that npm setup command, update both the npm CLI and its matching copied Skill explicitly:
   ```bash
-  loomloom update --agent <agent-id>
+  loomcog update --agent <agent-id>
   ```
   This follows stable `latest`, not the Beta channel. It only acts on a recorded npm setup receipt. It must not take over a shell, PowerShell, or Homebrew installation, and it must not guess an Agent directory.
-- For shell or PowerShell installation, determine the current Agent's supported Skill root from its runtime configuration or official conventions. Use `<agent-skill-root>/loomloom` as the complete destination and pass it with `--skill-dir` or `-SkillDir`.
-- `--skill-dir` selects the Agent that receives the Skill; it is not the CLI binary directory. Do not use another Agent's directory as a fallback. In particular, `~/.codex/skills/loomloom` is for Codex only; a WorkBuddy target uses `~/.workbuddy/skills/loomloom`.
-- If the explicit-directory path's current Agent Skill root is unknown, ask the user for it. After installation, verify that `<agent-skill-root>/loomloom/SKILL.md` exists.
+- For shell or PowerShell installation, determine the current Agent's supported Skill root from its runtime configuration or official conventions. Use `<agent-skill-root>/loomcog` as the complete destination and pass it with `--skill-dir` or `-SkillDir`.
+- `--skill-dir` selects the Agent that receives the Skill; it is not the CLI binary directory. Do not use another Agent's directory as a fallback. In particular, `~/.codex/skills/loomcog` is for Codex only; a WorkBuddy target uses `~/.workbuddy/skills/loomcog`.
+- If the explicit-directory path's current Agent Skill root is unknown, ask the user for it. After installation, verify that `<agent-skill-root>/loomcog/SKILL.md` exists.
 - Use GitHub as the default distribution source.
 - If the user explicitly requests Gitee, use the Gitee installer directly.
 - If the GitHub installer or release download is unavailable or fails, tell the user that the official Gitee mirror is available and ask whether they want to retry through Gitee. Do not switch to Gitee until the user agrees.
-- GitHub and Gitee are distribution sources only. Choosing either source must not select or change the LoomLoom platform, Server, or credentials.
+- GitHub and Gitee are distribution sources only. Choosing either source must not select or change the LoomCog platform, Server, or credentials.
 - On macOS or Linux, set the complete destination and use the GitHub installer:
 
   ```bash
-  LOOMLOOM_SKILL_DIR="/absolute/path/to/your/agent/skills/loomloom"
-  curl -fsSL https://raw.githubusercontent.com/cogfoundry-labs/loomloom/main/scripts/install.sh | bash -s -- --skill-dir "$LOOMLOOM_SKILL_DIR"
+  LOOMLOOM_SKILL_DIR="/absolute/path/to/your/agent/skills/loomcog"
+  curl -fsSL https://raw.githubusercontent.com/cogfoundry-labs/LoomCog/main/scripts/install.sh | bash -s -- --skill-dir "$LOOMLOOM_SKILL_DIR"
   ```
 
 - On Windows, set the complete destination and use the GitHub installer:
 
   ```powershell
-  $LoomLoomSkillDir = "C:\path\to\your\agent\skills\loomloom"
-  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/cogfoundry-labs/loomloom/main/scripts/install.ps1))) -SkillDir $LoomLoomSkillDir
+  $LoomCogSkillDir = "C:\path\to\your\agent\skills\loomcog"
+  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/cogfoundry-labs/LoomCog/main/scripts/install.ps1))) -SkillDir $LoomCogSkillDir
   ```
 
 - After the user chooses Gitee, use the matching installer:
 
   ```bash
-  curl -fsSL https://gitee.com/cogfoundry/loomloom/raw/main/scripts/install-gitee.sh | bash -s -- --skill-dir "$LOOMLOOM_SKILL_DIR"
+  curl -fsSL https://gitee.com/cogfoundry/LoomCog/raw/main/scripts/install-gitee.sh | bash -s -- --skill-dir "$LOOMLOOM_SKILL_DIR"
   ```
 
   ```powershell
-  & ([scriptblock]::Create((irm https://gitee.com/cogfoundry/loomloom/raw/main/scripts/install.ps1))) -SkillDir $LoomLoomSkillDir -Source gitee
+  & ([scriptblock]::Create((irm https://gitee.com/cogfoundry/LoomCog/raw/main/scripts/install.ps1))) -SkillDir $LoomCogSkillDir -Source gitee
   ```
 
 - On macOS and Linux, the default installation uses Homebrew. Do not add `--no-brew` unless the user explicitly requests it.
 - For an internal or beta CLI, install the prerelease channel explicitly:
 
   ```bash
-  curl -fsSL https://raw.githubusercontent.com/cogfoundry-labs/loomloom/main/scripts/install.sh | bash -s -- --skill-dir "$LOOMLOOM_SKILL_DIR" --channel beta
+  curl -fsSL https://raw.githubusercontent.com/cogfoundry-labs/LoomCog/main/scripts/install.sh | bash -s -- --skill-dir "$LOOMLOOM_SKILL_DIR" --channel beta
   ```
 
 ## Diagnose Before Account Guidance
 
-Run `loomloom doctor --output json` before advising about a token, server, platform, balance, recharge, or console. Treat these fields as authoritative:
+Run `loomcog doctor --output json` before advising about a token, server, platform, balance, recharge, or console. Treat these fields as authoritative:
 
 - `server`, `profile`, `platform`, `platform_preset`, `platform_operational`
 - `token_env`, `token_set`, `token_valid`
@@ -96,7 +96,7 @@ If Doctor does not report an already selected Server profile and the user has ne
 Never treat any of these as a platform selection:
 
 - an unbound `LOOMLOOM_TOKEN` without a verified Server profile;
-- the LoomLoom repository owner or download source, including `cogfoundry-labs/loomloom`;
+- the LoomCog repository owner or download source, including `cogfoundry-labs/LoomCog`;
 - the installed CLI version, release channel, or apparent documentation maturity;
 - the user's language, location, region, or a platform recommendation;
 - one platform having a more familiar or complete setup path.
@@ -105,27 +105,27 @@ When the user asks where to get a Token/API key while the platform is unknown, p
 
 ShengSuanYun and CogFoundry are preset platforms, not a whitelist. If the user provides another Server, do not block it or replace it with a preset Server. Do not add `/loom/v1`; validate the exact URL the user provided.
 
-Only a successful Doctor or a browser login whose returned credential has been verified against the selected LoomLoom Server may register and activate a Server profile. Ordinary business commands must not use an unverified Server.
+Only a successful Doctor or a browser login whose returned credential has been verified against the selected LoomCog Server may register and activate a Server profile. Ordinary business commands must not use an unverified Server.
 
 ## Browser-First Credential Flow
 
 API Token authentication is available for every platform. Browser login is available for both preset platforms, ShengSuanYun and CogFoundry. Determine the authentication flow from the user's explicit platform selection or the already selected Server profile reported by Doctor.
 
-1. If no platform or Server has been selected, show both preset platforms and ask the user to select one before starting authentication. Do not run `loomloom login` yet.
-2. After the user selects ShengSuanYun or CogFoundry, or when the existing selected profile is either preset platform, prefer `loomloom login` if the user can complete authorization in a browser.
+1. If no platform or Server has been selected, show both preset platforms and ask the user to select one before starting authentication. Do not run `loomcog login` yet.
+2. After the user selects ShengSuanYun or CogFoundry, or when the existing selected profile is either preset platform, prefer `loomcog login` if the user can complete authorization in a browser.
 3. Ask the user to complete authorization in the browser. Do not handle, expose, or copy the browser credential yourself.
 4. If browser login for either preset platform fails, is unavailable in a headless/CI environment, or the user explicitly chooses Token authentication, use the applicable explicit API Token fallback below.
 5. After the user selects a custom platform, or when the existing selected profile is custom, skip browser login and use the explicit API Token flow directly.
-6. After either authentication flow completes, run `loomloom doctor --output json` and continue only when `healthy=true`.
+6. After either authentication flow completes, run `loomcog doctor --output json` and continue only when `healthy=true`.
 
-When an interactive user runs bare `loomloom login` without a selected Server profile, the CLI can present its preset-platform selector. An Agent, CI job, piped command, or `--output json` invocation must not depend on that interactive selector or on an implicit platform default. After the user chooses a preset platform, pass its exact Server explicitly:
+When an interactive user runs bare `loomcog login` without a selected Server profile, the CLI can present its preset-platform selector. An Agent, CI job, piped command, or `--output json` invocation must not depend on that interactive selector or on an implicit platform default. After the user chooses a preset platform, pass its exact Server explicitly:
 
 ```bash
-loomloom login --server https://loomloom.shengsuanyun.com/loom/v1
-loomloom login --server https://loomloom.cogfoundry.ai/loom/v1
+loomcog login --server https://loomloom.shengsuanyun.com/loom/v1
+loomcog login --server https://loomloom.cogfoundry.ai/loom/v1
 ```
 
-If Doctor already reports a selected preset Server profile, bare `loomloom login` uses that profile. Do not override it with another platform unless the user explicitly requests a switch.
+If Doctor already reports a selected preset Server profile, bare `loomcog login` uses that profile. Do not override it with another platform unless the user explicitly requests a switch.
 
 Do not force browser login when Doctor already reports a healthy existing credential. Existing users may be authenticated through the selected profile's environment Token and should continue without interruption.
 
@@ -133,9 +133,9 @@ When the user explicitly asks where to obtain a Token/API key or explicitly requ
 
 If browser login succeeds while the selected profile's `token_env` is already set, explain that the browser credential was saved but that environment Token remains the effective higher-priority credential. Do not describe this as a login conflict.
 
-`loomloom login` waits up to five minutes for browser authorization by default. If the user needs more time, run `loomloom login --login-timeout 10m`. If automatic browser opening is unavailable but a browser can reach the same machine's loopback callback, use `loomloom login --no-browser --login-timeout 10m` and open the printed URL manually. In a truly headless or CI environment, use API Token authentication instead. `--login-timeout` controls only the human authorization window; the global `--timeout` flag controls individual HTTP requests, including the authorization-code exchange and credential verification.
+`loomcog login` waits up to five minutes for browser authorization by default. If the user needs more time, run `loomcog login --login-timeout 10m`. If automatic browser opening is unavailable but a browser can reach the same machine's loopback callback, use `loomcog login --no-browser --login-timeout 10m` and open the printed URL manually. In a truly headless or CI environment, use API Token authentication instead. `--login-timeout` controls only the human authorization window; the global `--timeout` flag controls individual HTTP requests, including the authorization-code exchange and credential verification.
 
-The browser callback page only confirms that the authorization response returned to the CLI; it is not the final login result. Wait for the terminal command to complete. Browser login verifies the returned credential against the selected LoomLoom Server before saving or activating the profile. If code exchange or verification fails, do not claim that login succeeded and do not persist or switch configuration manually.
+The browser callback page only confirms that the authorization response returned to the CLI; it is not the final login result. Wait for the terminal command to complete. Browser login verifies the returned credential against the selected LoomCog Server before saving or activating the profile. If code exchange or verification fails, do not claim that login succeeded and do not persist or switch configuration manually.
 
 ## Platform And Credential Messages
 
@@ -144,7 +144,7 @@ All source templates in this reference are written in English and define require
 When no Server is configured, convey:
 
 ```text
-LoomLoom does not yet have a configured platform and credential. Choose a platform:
+LoomCog does not yet have a configured platform and credential. Choose a platform:
 
 1. ShengSuanYun: for users in Mainland China.
 This service is jointly supported by CogFoundry and is recommended for users in Mainland China.
@@ -196,30 +196,30 @@ The current Server is reachable, but credential authentication failed. The crede
 
 The CLI generates `profile` and `token_env`; the Agent must not invent either name.
 
-When the user provides both a Server URL and Token and asks to install, configure, use, switch, or health-check LoomLoom, treat that as a request to register and activate that Server. The user does not need to separately ask to add a platform, overwrite configuration, or switch profiles. Use the exact URL and its corresponding Token for Doctor; do not modify the URL or reuse another Server's Token. For the first Doctor check, pass the pair explicitly as `loomloom doctor --server <exact-server> --token <exact-token> --output json`. Do not use temporary `LOOMLOOM_SERVER=... LOOMLOOM_TOKEN=...` assignments because an existing active profile takes precedence over legacy environment configuration. If Doctor succeeds, persist the Token through the returned `token_env`, register the Server, and make it active. If the Server already exists, update its Token and make it active. If Doctor fails, do not persist or switch anything; keep the current configuration active.
+When the user provides both a Server URL and Token and asks to install, configure, use, switch, or health-check LoomCog, treat that as a request to register and activate that Server. The user does not need to separately ask to add a platform, overwrite configuration, or switch profiles. Use the exact URL and its corresponding Token for Doctor; do not modify the URL or reuse another Server's Token. For the first Doctor check, pass the pair explicitly as `loomcog doctor --server <exact-server> --token <exact-token> --output json`. Do not use temporary `LOOMLOOM_SERVER=... LOOMLOOM_TOKEN=...` assignments because an existing active profile takes precedence over legacy environment configuration. If Doctor succeeds, persist the Token through the returned `token_env`, register the Server, and make it active. If the Server already exists, update its Token and make it active. If Doctor fails, do not persist or switch anything; keep the current configuration active.
 
 1. Run Doctor with the exact user-provided Server and Token.
 2. If Doctor fails, do not persist the Server or Token.
 3. When `next_action=persist_token`, write the Token to the returned `token_env` in the user's existing permanent environment configuration (`~/.zshrc`, `~/.bashrc`, the active bash profile, PowerShell `$PROFILE`, or the applicable user-level Windows environment).
 4. Update an existing variable instead of appending duplicates.
-5. Run `loomloom doctor --output json` again.
+5. Run `loomcog doctor --output json` again.
 6. Continue only when `healthy=true`, `token_valid=true`, and `next_action=none`.
 
 Never echo the Token while persisting or verifying it.
 
 ## Multiple Servers
 
-- `loomloom server list` lists verified Server profiles.
-- `loomloom server use <name-or-server>` switches the active profile without rerunning Doctor.
+- `loomcog server list` lists verified Server profiles.
+- `loomcog server use <name-or-server>` switches the active profile without rerunning Doctor.
 - `token_set=true` from `server list` means only that a local environment Token or saved browser credential exists; it does not establish current validity.
 - `verified_at` records the last successful registration or verification, not current health. Use Doctor's current `token_valid` and `healthy` fields when validity matters.
-- `loomloom server remove <name-or-server>` removes local profile metadata and its saved browser credential, not the permanent Token variable.
+- `loomcog server remove <name-or-server>` removes local profile metadata and its saved browser credential, not the permanent Token variable.
 - Do not switch profiles unless the user requests it.
 - After a switch, run Doctor when platform or credential facts are needed.
 
 ## Browser Logout
 
-`loomloom logout` removes only the browser credential saved by `loomloom login` for the selected Server profile. It does not remove that profile's explicit API Token from the environment or shell configuration.
+`loomcog logout` removes only the browser credential saved by `loomcog login` for the selected Server profile. It does not remove that profile's explicit API Token from the environment or shell configuration.
 
 Treat these logout fields as authoritative local state:
 
@@ -228,7 +228,7 @@ Treat these logout fields as authoritative local state:
 
 When `environment_token_set=true`, explain that the browser credential was removed but the CLI will continue to prefer the selected profile's environment API Token. Ask whether the user wants the Agent to remove the local environment Token configuration.
 
-Only after the user explicitly confirms, identify the selected profile's CLI-generated `token_env` from an existing Doctor result or `loomloom server list --output json`, then remove that variable's definitions without exposing its value or modifying unrelated configuration. Never assume a fixed environment variable name. Explain that an already-running parent shell may require the user to unset the variable or open a new terminal.
+Only after the user explicitly confirms, identify the selected profile's CLI-generated `token_env` from an existing Doctor result or `loomcog server list --output json`, then remove that variable's definitions without exposing its value or modifying unrelated configuration. Never assume a fixed environment variable name. Explain that an already-running parent shell may require the user to unset the variable or open a new terminal.
 
 When `environment_token_set=false`, explain that no environment API Token was detected for the selected profile.
 
@@ -238,7 +238,7 @@ Never modify shell startup files or user-level environment configuration without
 
 ## Installer Uninstall Credential Cleanup
 
-The standalone LoomLoom uninstall scripts remove the CLI, the bundled LoomLoom Agent Skill, and `config.json`. They do not remove environment API Tokens from shell startup files or user-level environment configuration.
+The standalone LoomCog uninstall scripts remove the CLI, the bundled LoomCog Agent Skill, and `config.json`. They do not remove environment API Tokens from shell startup files or user-level environment configuration.
 
 Treat every output line in this form as an environment variable name that may require separate cleanup:
 

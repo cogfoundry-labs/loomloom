@@ -1,26 +1,26 @@
-# LoomLoom npm release tooling
+# LoomCog npm release tooling
 
 This directory builds the stable and Beta npm distributions from already-validated GitHub
 Release assets. It does not build the Go CLI and it does not install the
-general LoomLoom Agent Skill during npm lifecycle scripts.
+general LoomCog Agent Skill during npm lifecycle scripts.
 
 The published main package provides an explicit setup command for CLI plus one
 named Agent Skill:
 
 ```sh
-npx @cogfoundry/loomloom@<version> install --agent codex --yes
+npx @cogfoundry/loomcog@<version> install --agent codex --yes
 ```
 
 It installs the same-version global CLI, then uses the bundled general
-`loomloom` Skill from that npm package for the named Agent. The Skill is copied
+`loomcog` Skill from that npm package for the named Agent. The Skill is copied
 to the Agent's selected root, so it does not depend on a GitHub checkout after
-installation. Ordinary `npm install -g @cogfoundry/loomloom` remains CLI-only:
+installation. Ordinary `npm install -g @cogfoundry/loomcog` remains CLI-only:
 it does not write to any Agent Skill directory.
 
 For a Beta, replace `<version>` with the exact requested Beta version (for
-example `0.6.2-beta.3`). `loomloom update --agent codex` follows stable `latest`;
+example `0.6.2-beta.3`). `loomcog update --agent codex` follows stable `latest`;
 it does not select a Beta. Verify the installed Skill separately from
-`loomloom --version`. Local preview uses the ShengSuanYun production viewer by
+`loomcog --version`. Local preview uses the ShengSuanYun production viewer by
 default; see [workflow preview](../docs/guides/workflow-preview.md) for overrides.
 
 ## Prepare and verify
@@ -64,7 +64,7 @@ The 2026-10-28 audit also reports high-severity advisories for bundled
 still contains this version, so upgrading to that release does not fix the gate.
 CI remains blocked by the high-severity audit; do not lower the threshold or
 suppress the finding. Recheck upstream tarballs for a fixed release.
-These affected dependencies are part of the private release tooling, not a dependency shipped in the LoomLoom npm packages
+These affected dependencies are part of the private release tooling, not a dependency shipped in the LoomCog npm packages
 or Go executable. Passing the CI gate does not mean the tooling is advisory-free.
 
 To inspect the official-registry repair plan without writing anything:
@@ -91,7 +91,7 @@ node npm/scripts/publish-packages.mjs \
 
 The command publishes all six platform packages before the main package. It
 always passes `--access public`; platform packages receive dist-tag
-`npm-bootstrap`, while `@cogfoundry/loomloom` receives `latest` for a stable
+`npm-bootstrap`, while `@cogfoundry/loomcog` receives `latest` for a stable
 release and `beta` for a Beta release. Existing
 name/version pairs are skipped only when both registry integrity values match
 the locally packed immutable tarball. After a new publish, it reads Registry
@@ -103,7 +103,7 @@ After all seven packages exist, configure the Trusted Publisher for every
 package with:
 
 - GitHub organization: `cogfoundry-labs`
-- Repository: `loomloom`
+- Repository: `loomcog`
 - Workflow: `npm-release.yml`
 - Environment: `npm-release`
 - Allowed action: `npm publish`

@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/platform"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/platform"
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 )
@@ -72,7 +72,7 @@ func loginPlatformSelectionRequiredError() error {
 		servers = append(servers, fmt.Sprintf("%s: %s", selected.DisplayName, selected.DefaultServer))
 	}
 	return fmt.Errorf(
-		"login platform selection requires an interactive terminal; pass --server <url> explicitly (%s), or select a saved profile with `loomloom server use <name>`",
+		"login platform selection requires an interactive terminal; pass --server <url> explicitly (%s), or select a saved profile with `loomcog server use <name>`",
 		strings.Join(servers, "; "),
 	)
 }

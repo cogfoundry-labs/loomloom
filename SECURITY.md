@@ -1,6 +1,6 @@
 # Security policy
 
-loomloom is in **beta** and under active development. Security fixes are applied to the latest release on the `main` branch. Please use the most recent version before reporting an issue.
+LoomCog is in **beta** and under active development. Security fixes are applied to the latest release on the `main` branch. Please use the most recent version before reporting an issue.
 
 ## Reporting a vulnerability
 
@@ -8,7 +8,7 @@ loomloom is in **beta** and under active development. Security fixes are applied
 
 Report security issues privately using one of the following channels:
 
-- **GitHub** — open a private [security advisory](https://github.com/cogfoundry-labs/loomloom/security/advisories/new)
+- **GitHub** — open a private [security advisory](https://github.com/cogfoundry-labs/LoomCog/security/advisories/new)
 - **Email** — send details to engineering@cogfoundry.ai
 
 Please include:
@@ -27,9 +27,9 @@ Do not include real access tokens, API keys, or other secrets in your report.
 - Please allow reasonable time for fixes before public disclosure.
 - We will credit security researchers for valid reports when requested.
 
-## Using loomloom securely
+## Using LoomCog securely
 
-loomloom executes AI work through a remote execution platform. Follow these guidelines to keep your credentials, data, and operations secure.
+LoomCog executes AI work through a remote execution platform. Follow these guidelines to keep your credentials, data, and operations secure.
 
 ### Protect your access token
 

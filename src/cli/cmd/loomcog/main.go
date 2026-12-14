@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/cmd"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/cmd"
 )
 
 func main() {

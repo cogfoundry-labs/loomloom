@@ -1,4 +1,4 @@
-module github.com/cogfoundry-labs/loomloom/src/cli
+module github.com/cogfoundry-labs/LoomCog/src/cli
 
 go 1.24.6
 

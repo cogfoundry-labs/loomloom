@@ -55,43 +55,43 @@ checksum_for() {
   printf '%s\n' "$value"
 }
 
-darwin_arm64_sha="$(checksum_for "loomloom-darwin-arm64.tar.gz")"
-darwin_amd64_sha="$(checksum_for "loomloom-darwin-amd64.tar.gz")"
-linux_arm64_sha="$(checksum_for "loomloom-linux-arm64.tar.gz")"
-linux_amd64_sha="$(checksum_for "loomloom-linux-amd64.tar.gz")"
+darwin_arm64_sha="$(checksum_for "loomcog-darwin-arm64.tar.gz")"
+darwin_amd64_sha="$(checksum_for "loomcog-darwin-amd64.tar.gz")"
+linux_arm64_sha="$(checksum_for "loomcog-linux-arm64.tar.gz")"
+linux_amd64_sha="$(checksum_for "loomcog-linux-amd64.tar.gz")"
 
 cat <<EOF
-class Loomloom < Formula
-  desc "Developer CLI for LoomLoom workflows"
-  homepage "https://github.com/cogfoundry-labs/loomloom"
+class Loomcog < Formula
+  desc "Developer CLI for LoomCog workflows"
+  homepage "https://github.com/cogfoundry-labs/LoomCog"
   version "$version"
 
   on_macos do
     if Hardware::CPU.arm?
-      url "https://github.com/cogfoundry-labs/loomloom/releases/download/$tag/loomloom-darwin-arm64.tar.gz"
+      url "https://github.com/cogfoundry-labs/LoomCog/releases/download/$tag/loomcog-darwin-arm64.tar.gz"
       sha256 "$darwin_arm64_sha"
     else
-      url "https://github.com/cogfoundry-labs/loomloom/releases/download/$tag/loomloom-darwin-amd64.tar.gz"
+      url "https://github.com/cogfoundry-labs/LoomCog/releases/download/$tag/loomcog-darwin-amd64.tar.gz"
       sha256 "$darwin_amd64_sha"
     end
   end
 
   on_linux do
     if Hardware::CPU.arm?
-      url "https://github.com/cogfoundry-labs/loomloom/releases/download/$tag/loomloom-linux-arm64.tar.gz"
+      url "https://github.com/cogfoundry-labs/LoomCog/releases/download/$tag/loomcog-linux-arm64.tar.gz"
       sha256 "$linux_arm64_sha"
     else
-      url "https://github.com/cogfoundry-labs/loomloom/releases/download/$tag/loomloom-linux-amd64.tar.gz"
+      url "https://github.com/cogfoundry-labs/LoomCog/releases/download/$tag/loomcog-linux-amd64.tar.gz"
       sha256 "$linux_amd64_sha"
     end
   end
 
   def install
-    bin.install "loomloom"
+    bin.install "loomcog"
   end
 
   test do
-    assert_match "Developer CLI for LoomLoom workflows", shell_output("#{bin}/loomloom --help")
+    assert_match "Developer CLI for LoomCog workflows", shell_output("#{bin}/loomcog --help")
   end
 end
 EOF

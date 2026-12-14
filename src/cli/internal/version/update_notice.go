@@ -12,7 +12,7 @@ import (
 )
 
 const updateCheckTTL = 24 * time.Hour
-const updateRegistryURL = "https://registry.npmjs.org/@cogfoundry%2floomloom/latest"
+const updateRegistryURL = "https://registry.npmjs.org/@cogfoundry%2floomcog/latest"
 
 var userCacheDir = os.UserCacheDir
 var latestNPMURL = updateRegistryURL
@@ -53,13 +53,13 @@ func CachedSkillSyncNotice() string {
 	}
 	dir, err := os.UserConfigDir()
 	if err != nil { return "" }
-	data, err := os.ReadFile(filepath.Join(dir, "loomloom", "skill-sync.json"))
+	data, err := os.ReadFile(filepath.Join(dir, "loomcog", "skill-sync.json"))
 	if err != nil { return "" }
 	var receipt skillSyncReceipt
 	if json.Unmarshal(data, &receipt) != nil { return "" }
 	for agent, entry := range receipt.Agents {
-		if entry.Package != "@cogfoundry/loomloom" || compareVersions(entry.PackageVersion, Version) >= 0 { continue }
-		return fmt.Sprintf("LoomLoom Skill for %s is older than CLI %s. Run: loomloom update --agent %s", agent, Version, agent)
+		if entry.Package != "@cogfoundry/loomcog" || compareVersions(entry.PackageVersion, Version) >= 0 { continue }
+		return fmt.Sprintf("LoomCog Skill for %s is older than CLI %s. Run: loomcog update --agent %s", agent, Version, agent)
 	}
 	return ""
 }
@@ -91,7 +91,7 @@ func updateNotice(current, latest string) string {
 		return ""
 	}
 	return fmt.Sprintf(
-		"new LoomLoom stable release available: %s (current: %s). Upgrade with your package manager; npm users can run: npm install -g @cogfoundry/loomloom@latest",
+		"new LoomCog stable release available: %s (current: %s). Upgrade with your package manager; npm users can run: npm install -g @cogfoundry/loomcog@latest",
 		latest,
 		current,
 	)
@@ -112,7 +112,7 @@ func fetchLatestNPMVersion(ctx context.Context) (string, error) {
 		return "", err
 	}
 	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", "loomloom/"+strings.TrimSpace(Version))
+	req.Header.Set("User-Agent", "loomcog/"+strings.TrimSpace(Version))
 	response, err := (&http.Client{Timeout: defaultHTTPTimeout}).Do(req)
 	if err != nil {
 		return "", err
@@ -143,7 +143,7 @@ func updateCheckCachePath() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "loomloom", "update-check.json"), nil
+	return filepath.Join(dir, "loomcog", "update-check.json"), nil
 }
 
 func loadUpdateCheckCache() (updateCheckCache, error) {

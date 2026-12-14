@@ -6,7 +6,7 @@ stages:
 
 variables:
   GIT_DEPTH: "0"
-  GITLAB_RELEASE_PACKAGE_NAME: "loomloom"
+  GITLAB_RELEASE_PACKAGE_NAME: "loomcog"
 
 validate_release_source:
   stage: test
@@ -54,7 +54,7 @@ package_release:
     - scripts/package-release-assets.sh --version "$CI_COMMIT_TAG"
     - scripts/validate-release-assets.sh release
   artifacts:
-    name: "loomloom-$CI_COMMIT_TAG"
+    name: "loomcog-$CI_COMMIT_TAG"
     paths:
       - release/
     expire_in: 7 days

@@ -8,13 +8,13 @@ import os from "node:os";
 
 const require = createRequire(import.meta.url);
 const installer = require("../launcher/installer.cjs");
-const bundledSkillSource = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../agent-guidance/loomloom");
+const bundledSkillSource = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../agent-guidance/loomcog");
 
 test("installer uses its bundled Skill and global CLI at one package version", () => {
   assert.equal(installer.bundledSkillPath(bundledSkillSource), bundledSkillSource);
-  assert.equal(installer.globalPackageSpec("1.2.3"), "@cogfoundry/loomloom@1.2.3");
+  assert.equal(installer.globalPackageSpec("1.2.3"), "@cogfoundry/loomcog@1.2.3");
   assert.deepEqual(installer.skillsAddArgs("https://example.invalid/skill", "codex"), [
-    "--yes", "skills", "add", "https://example.invalid/skill", "--skill", "loomloom", "--global", "--agent", "codex", "--yes", "--copy",
+    "--yes", "skills", "add", "https://example.invalid/skill", "--skill", "loomcog", "--global", "--agent", "codex", "--yes", "--copy",
   ]);
 });
 
@@ -32,7 +32,7 @@ test("installer requires an explicit Agent without a terminal", async () => {
 test("installer verifies the selected Agent Skill after installing", async () => {
   const calls = [];
   const output = [];
-  const receipt = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "loomloom-receipt-")), "skill-sync.json");
+  const receipt = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "loomcog-receipt-")), "skill-sync.json");
   const result = await installer.install(["--agent", "codex", "--yes"], {
     packageVersion: "1.2.3",
     bundledSkillPath: bundledSkillSource,
@@ -40,7 +40,7 @@ test("installer verifies the selected Agent Skill after installing", async () =>
     runCommand(command, args, options) {
       calls.push({ command, args, options });
       if (command === "npx" && args.includes("ls")) {
-        return { stdout: JSON.stringify([{ name: "loomloom", path: "/tmp/skills/loomloom" }]) };
+        return { stdout: JSON.stringify([{ name: "loomcog", path: "/tmp/skills/loomcog" }]) };
       }
       return { stdout: "" };
     },
@@ -48,23 +48,23 @@ test("installer verifies the selected Agent Skill after installing", async () =>
   });
   assert.equal(result.agent, "codex");
   assert.equal(calls[0].command, "npm");
-  assert.deepEqual(calls[0].args, ["install", "--global", "@cogfoundry/loomloom@1.2.3"]);
+  assert.deepEqual(calls[0].args, ["install", "--global", "@cogfoundry/loomcog@1.2.3"]);
   assert.equal(calls[1].command, "npx");
   assert.equal(calls[2].command, "npx");
-  assert.match(output.join(""), /Skill loomloom for codex/);
+  assert.match(output.join(""), /Skill loomcog for codex/);
   assert.deepEqual(installer.loadReceipts({ path: receipt }).agents.codex.package_version, "1.2.3");
 });
 
 test("update requires an npm Skill receipt and re-enters the latest npm installer", async () => {
-  const receipt = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "loomloom-update-")), "skill-sync.json");
-  await assert.rejects(() => installer.update(["--agent", "codex"], { path: receipt }), /no npm-managed LoomLoom Skill receipt/);
+  const receipt = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "loomcog-update-")), "skill-sync.json");
+  await assert.rejects(() => installer.update(["--agent", "codex"], { path: receipt }), /no npm-managed LoomCog Skill receipt/);
   installer.saveReceipt("codex", "1.2.3", { path: receipt });
   const calls = [];
   await installer.update(["--agent", "codex", "--yes"], {
     path: receipt,
     runCommand(command, args) { calls.push({ command, args }); return { stdout: "" }; },
   });
-  assert.deepEqual(calls, [{ command: "npx", args: ["--yes", "@cogfoundry/loomloom@latest", "install", "--agent", "codex", "--yes"] }]);
+  assert.deepEqual(calls, [{ command: "npx", args: ["--yes", "@cogfoundry/loomcog@latest", "install", "--agent", "codex", "--yes"] }]);
 });
 
 test("installer fails when skills reports success without the selected Skill", async () => {

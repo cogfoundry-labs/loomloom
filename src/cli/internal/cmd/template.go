@@ -153,7 +153,7 @@ func (r *submitTemplateFileResponse) UnmarshalJSON(data []byte) error {
 func newTemplateCmd(opts *rootOptions) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "template",
-		Short: "Discover hosted LoomLoom templates",
+		Short: "Discover hosted LoomCog templates",
 	}
 
 	cmd.AddCommand(

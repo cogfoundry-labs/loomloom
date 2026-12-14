@@ -5,18 +5,18 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/skill"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/skill"
 	"github.com/spf13/cobra"
 )
 
 func newSkillCmd(opts *rootOptions) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "skill",
-		Short: "Install LoomLoom templates as local agent skills",
+		Short: "Install LoomCog templates as local agent skills",
 	}
 	install := &cobra.Command{
 		Use:   "install",
-		Short: "Install a LoomLoom template wrapper as a local agent skill",
+		Short: "Install a LoomCog template wrapper as a local agent skill",
 	}
 	install.AddCommand(
 		newSkillInstallMarketCmd(opts),
@@ -219,7 +219,7 @@ func newSkillUninstallCmd(opts *rootOptions) *cobra.Command {
 	uninstallOpts := &skillUninstallOptions{}
 	cmd := &cobra.Command{
 		Use:   "uninstall",
-		Short: "Uninstall one local LoomLoom agent skill directory",
+		Short: "Uninstall one local LoomCog agent skill directory",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			result, err := skill.Uninstall(skill.UninstallOptions{
 				Dir:    strings.TrimSpace(uninstallOpts.dir),
@@ -238,9 +238,9 @@ func newSkillUninstallCmd(opts *rootOptions) *cobra.Command {
 			return printSkillUninstallResult(cmd.OutOrStdout(), result)
 		},
 	}
-	cmd.Flags().StringVar(&uninstallOpts.dir, "dir", "", "Directory of one generated LoomLoom skill to uninstall")
+	cmd.Flags().StringVar(&uninstallOpts.dir, "dir", "", "Directory of one generated LoomCog skill to uninstall")
 	cmd.Flags().BoolVar(&uninstallOpts.dryRun, "dry-run", false, "Validate and preview without deleting files")
-	cmd.Flags().BoolVar(&uninstallOpts.force, "force", false, "Remove a LoomLoom skill directory even when it contains unexpected files")
+	cmd.Flags().BoolVar(&uninstallOpts.force, "force", false, "Remove a LoomCog skill directory even when it contains unexpected files")
 	return cmd
 }
 

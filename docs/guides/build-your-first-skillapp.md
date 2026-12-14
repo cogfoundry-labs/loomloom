@@ -1,6 +1,6 @@
 # Build your first SkillApp
 
-loomloom allows developers to publish a private template version as a SkillApp.
+LoomCog allows developers to publish a private template version as a SkillApp.
 
 A published SkillApp is created from an immutable execution snapshot of the selected private template version. The original private template remains private and continues to evolve independently.
 
@@ -16,36 +16,36 @@ Developers can publish a private template version as a SkillApp, manage listings
 
 ```bash
 # 1. Publish for review (the Server validates the required trial evidence)
-loomloom listing publish <template-id> \
+loomcog listing publish <template-id> \
   --template-version-id <version-id> \
   --display-name "My SkillApp" \
   --task-fixed-fee 0.1
 
 # Submit a new version for an existing SkillApp listing
-loomloom listing publish <template-id> \
+loomcog listing publish <template-id> \
   --listing-id <listing-id> \
   --template-version-id <new-version-id> \
   --display-name "My SkillApp" \
   --task-fixed-fee 0.1
 
 # 2. Track listings and review status
-loomloom listing list
-loomloom listing versions <listing-id>
-loomloom creator review list
+loomcog listing list
+loomcog listing versions <listing-id>
+loomcog creator review list
 
 # 3. Manage listing status and public profile
-loomloom listing unlist <listing-id>
-loomloom listing relist <listing-id>
-loomloom listing update <listing-id> --description "Updated description"
-loomloom listing withdraw <listing-id>
-loomloom creator review withdraw <review-request-id>
+loomcog listing unlist <listing-id>
+loomcog listing relist <listing-id>
+loomcog listing update <listing-id> --description "Updated description"
+loomcog listing withdraw <listing-id>
+loomcog creator review withdraw <review-request-id>
 
 # 4. Review earnings and transactions
-loomloom creator earnings
-loomloom creator transactions
+loomcog creator earnings
+loomcog creator transactions
 ```
 
-Read dynamic category codes with `loomloom market list` (the returned `categoryOptions`). Both
+Read dynamic category codes with `loomcog market list` (the returned `categoryOptions`). Both
 `listing publish` and `listing update` accept `--category <code>` and public
 detail flags: `--target-audience`, `--problem-solved`, repeatable `--scenario`,
 `--not-suitable-for`, and `--update-summary`. Category changes take effect after
@@ -61,28 +61,28 @@ candidate-category readback.
 
 ```bash
 # 1. Browse official and Market SkillApps together
-loomloom market list --keyword "tweet" --sort-by usage --page 1 --page-size 15
-loomloom market show <template-slug> --source official
-loomloom market show <listing-id>
+loomcog market list --keyword "tweet" --sort-by usage --page 1 --page-size 15
+loomcog market show <template-slug> --source official
+loomcog market show <listing-id>
 
 # 2A. JSON input: get the quote
-loomloom market quote <listing-id> --input-file ./request.json
+loomcog market quote <listing-id> --input-file ./request.json
 
 # 3A. JSON input: review the quote, confirm, and run
-loomloom market run <listing-id> --input-file ./request.json --confirm --client-request-id <client-request-id>
+loomcog market run <listing-id> --input-file ./request.json --confirm --client-request-id <client-request-id>
 
 # 2B. Workbook input: download, fill, validate, and get the quote
-loomloom market workbook download <listing-id> --output-file ./market-input.xlsx
-loomloom market workbook validate <listing-id> --file ./market-input.xlsx
-loomloom market workbook quote <listing-id> --file ./market-input.xlsx
+loomcog market workbook download <listing-id> --output-file ./market-input.xlsx
+loomcog market workbook validate <listing-id> --file ./market-input.xlsx
+loomcog market workbook quote <listing-id> --file ./market-input.xlsx
 
 # 3B. Workbook input: review the quote, confirm, and run
-loomloom market workbook run <listing-id> --file ./market-input.xlsx --confirm --client-request-id <client-request-id>
+loomcog market workbook run <listing-id> --file ./market-input.xlsx --confirm --client-request-id <client-request-id>
 
 # 4. Review usage and download results
-loomloom usage list
-loomloom usage get <run-transaction-id>
-loomloom run result-workbook <run-id> --output-file ./market-result.xlsx
+loomcog usage list
+loomcog usage get <run-transaction-id>
+loomcog run result-workbook <run-id> --output-file ./market-result.xlsx
 ```
 
 Example `request.json`:
@@ -104,10 +104,10 @@ Use `market show` to understand public fields and examples before building JSON 
 For Market SkillApps, use the Skill Package installation command:
 
 ```bash
-loomloom skill package install market <listing-id> --skill-root <current-agent-skill-root>
+loomcog skill package install market <listing-id> --skill-root <current-agent-skill-root>
 ```
 
-The CLI downloads the ZIP when needed, verifies it, and extracts it beneath the supplied Skill root. For official templates, use `loomloom skill package install official <template-slug> --skill-root <current-agent-skill-root>`. Installation does not execute the template or authorize a paid run.
+The CLI downloads the ZIP when needed, verifies it, and extracts it beneath the supplied Skill root. For official templates, use `loomcog skill package install official <template-slug> --skill-root <current-agent-skill-root>`. Installation does not execute the template or authorize a paid run.
 
 ### Legacy wrappers (compatibility)
 
@@ -120,31 +120,31 @@ They define when to use it, what inputs to collect, and how to submit executions
 
 ```bash
 # Preview installation data before confirmation
-loomloom skill install market <listing-id> \
+loomcog skill install market <listing-id> \
   --agent codex \
-  --output-dir /path/to/loomloom-one-skill-dir \
+  --output-dir /path/to/loomcog-one-skill-dir \
   --dry-run \
   --output json
 
 # Install a SkillApp wrapper
-loomloom skill install market <listing-id> \
+loomcog skill install market <listing-id> \
   --agent codex \
-  --output-dir /path/to/loomloom-one-skill-dir
+  --output-dir /path/to/loomcog-one-skill-dir
 
 # Install a private template wrapper
-loomloom skill install template-spec <template-id> <version-id> \
+loomcog skill install template-spec <template-id> <version-id> \
   --agent codex \
-  --output-dir /path/to/loomloom-one-skill-dir
+  --output-dir /path/to/loomcog-one-skill-dir
 
 # Preview uninstalling a local Agent Skill wrapper
-loomloom skill uninstall \
-  --dir /path/to/loomloom-one-skill-dir \
+loomcog skill uninstall \
+  --dir /path/to/loomcog-one-skill-dir \
   --dry-run \
   --output json
 
 # Uninstall a local Agent Skill wrapper
-loomloom skill uninstall \
-  --dir /path/to/loomloom-one-skill-dir
+loomcog skill uninstall \
+  --dir /path/to/loomcog-one-skill-dir
 ```
 
 Notes:

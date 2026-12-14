@@ -964,7 +964,7 @@ func stageTempFile(dir string, data []byte, perm os.FileMode) (string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	tmp, err := os.CreateTemp(dir, ".loomloom-tmp-*")
+	tmp, err := os.CreateTemp(dir, ".loomcog-tmp-*")
 	if err != nil {
 		return "", err
 	}

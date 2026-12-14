@@ -39,7 +39,7 @@ function locateBinary(selected, resolve = require.resolve) {
   } catch (error) {
     if (error && error.code === "MODULE_NOT_FOUND") {
       throw new Error(
-        `required platform package ${selected.package} is missing; reinstall @cogfoundry/loomloom without --omit=optional`,
+        `required platform package ${selected.package} is missing; reinstall @cogfoundry/loomcog without --omit=optional`,
       );
     }
     throw error;
@@ -81,7 +81,7 @@ function execute(binary, args = process.argv.slice(2)) {
         try {
           child.kill(signal);
         } catch (error) {
-          console.error(`loomloom: failed to forward ${signal}: ${error.message}`);
+          console.error(`loomcog: failed to forward ${signal}: ${error.message}`);
         }
       }
     };
@@ -97,7 +97,7 @@ function execute(binary, args = process.argv.slice(2)) {
 
   child.on("error", (error) => {
     removeSignalHandlers();
-    console.error(`loomloom: failed to start ${binary}: ${error.message}`);
+    console.error(`loomcog: failed to start ${binary}: ${error.message}`);
     process.exitCode = 1;
   });
 
@@ -131,7 +131,7 @@ async function run(args = process.argv.slice(2), options = {}) {
 
 if (require.main === module) {
   run().catch((error) => {
-    console.error(`loomloom: ${error.message}`);
+    console.error(`loomcog: ${error.message}`);
     process.exitCode = 1;
   });
 }

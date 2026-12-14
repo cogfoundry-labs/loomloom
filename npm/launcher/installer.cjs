@@ -6,8 +6,8 @@ const os = require("node:os");
 const path = require("node:path");
 const readline = require("node:readline/promises");
 
-const PACKAGE_NAME = "@cogfoundry/loomloom";
-const SKILL_NAME = "loomloom";
+const PACKAGE_NAME = "@cogfoundry/loomcog";
+const SKILL_NAME = "loomcog";
 const BUNDLED_SKILL_PATH = path.join(__dirname, "..", "skill", SKILL_NAME);
 const RECEIPT_FILE = "skill-sync.json";
 
@@ -52,7 +52,7 @@ function configDirectory(env = process.env, home = os.homedir()) {
 }
 
 function receiptPath(env = process.env, home = os.homedir()) {
-  return path.join(configDirectory(env, home), "loomloom", RECEIPT_FILE);
+  return path.join(configDirectory(env, home), "loomcog", RECEIPT_FILE);
 }
 
 function loadReceipts(options = {}) {
@@ -149,7 +149,7 @@ async function install(argv, options = {}) {
   }
 
   const output = options.output ?? process.stdout;
-  output.write(`Installed LoomLoom CLI ${version} and Skill ${SKILL_NAME} for ${agent}.\n`);
+  output.write(`Installed LoomCog CLI ${version} and Skill ${SKILL_NAME} for ${agent}.\n`);
   return { agent, source, version };
 }
 
@@ -158,7 +158,7 @@ async function update(argv, options = {}) {
   const agent = parsed.agent || await (options.promptForAgent ?? promptForAgent)();
   const receipts = loadReceipts(options);
   if (receipts.agents?.[agent]?.package !== PACKAGE_NAME) {
-    throw new Error(`no npm-managed LoomLoom Skill receipt for ${agent}; run npx ${PACKAGE_NAME}@latest install --agent ${agent} --yes first`);
+    throw new Error(`no npm-managed LoomCog Skill receipt for ${agent}; run npx ${PACKAGE_NAME}@latest install --agent ${agent} --yes first`);
   }
   const execute = options.runCommand ?? runCommand;
   execute("npx", ["--yes", `${PACKAGE_NAME}@latest`, "install", "--agent", agent, "--yes"]);

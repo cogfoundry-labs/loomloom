@@ -1,20 +1,20 @@
 # Official templates
 
-In loomloom, templates are reusable AI work IR that define how AI work is executed.
+In LoomCog, templates are reusable AI work IR that define how AI work is executed.
 
-Official templates are platform-maintained templates (for example, `text-v1`); their availability depends on the loomloom execution platform you are connected to. Always use `loomloom template list` to view the latest available templates.
+Official templates are platform-maintained templates (for example, `text-v1`); their availability depends on the LoomCog execution platform you are connected to. Always use `loomcog template list` to view the latest available templates.
 
 For exact field keys, labels, enum values, versions, and schema details, run:
 
 ```bash
-loomloom template schema <template-id> --output json
+loomcog template schema <template-id> --output json
 ```
 
 For more CLI command options, see [CLI reference](cli.md).
 
 ## ShengSuanYun PRD review template: `prd-four-perspective-review-v1`
 
-This template is currently available from the ShengSuanYun template catalog. Confirm availability on the selected Server with `loomloom template list` before using it.
+This template is currently available from the ShengSuanYun template catalog. Confirm availability on the selected Server with `loomcog template list` before using it.
 
 | Field | Required | Description |
 |---|---|---|
@@ -38,7 +38,7 @@ This template is currently available from the ShengSuanYun template catalog. Con
 
 ## Video template: `text-image-video-v1`
 
-Schema versions and available model values can differ between platforms. Inspect the selected Server with `loomloom template schema text-image-video-v1 --output json` before preparing input.
+Schema versions and available model values can differ between platforms. Inspect the selected Server with `loomcog template schema text-image-video-v1 --output json` before preparing input.
 
 | Field | Required | Description |
 |---|---|---|
@@ -63,7 +63,7 @@ Schema versions and available model values can differ between platforms. Inspect
 | `failed` | Run failed completely. |
 | `cancelled` | Run was canceled. |
 
-You can monitor and manage your loomloom runs in the following ways:
+You can monitor and manage your LoomCog runs in the following ways:
 
-- **Monitor runs from the CLI:** Use `loomloom run get <run-id>` or `loomloom run watch <run-id>` to check execution status.
-- **Manage your account:** Use the console of your loomloom execution platform to check account balance, recharge credits, and view transaction status.
+- **Monitor runs from the CLI:** Use `loomcog run get <run-id>` or `loomcog run watch <run-id>` to check execution status.
+- **Manage your account:** Use the console of your LoomCog execution platform to check account balance, recharge credits, and view transaction status.

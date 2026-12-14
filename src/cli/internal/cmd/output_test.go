@@ -786,20 +786,20 @@ func TestOutputDownloadAllowIncompleteSavesReadyItemsAndReportsCounts(t *testing
 	}
 }
 
-func buildTestLoomLoomBinary(t *testing.T) string {
+func buildTestLoomCogBinary(t *testing.T) string {
 	t.Helper()
 	cliRoot := filepath.Join(findRepoRoot(t), "src", "cli")
-	binPath := filepath.Join(t.TempDir(), "loomloom")
-	buildCmd := exec.Command("go", "build", "-buildvcs=false", "-o", binPath, "./cmd/loomloom")
+	binPath := filepath.Join(t.TempDir(), "loomcog")
+	buildCmd := exec.Command("go", "build", "-buildvcs=false", "-o", binPath, "./cmd/loomcog")
 	buildCmd.Dir = cliRoot
 	if out, err := buildCmd.CombinedOutput(); err != nil {
-		t.Fatalf("build loomloom binary: %v\n%s", err, string(out))
+		t.Fatalf("build loomcog binary: %v\n%s", err, string(out))
 	}
 	return binPath
 }
 
 func TestOutputDownloadRealBinaryWithLoopbackHook(t *testing.T) {
-	binPath := buildTestLoomLoomBinary(t)
+	binPath := buildTestLoomCogBinary(t)
 
 	var (
 		mu       sync.Mutex
@@ -893,7 +893,7 @@ func TestOutputDownloadRealBinaryWithLoopbackHook(t *testing.T) {
 		"LOOMLOOM_NO_UPDATE_CHECK=true",
 	)
 	remoteOut, remoteErr := remoteCmd.CombinedOutput()
-	if remoteErr == nil || !strings.Contains(string(remoteOut), "has not passed LoomLoom Doctor") {
+	if remoteErr == nil || !strings.Contains(string(remoteOut), "has not passed LoomCog Doctor") {
 		t.Fatalf("remote server bypassed Doctor! err=%v out=%s", remoteErr, string(remoteOut))
 	}
 }
@@ -917,7 +917,7 @@ func TestOutputDownloadExternalLoopbackServer(t *testing.T) {
 		token = "test-token"
 	}
 
-	binPath := buildTestLoomLoomBinary(t)
+	binPath := buildTestLoomCogBinary(t)
 	cleanHome := t.TempDir()
 	outDir := filepath.Join(t.TempDir(), "external-loopback-outputs")
 

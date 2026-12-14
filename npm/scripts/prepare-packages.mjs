@@ -32,9 +32,9 @@ const assetsDir = path.resolve(args.assets_dir);
 const outDir = assertSafeGeneratedPath(args.out_dir);
 const checksumsFile = path.join(assetsDir, "checksums.txt");
 const licenseFile = path.join(repoRoot, "LICENSE");
-const launcherFile = path.join(npmRoot, "launcher", "loomloom.cjs");
+const launcherFile = path.join(npmRoot, "launcher", "loomcog.cjs");
 const installerFile = path.join(npmRoot, "launcher", "installer.cjs");
-const skillSourceDir = path.join(repoRoot, "agent-guidance", "loomloom");
+const skillSourceDir = path.join(repoRoot, "agent-guidance", "loomcog");
 
 function readChecksums(file) {
   const checksums = new Map();
@@ -73,7 +73,7 @@ function verifyArchive(platform, checksums) {
 }
 
 function extractBinary(platform, archive, destination) {
-  const extractDir = fs.mkdtempSync(path.join(os.tmpdir(), "loomloom-npm-extract-"));
+  const extractDir = fs.mkdtempSync(path.join(os.tmpdir(), "loomcog-npm-extract-"));
   try {
     if (platform.archive.endsWith(".tar.gz")) {
       execFileSync("tar", ["-xzf", archive, "-C", extractDir], { stdio: "pipe" });
@@ -82,7 +82,7 @@ function extractBinary(platform, archive, destination) {
     } else {
       throw new Error(`unsupported release archive: ${platform.archive}`);
     }
-    const sourceName = platform.os === "win32" ? "loomloom.exe" : "loomloom";
+    const sourceName = platform.os === "win32" ? "loomcog.exe" : "loomcog";
     const source = path.join(extractDir, sourceName);
     if (!fs.existsSync(source)) {
       throw new Error(`${platform.archive} does not contain ${sourceName} at its root`);
@@ -124,9 +124,9 @@ function relativeSkillFiles(directory, base = directory) {
 
 function copyBundledSkill(packageDir) {
   if (!fs.existsSync(path.join(skillSourceDir, "SKILL.md"))) {
-    throw new Error("repository LoomLoom Skill source is missing SKILL.md");
+    throw new Error("repository LoomCog Skill source is missing SKILL.md");
   }
-  const target = path.join(packageDir, "skill", "loomloom");
+  const target = path.join(packageDir, "skill", "loomcog");
   fs.cpSync(skillSourceDir, target, { recursive: true, dereference: false });
   const files = relativeSkillFiles(target).map((file) => ({
     path: file,
@@ -135,31 +135,31 @@ function copyBundledSkill(packageDir) {
   writeJSON(path.join(packageDir, "skill-manifest.json"), {
     releaseTag: args.tag,
     version,
-    source: "agent-guidance/loomloom",
+    source: "agent-guidance/loomcog",
     files,
   });
 }
 
 function platformReadme(platform) {
   return `# ${platform.package}\n\n` +
-    `Platform binary for [@cogfoundry/loomloom](https://www.npmjs.com/package/@cogfoundry/loomloom).\n\n` +
+    `Platform binary for [@cogfoundry/loomcog](https://www.npmjs.com/package/@cogfoundry/loomcog).\n\n` +
     `This package is installed automatically for ${platform.os}/${platform.cpu}. Do not depend on it directly.\n`;
 }
 
 function mainReadme() {
   const installCommand = release.channel === "stable"
-    ? "npm install -g @cogfoundry/loomloom"
-    : "npm install -g @cogfoundry/loomloom@beta";
-  return `# @cogfoundry/loomloom\n\n` +
-    `npm distribution for the LoomLoom Go CLI.\n\n` +
+    ? "npm install -g @cogfoundry/loomcog"
+    : "npm install -g @cogfoundry/loomcog@beta";
+  return `# @cogfoundry/loomcog\n\n` +
+    `npm distribution for the LoomCog Go CLI.\n\n` +
     `\`\`\`sh\n` +
     `${installCommand}\n` +
-    `loomloom --version\n` +
+    `loomcog --version\n` +
     `\`\`\`\n\n` +
     `GitHub Release assets remain the binary source of truth. The launcher selects and verifies one platform package without downloading a binary during npm lifecycle scripts.\n\n` +
-    `To install the matching general LoomLoom Skill for one explicit Agent, run:\n\n` +
+    `To install the matching general LoomCog Skill for one explicit Agent, run:\n\n` +
     `\`\`\`sh\n` +
-    `npx @cogfoundry/loomloom@${version} install --agent codex --yes\n` +
+    `npx @cogfoundry/loomcog@${version} install --agent codex --yes\n` +
     `\`\`\`\n`;
 }
 
@@ -188,7 +188,7 @@ for (const platform of platforms) {
   writeJSON(path.join(packageDir, "package.json"), {
     name: platform.package,
     version,
-    description: `LoomLoom CLI binary for ${platform.os}/${platform.cpu}`,
+    description: `LoomCog CLI binary for ${platform.os}/${platform.cpu}`,
     license: "Apache-2.0",
     repository,
     os: [platform.os],
@@ -198,7 +198,7 @@ for (const platform of platforms) {
   });
   writeJSON(path.join(packageDir, "metadata.json"), {
     releaseTag: args.tag,
-    sourceRepository: "https://github.com/cogfoundry-labs/loomloom",
+    sourceRepository: "https://github.com/cogfoundry-labs/LoomCog",
     archive: platform.archive,
     archiveSHA256,
     binary: platform.binary,
@@ -225,11 +225,11 @@ for (const platform of platforms) {
   });
 }
 
-const mainPackageDir = path.join(outDir, "loomloom");
+const mainPackageDir = path.join(outDir, "loomcog");
 fs.mkdirSync(path.join(mainPackageDir, "bin"), { recursive: true });
-fs.copyFileSync(launcherFile, path.join(mainPackageDir, "bin", "loomloom.cjs"));
+fs.copyFileSync(launcherFile, path.join(mainPackageDir, "bin", "loomcog.cjs"));
 fs.copyFileSync(installerFile, path.join(mainPackageDir, "bin", "installer.cjs"));
-fs.chmodSync(path.join(mainPackageDir, "bin", "loomloom.cjs"), 0o755);
+fs.chmodSync(path.join(mainPackageDir, "bin", "loomcog.cjs"), 0o755);
 copyBundledSkill(mainPackageDir);
 writeJSON(path.join(mainPackageDir, "platforms.json"), {
   releaseTag: args.tag,
@@ -237,12 +237,12 @@ writeJSON(path.join(mainPackageDir, "platforms.json"), {
   platforms: mainPlatforms,
 });
 writeJSON(path.join(mainPackageDir, "package.json"), {
-  name: "@cogfoundry/loomloom",
+  name: "@cogfoundry/loomcog",
   version,
-  description: "LoomLoom CLI for defining, compiling, executing, and managing AI work as software",
+  description: "LoomCog CLI for defining, compiling, executing, and managing AI work as software",
   license: "Apache-2.0",
   repository,
-  bin: { loomloom: "bin/loomloom.cjs" },
+  bin: { loomcog: "bin/loomcog.cjs" },
   engines: { node: ">=18" },
   files: ["bin", "skill", "skill-manifest.json", "platforms.json", "README.md", "LICENSE"],
   optionalDependencies: Object.fromEntries(
@@ -253,10 +253,10 @@ writeJSON(path.join(mainPackageDir, "package.json"), {
 fs.writeFileSync(path.join(mainPackageDir, "README.md"), mainReadme());
 copyCommonFiles(mainPackageDir);
 packageRecords.push({
-  name: "@cogfoundry/loomloom",
+  name: "@cogfoundry/loomcog",
   version,
   role: "main",
-  directory: "loomloom",
+  directory: "loomcog",
   publishTag: release.mainDistTag,
 });
 

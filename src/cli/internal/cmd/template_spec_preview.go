@@ -9,8 +9,8 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/authflow"
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/workflowpreview"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/authflow"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/workflowpreview"
 	"github.com/spf13/cobra"
 )
 
