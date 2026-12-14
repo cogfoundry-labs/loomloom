@@ -739,6 +739,23 @@ class DownloadAndGatewayTests(unittest.TestCase):
                  "token": "OUR-KEY"}]}), encoding="utf-8")
             self.assertEqual(il.token(), "OUR-KEY")
 
+    def test_the_loomcog_cli_config_is_found_and_wins_over_the_old_loomloom_one(self):
+        def write(folder, key):
+            (self.tmp / folder).mkdir(exist_ok=True)
+            (self.tmp / folder / "config.json").write_text(json.dumps({"active_server": "cogfoundry", "servers": [
+                {"name": "cogfoundry", "platform": "cogfoundry", "server": "https://api.cogfoundry.ai", "token": key}]}),
+                encoding="utf-8")
+        env = {"APPDATA": str(self.tmp), "HOME": str(self.tmp), "USERPROFILE": str(self.tmp)}
+        with mock.patch.dict(os.environ, env), mock.patch.object(Path, "home", lambda: self.tmp):
+            for k in ("LOOMLOOM_TOKEN_COGFOUNDRY", "LOOMLOOM_TOKEN", "XDG_CONFIG_HOME"):
+                os.environ.pop(k, None)
+            write("loomcog", "NEW-KEY")
+            self.assertEqual(il.token(), "NEW-KEY")                 # a LoomCog-only install (v0.11+)
+            write("loomloom", "OLD-KEY")
+            self.assertEqual(il.token(), "NEW-KEY")                 # both present: the current CLI's wins
+            (self.tmp / "loomcog" / "config.json").unlink()
+            self.assertEqual(il.token(), "OLD-KEY")                 # an older loomloom install still works
+
     def test_run_alloc_cannot_be_combined_with_the_v2_flags(self):
         r = subprocess.run([sys.executable, str(SCRIPTS / "image.py"), "run", "--alloc", "m:1:default:-",
                             "--prompt", "p", "--confirm", "x", "--dir", str(self.tmp)],
@@ -825,6 +842,29 @@ class ModelCatalogTests(Base):
                   "bytedance/doubao-seedream-4.5"):
             self.assertEqual(cat[m]["prompt_max_chars"], 500, m)
 
+    def test_an_unavailable_model_is_never_picked_and_an_explicit_choice_of_it_is_refused(self):
+        lite = "bytedance/doubao-seedream-5-0-lite"
+        cat = pf.il.load_model_catalog()
+        self.assertIn("no longer supported", cat[lite]["unavailable"])  # kept in the catalog, marked
+        ranked = pf.il.score_models({"commercial_design": "high"}, ["1024x1024"], cat,
+                                    pf.il.compute_arena_scores(pf.il.load_arena_scores()), {})
+        self.assertNotIn(lite, {r["model"] for r in ranked})            # never a candidate
+        plan = copy.deepcopy(PLAN)
+        plan["references"] = []
+        plan["model_strategy"] = f"fixed:{lite}"
+        exp = make_experiment(self.tmp / "e", plan)
+        ledger_select(exp, 2)
+        rep = pf.run_preflight(exp, advisor=ADVISOR)
+        self.assertEqual(rep["ready"], 0)
+        self.assertTrue(all(any("is unavailable" in p for p in i["problems"]) for i in rep["issues"]), rep["issues"])
+        r = subprocess.run([sys.executable, str(SCRIPTS / "image.py"), "quick", "--prompt", "p", "--intent", "product photo",
+                            "--count", "1", "--models", lite, "--out", str(self.tmp / "q")],
+                           capture_output=True, text=True, encoding="utf-8", env=ENV)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("is unavailable (no longer supported", r.stderr + r.stdout)
+        ref_only = pf.Advisor("product photo").best({lite})                  # reference rows: never routed to it either
+        self.assertIsNone(ref_only)
+
     def test_an_exact_aspect_ratio_is_requested_from_models_that_take_any_size(self):
         for ratio in ("4:5", "1:1", "16:9", "3:2", "9:16", "5:4"):
             tok = pf.exact_wxh(ratio, 1024 * 1024)
@@ -861,7 +901,7 @@ class ModelCatalogTests(Base):
         plan["references"] = []
         plan.pop("prompt", None)
         plan["prompt"] = {"text_prefix": "x" * 800}
-        plan["model_strategy"] = "fixed:bytedance/doubao-seedream-5-0-lite"
+        plan["model_strategy"] = "fixed:bytedance/doubao-seedream-5-0-pro"     # 5.0 Lite is no longer supported
         src = self.tmp / "plan.json"
         src.write_text(json.dumps(plan), encoding="utf-8")
         s = ex.build_experiment(src, self.tmp / "o", dry_run=True)

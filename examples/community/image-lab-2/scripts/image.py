@@ -211,16 +211,31 @@ def _clean_token(v: str, source: str) -> str:
     return v
 
 
+def _cli_config_files() -> list[Path]:
+    """Where the CLI keeps its config: the LoomCog CLI (v0.11+) writes `loomcog/config.json` in the platform's
+    config folder (Go's os.UserConfigDir); older loomloom installs wrote `loomloom/config.json`. Newest first."""
+    bases = []
+    if os.environ.get("APPDATA"):
+        bases.append(Path(os.environ["APPDATA"]))                                # Windows
+    if sys.platform == "darwin":
+        bases.append(Path.home() / "Library" / "Application Support")            # macOS
+    if os.environ.get("XDG_CONFIG_HOME"):
+        bases.append(Path(os.environ["XDG_CONFIG_HOME"]))                        # Linux
+    bases.append(Path.home() / ".config")
+    out = []
+    for name in ("loomcog", "loomloom"):
+        for b in bases:
+            if b / name / "config.json" not in out:
+                out.append(b / name / "config.json")
+    return out
+
+
 def token() -> str:
     for env in ("LOOMLOOM_TOKEN_COGFOUNDRY", "LOOMLOOM_TOKEN"):
         v = os.environ.get(env)
         if v and v.strip():
             return _clean_token(v, f"${env}")
-    candidates = []
-    if os.environ.get("APPDATA"):
-        candidates.append(Path(os.environ["APPDATA"]) / "loomloom" / "config.json")
-    candidates.append(Path.home() / ".config" / "loomloom" / "config.json")
-    for cfg in candidates:
+    for cfg in _cli_config_files():
         if not cfg.exists():
             continue
         try:
@@ -233,7 +248,7 @@ def token() -> str:
                 where = f"{prof.get('server', '')} {prof.get('platform', '')} {prof.get('name', '')}".lower()
                 if "cogfoundry" not in where:           # never send another provider's key to this gateway
                     continue
-                return _clean_token(str(prof["token"]), "the loomloom config")
+                return _clean_token(str(prof["token"]), f"the CLI config ({cfg})")
     die("no token. Set LOOMLOOM_TOKEN_COGFOUNDRY to your API key from "
         "https://console.cogfoundry.ai/api-keys.")
 
@@ -746,6 +761,8 @@ def score_models(requirements: dict, preferred_sizes: list[str], catalog: dict,
     weights = {d: WEIGHT.get(requirements.get(d, "low"), 0) for d in DIMENSIONS}
     rows = []
     for mid, m in catalog.items():
+        if m.get("unavailable"):
+            continue                              # the gateway no longer serves it: never a candidate
         sc = arena_scores.get(mid, {})
         missing = [d for d in DIMENSIONS if d not in sc]
         if missing:
@@ -1031,7 +1048,9 @@ def plan_for(intent_label: str, count: int, forced_ids: list[str] | None = None)
         forced = []
         for mid in forced_ids:
             if mid not in by_id:
-                die(f"unknown model {mid}. Known: {', '.join(sorted(by_id))}")
+                why = (catalog.get(mid) or {}).get("unavailable")
+                die(f"{mid} is unavailable ({why}). Available: {', '.join(sorted(by_id))}" if why
+                    else f"unknown model {mid}. Known: {', '.join(sorted(by_id))}")
             forced.append(by_id[mid])
 
     alloc = allocate(ranked, count, intent["requirements"], forced)
@@ -1180,6 +1199,8 @@ def _parse_alloc(s: str, catalog: dict) -> list[dict]:
         mid, n_s, size, aspect = (p.strip() for p in parts)
         if mid not in catalog:
             die(f"unknown model {mid}")
+        if catalog[mid].get("unavailable"):
+            die(f"{mid} is unavailable ({catalog[mid]['unavailable']})")
         try:
             n = int(n_s)
         except ValueError:
