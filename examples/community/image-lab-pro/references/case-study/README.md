@@ -7,26 +7,27 @@ verdicts recorded by `image.py review` (the caption under each image). You write
 
 ```json
 {
-  "slug": "woolworths-editorial-catalogue",
-  "title": "Woolworths Editorial Catalogue",
-  "summary": "One brief. Five creative directions. Thirty-five images from one model: what each direction gave, and what it cost.",
+  "slug": "embroidery-creative-directions",
+  "title": "Original Photograph × Fiber Embroidery",
+  "summary": "One photograph, four creative directions, 32 posters that reimagine it as embroidery.",
   "page_title": "optional: the browser title, default the title",
   "eyebrow": "optional HTML: the line above the title",
   "wordmark": "Image Lab Pro",
   "group_by": "direction",
-  "prompt_file": "woolworths-editorial-catalogue.prompt.txt",
+  "prompt_file": "optional: the brief as a text file (default: the plan's brief_file, else its brief)",
   "trigger": "use Image Lab Pro, and explore creative directions",
-  "generated_on": "2026-10-10",
-  "canonical_url": "https://example.github.io/<repo>/",
+  "generated_on": "optional: default the run's date",
+  "canonical_url": "https://maxaibuilds.github.io/embroidery-creative-directions/",
   "project_url": "https://github.com/cogfoundry-labs/loomloom/tree/main/examples/community/image-lab-pro",
   "groups": {
-    "1 Your brief": {"name": "Your brief", "idea": "...", "gives_up": "...", "outcome": "...", "wildcard": false}
+    "4 Folk sampler": {"name": "Folk sampler", "idea": "Deep olive linen, small folk motifs from her world clustered on one side, and a bold cross-stitch headline.",
+                       "gives_up": "optional", "outcome": "optional", "wildcard": false}
   },
-  "row_tags": {"r272": "new line"},
-  "batches": {"1": {"title": "Calibration", "note": "5 planned, one per direction; 3 finished."}},
-  "check_labels": ["Only the allowed text, spelled exactly", "The trolley is the hero"],
+  "row_tags": {"r055": "your pick"},
+  "batches": {"1": {"title": "Calibration", "note": "one per direction, 4 images"}, "2": {"title": "Full run", "note": "28 images"}},
+  "check_labels": ["Only the allowed text, spelled exactly", "Top half matches the photo"],
   "review_note": "optional: a sentence for the method section",
-  "caveats": [{"title": "The logo is the model's approximation.", "text": "..."}],
+  "caveats": [{"title": "The seam is not at 50%.", "text": "Every poster put the split between 40% and 46% of the height, so check 4 fails on all 32."}],
   "cover": "optional: the row shown in the header (default: a row tagged as a pick in row_tags, else the first image)",
   "takeaway": {"title": "optional: a closing line you write", "text": "one or two sentences"},
   "how": ["optional: your own three reuse steps (HTML)"]
@@ -38,10 +39,10 @@ verdicts recorded by `image.py review` (the caption under each image). You write
 | `slug`, `title`, `summary` | yes | the folder's identity, the heading and the one-line summary (also the link-preview text) |
 | `group_by` | no | the dimension the switcher steps through (default `direction` when the experiment has one). One group, or `null`, gives a plain gallery |
 | `groups` | no | per value of `group_by`: `name`, `idea` (what the picture is), `gives_up`, `outcome` (how it turned out, in your words, from the verdicts), `wildcard` (adds the wildcard badge) |
-| `prompt` or `prompt_file` | no | the exact brief shown with a Copy button (default: the plan's `brief`, which is usually a summary, so give the user's real prompt). `prompt_file` is relative to the meta file |
+| `prompt` or `prompt_file` | no | the exact brief shown with a Copy button (default: the plan's `brief_file`, the user's brief word for word, else its `brief`, which is usually a summary). `prompt_file` is relative to the meta file |
 | `canonical_url` | no | the deploy address: makes `og:image` and the canonical link absolute, so link previews find the picture and the Share buttons use the stable URL |
 | `check_labels`, `review_note` | no | short names for the plan's checks in the review panel; a sentence of your own for the method section |
-| `row_tags` | no | a short tag on a thumbnail's caption (`r272 · new line`) |
+| `row_tags` | no | a short tag on a thumbnail's caption (`r055 · your pick`); a tag that says "pick" also makes that image the cover |
 | `batches` | no | a title and note per batch number; the numbers and costs come from the ledger |
 | `caveats` | no | the "What to know" list: say what a reader must know before using the images |
 | `cover` | no | the row id of the header picture; default a row whose `row_tags` entry says "pick", else the first image |
@@ -85,4 +86,6 @@ confirms the right to publish (`publish_consent_acknowledged`, written by `ackno
 
 Rules: the page never states a verdict that is not in the ledger (an image with no review has no caption).
 Text in the meta file is HTML-escaped on the page except `eyebrow` and `how`, which are HTML you write yourself.
-Look at the page before it goes anywhere. A worked example is `case-studies/woolworths-editorial-catalogue.meta.json` (with its prompt file and the recorded verdicts in `...verdicts.json`). Built from the experiment those verdicts were recorded on, it gave the published page; the page design has changed since (cover and key numbers, check results, folded sections), so a rebuild now differs from the published copy.
+Look at the page before it goes anywhere. A worked example is the [Original Photograph × Fiber Embroidery](https://maxaibuilds.github.io/embroidery-creative-directions/) page, built
+with the meta above (four directions, `row_tags` marking the creator's pick as the cover, six `check_labels`, two caveats). Image Lab 2's case
+studies (`../image-lab-2/case-studies/`) were built with the earlier design.

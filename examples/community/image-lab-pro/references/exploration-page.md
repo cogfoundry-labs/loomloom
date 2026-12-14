@@ -90,5 +90,6 @@ artifact so they have a live URL to pick from.
 
 ## Curated case studies
 
-A run worth keeping goes in `case-studies/<slug>/` (committed, web-weight JPEG
-assets, optionally a Remotion showcase video). See `case-studies/README.md`.
+A run worth keeping goes in `case-studies/<slug>/` (web-weight JPEG assets, optionally a
+Remotion showcase video). A published case study is hosted as its own small GitHub Pages site (see the README's
+"Case study" section); Image Lab 2's are in `../image-lab-2/case-studies/` (see its `README.md`).

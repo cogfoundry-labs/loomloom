@@ -1,77 +1,129 @@
-# Image Lab Pro (work in progress)
+# Image Lab Pro (beta)
 
-Image Lab Pro is a skill for a coding agent that generates images through the CogFoundry gateway without making you guess. It shows the **price before any spend**, generates **one image per row** of an Excel workbook where you **tick what you want**, and keeps a **ledger of every attempt**, so nothing is billed twice by accident.
+**One brief, several creative directions, and a controlled way to find out which one works.**
 
-It has three ways to work, and the agent picks one from what you ask:
+Image Lab Pro is a skill for coding agents (tested with Claude Code) that turns a creative brief into structured image experiments through the
+CogFoundry gateway. Instead of tweaking a prompt and generating one image at a time, it works in three layers:
 
-| You ask for | Mode | What happens |
+- **Explore what could work.** Creative Direction proposes distinct ideas for the same brief: your brief as written, original ideas, and
+  optionally ideas inspired by current trends.
+- **Find out what works.** Each direction is varied in a controlled way (layout, colour, lighting, angle, ...): one image per row of an Excel
+  workbook where you tick what you want, and every image read against the plan's visual checks.
+- **Control how it runs.** Every paid batch is quoted first and runs only after you approve that exact batch; a ledger records every attempt
+  and what it was billed, so nothing is billed twice by accident.
+
+## Three ways to work
+
+The agent picks the workflow from what you ask:
+
+| Mode | The question it answers | What happens |
 |---|---|---|
-| "different creative directions for this brief" | **Creative Direction** | the agent proposes 3 to 10 distinct directions, then varies details inside each |
-| "try three lighting styles and three camera angles", a reference photo, or more than 8 images | **Variation** | controlled variables, a covering batch, an Excel workbook |
-| one finished prompt, a few options | **Quick** | the prompt is used as written, once per model |
+| **Creative Direction** | What different ideas could work? | 3 to 10 distinct directions for an open brief (Direction 1 is your brief as written), then details varied inside each |
+| **Variation** | What happens if we change specific things? | controlled variables (say, three lighting styles and three camera angles, a reference photo, or more than 8 images): a covering batch and an Excel workbook |
+| **Quick** | Can you make this prompt as it is? | a finished prompt used as written: a few images (4 unless you say how many), spread across the 2 or 3 best-fit models |
 
-## New in Pro: Trend Scan (optional)
+Creative Direction and Variation work together: first compare different ideas, then vary the details inside the directions worth keeping.
 
-Before Creative Direction, Image Lab Pro can **offer** a short **Trend Scan** (skipping is the recommended default): it turns your brief into up to five research questions, searches
-the web with your agent's own tools (or reads a trend report you paste), and writes `trends.json`, up to six **trend opportunities**, each
-with dated sources, a stage (emerging to declining), an evidence grade and a description of how it *looks*. Some directions then build on
-those opportunities; Direction 1 stays your brief, and at least one alternative stays an original idea.
+## Optional: Trend Scan
 
-- **One question at most**, and only on the Creative Direction route (or when you ask in Variation). Never in Quick mode.
-- **Inspiration, not proof:** in blind tests on nine briefs, bold original directions did better than research-led ones, so
-  the scan is offered as outside inspiration and skipping is recommended.
-- **No image spend.** It takes a few minutes and never blocks a plan.
-- **Privacy:** searches use general terms (category, audience, market, season), never your product names, copy or reference photos, and
-  every query sent is listed for you.
-- **Evidence, not guesses:** a trend needs a dated source found in this run; one source is shown as a hypothesis; the model's own
-  knowledge is never passed off as research.
-- **See where each image came from:** after you have picked from the blind grid, `python scripts/image.py sheet --dir <experiment>
-  --provenance` labels every image *From the brief*, *Original idea* or *Trend-inspired*, with the trend's evidence and its dated sources.
+Before Creative Direction, Image Lab Pro can offer a short Trend Scan. It turns your brief into up to five research questions, gathers dated
+evidence and writes up to six trend opportunities (`trends.json`), each with its sources, an evidence grade, a stage (emerging to declining)
+and a description of how it looks. Trends can inspire some of the alternative directions; Direction 1 stays your brief, and at least one
+alternative stays an original idea.
 
-Stage: [`skills/trends.md`](skills/trends.md). Sources: [`references/trend-provider.md`](references/trend-provider.md). Design:
-[`docs/proposal-trend-intelligence.md`](docs/proposal-trend-intelligence.md). Tested end to end on nine briefs in three rounds (section 9 of the
-design: one judge, so a hint, not a verdict).
+**Skipping is the recommended default.** In blind tests on nine briefs, bold original directions did better than research-led ones (one
+judge, so a hint, not a verdict), so the scan is offered as outside inspiration, not proof.
 
-## In action: four directions of one brief
+- No image spend, at most one question, and never in Quick mode.
+- The searches run through your coding agent's own search tool, so its search provider receives them. They use general terms only
+  (category, audience, market, season), never your product names, copy or reference photos, and every query is listed for you.
+- A trend needs a dated source found in this run; a single source is shown as a hypothesis.
+- After you have picked, `python scripts/image.py sheet --dir <experiment> --provenance` shows where each image came from.
 
-An invented brief, run end to end with [`references/examples/direction-plan.json`](references/examples/direction-plan.json): *a poster for a public library's summer reading challenge, for children aged 6 to 10, headline READ THE SUMMER, portrait*. Creative Direction turned it into four directions (Direction 1 is the brief as written); each direction then varies its own layout, accent color and headline style. (The run used an earlier version of the plan in which every headline style applied to every direction; the plan now scopes each style to the directions it suits.)
+Stage: [`skills/trends.md`](skills/trends.md). Sources: [`references/trend-provider.md`](references/trend-provider.md). Design and test
+results: [`docs/proposal-trend-intelligence.md`](docs/proposal-trend-intelligence.md).
 
-**One image per direction first (a calibration), to check the directions really look different:**
+## In action: one photograph, four creative directions
 
-![The four calibration images, one per direction](docs/showcase/calibration.jpg)
+[**Original Photograph × Fiber Embroidery**](https://maxaibuilds.github.io/embroidery-creative-directions/) is a complete run, published as a case-study page. The brief: a 3:4 poster with
+the uploaded photograph in the top half and the same scene reinterpreted as contemporary hand embroidery in the bottom half. Creative
+Direction turned it into four directions, then varied layout, accent thread and thread finish inside each:
 
-Then the other 20 of the 24 planned images, one grid per direction. Every grid keeps its direction's look and varies only inside it.
+<p>
+<a href="https://maxaibuilds.github.io/embroidery-creative-directions/"><img src="https://maxaibuilds.github.io/embroidery-creative-directions/assets/d1-alternative-01.jpg" width="24%" alt="Direction 1, Your brief: rice-white linen, an expressive serif headline"></a>
+<a href="https://maxaibuilds.github.io/embroidery-creative-directions/"><img src="https://maxaibuilds.github.io/embroidery-creative-directions/assets/d2-alternative-01.jpg" width="24%" alt="Direction 2, Stitched ransom note: mismatched fabric letters on oatmeal canvas"></a>
+<a href="https://maxaibuilds.github.io/embroidery-creative-directions/"><img src="https://maxaibuilds.github.io/embroidery-creative-directions/assets/d3-alternative-01.jpg" width="24%" alt="Direction 3, Still being stitched: the background left as blue pen lines"></a>
+<a href="https://maxaibuilds.github.io/embroidery-creative-directions/"><img src="https://maxaibuilds.github.io/embroidery-creative-directions/assets/d4-alternative-01.jpg" width="24%" alt="Direction 4, Folk sampler: olive linen, folk motifs, a cross-stitch headline"></a>
+</p>
 
-![Direction 1: a flat illustration, a stack of books on a meadow](docs/showcase/direction-1-stack.jpg)
-![Direction 2: a photograph inside a blanket fort](docs/showcase/direction-2-fort.jpg)
-![Direction 3: a hand-drawn treasure map where each island is a book](docs/showcase/direction-3-map.jpg)
-![Direction 4: cut-paper shapes on one color with huge letters](docs/showcase/direction-4-shapes.jpg)
+1. **Your brief**, as written. 2. **Stitched ransom note**, inspired by a type-collage trend. 3. **Still being stitched**, an original
+idea (the wildcard). 4. **Folk sampler**, inspired by an elemental-folk trend.
 
-**What it cost, measured:** 4 calibration images $0.0446, then 20 images $0.2229 (the quote was $0.2230), so **24 images for $0.2675** on GPT Image 2.5 Sunburst at medium quality, 1024x1536. Each paid batch was quoted first and generated only after one approval. The headline was spelled correctly in all 24 images (checked by eye; image models follow "no other text" loosely, which is why the plan carries visual checks).
+- **What it cost, measured:** a calibration of 4 images (one per direction), then 28 more: **32 images for $0.84** on GPT Image 2.5
+  Sunburst, each batch quoted first and run only after its approval.
+- **Checked, and honest about it:** every image was read at full size against six checks. All 32 passed five of them; **none achieved
+  the exact 50/50 split** (the model put it at 40 to 46% of the height). The results are published as they were, including the failure.
+- **Traceable:** for every direction the page shows where it came from (the brief, an original idea or a trend, with its dated sources)
+  down to the exact words sent to the model, and each image's own options, with filters.
+
+The page was built with `python scripts/image.py case-study` (see [`references/case-study/README.md`](references/case-study/README.md)). It
+shows a real person and was published only after the right to publish it was confirmed (`acknowledge-person --publish`).
 
 ## The workbook is the control surface
 
-The agent builds `experiment.xlsx`. Each row is one image. You tick the rows you want and ignore the rest; finished rows show their thumbnail, status and cost (a hover preview shows the full image).
+The agent builds `experiment.xlsx`, and you work in it:
 
-![The experiment workbook: ticked rows with images, an unticked draft row](docs/showcase/workbook.jpg)
+- Each row is one potential image. You tick the ones you want and ignore the rest.
+- You can change a row's values or its prompt; `refresh` merges your edits into the ledger.
+- Finished rows show the image (with a hover preview), its status, its cost and how it did on the plan's checks.
+- **Ticking starts nothing.** A paid run happens only after the agent has quoted the ticked rows and you have approved that quote.
 
-Ticking starts nothing. A paid run happens only after the agent has quoted the ticked rows and you have approved that quote.
+Below, three rows of the Folk sampler direction from the case study above:
 
-## How it works, in a few lines
+![The experiment workbook: two ticked, completed rows with their images, costs and check results, and an unticked draft row](docs/showcase/workbook.jpg)
+
+## How it works
+
+**Plan → Workbook → Preflight (a quote) → your approval → Run → Review and ledger**
 
 1. The agent writes a **plan** (`plan.json`): what stays fixed, what varies, which models.
-2. It builds the **workbook** from the plan. You can edit it (tick rows, change a prompt); `refresh` merges your edits into the ledger.
+2. It builds the **workbook** from the plan, where you tick rows and edit them.
 3. **Preflight** reads the ticked rows, checks them and prices them. It writes an immutable **snapshot** named by a **fingerprint**: a hash of exactly what would be sent (prompts, models, sizes, reference photos) and the quoted cost.
-4. You approve that fingerprint. `run --confirm <fingerprint> --max-usd N` generates exactly that snapshot and nothing else. If you change a row afterwards, the fingerprint changes and the old approval no longer covers it.
+4. You approve that fingerprint. `run --confirm <fingerprint> --max-usd N` submits exactly that snapshot and nothing else. If you change a row afterwards, the fingerprint changes and the old approval no longer covers it.
 5. A **calibration** (`preflight --one-per direction`) is a cheap first batch with one image per direction; it is quoted and approved on its own, like every other paid batch.
 
-**Creative Direction** is the first stage of that flow for an open brief: it chooses the directions to compare before any variables are set.
+**An approval authorizes one specific snapshot, never an open-ended instruction to generate images.** Creative Direction is the first stage
+of this flow for an open brief: it chooses the directions to compare before any variables are set.
+
+## Who is it for
+
+People who already work with a coding agent and need more than one AI image:
+
+- **designers and creative teams** comparing concepts before committing to one;
+- **marketing teams** developing campaign ideas, then testing variations of the ones they keep;
+- **product and e-commerce teams** trying a product photo in different settings, lights and angles;
+- **developers** comparing models and prompts in reproducible experiments with known costs.
 
 ## Requirements and install
 
-- Python 3 (tested on 3.13), `pip install -r requirements.txt` (XlsxWriter, openpyxl, allpairspy and **Pillow**, which draws the workbook's thumbnails and is used by `montage`, `review` and `case-study`).
-- Excel to use the workbook (the hover preview is verified in desktop Excel only; LibreOffice and Excel for the web are untested).
-- An API key from https://console.cogfoundry.ai/api-keys, needed for `run` and other paid commands (a `quick` quote is free). The token is read from `LOOMLOOM_TOKEN_COGFOUNDRY`, then `LOOMLOOM_TOKEN`, then the loomloom config file.
+**You need:**
+
+- Python 3 (tested on 3.13) and `pip install -r requirements.txt` (XlsxWriter, openpyxl, allpairspy and **Pillow**, which draws the workbook's thumbnails and is used by `montage`, `review` and `case-study`).
+- A CogFoundry API key from https://console.cogfoundry.ai/api-keys, needed for `run` and other paid commands (quotes are free). The token is read from `LOOMLOOM_TOKEN_COGFOUNDRY`, then `LOOMLOOM_TOKEN`, then the loomloom config file.
+- A coding agent: tested with Claude Code. Other agents can follow [`SKILL.md`](SKILL.md) but have been tested less.
+- Excel for the workbook (the hover preview is verified in desktop Excel only; LibreOffice and Excel for the web are untested).
+
+### Option A: install the skill (recommended)
+
+```bash
+npx skills add cogfoundry-labs/loomloom --skill image-lab-pro -a claude-code -g -y
+pip install -r requirements.txt     # run it in the installed folder (for Claude Code, ~/.claude/skills/image-lab-pro/): the installer does not install Python packages
+export LOOMLOOM_TOKEN_COGFOUNDRY=...        # PowerShell: $env:LOOMLOOM_TOKEN_COGFOUNDRY = "..."
+```
+
+### Option B: run from source
+
+For inspecting, changing or contributing to Image Lab Pro:
 
 ```bash
 git clone https://github.com/cogfoundry-labs/loomloom
@@ -80,16 +132,9 @@ pip install -r requirements.txt
 export LOOMLOOM_TOKEN_COGFOUNDRY=...        # PowerShell: $env:LOOMLOOM_TOKEN_COGFOUNDRY = "..."
 ```
 
-**Give it to your agent.** Claude Code, with the skills installer:
+Then copy or symlink this folder to `~/.claude/skills/image-lab-pro/`, or point another agent at [`SKILL.md`](SKILL.md). On Windows run Python with `PYTHONUTF8=1`.
 
-```bash
-npx skills add cogfoundry-labs/loomloom --skill image-lab-pro -a claude-code -g -y
-pip install -r requirements.txt     # run it in the installed folder (for Claude Code, ~/.claude/skills/image-lab-pro/): the installer does not install Python packages
-```
-
-Or use the checkout above: copy or symlink this folder to `~/.claude/skills/image-lab-pro/`. Other agents: point them at [`SKILL.md`](SKILL.md). On Windows run Python with `PYTHONUTF8=1`.
-
-Then ask in plain words:
+**Then ask in plain words:**
 
 - `8 options of this with Image Lab Pro: "<finished prompt>"`
 - `with Image Lab Pro, try three lighting styles and three camera angles of this product photo`
@@ -97,10 +142,16 @@ Then ask in plain words:
 
 ## Status and limitations
 
-- A **beta**. The installer lists and copies this skill; a full first run from an installed copy has not been done yet. `image-lab` (v0.1, quick mode only) is a separate skill and both can be installed: a request that only says "Image Lab" goes to v0.1 (which hands variations, creative directions and reference photos over to this skill), so say "Image Lab Pro" to reach this one.
-- Tested on Windows 11 with desktop Excel. Mac and Linux are untested.
-- Reference photos of people were tested as a flow (the notice, the acknowledgement), not on a range of real portraits.
+**Beta status**
+
+- The installer lists and copies this skill; a full first run from an installed copy has not been done yet.
+- Reference photos of people were tested as a flow (the notice, the two acknowledgements) and end to end on one real portrait (the case study above), not on a range of portraits.
+- `image-lab` (v0.1, quick mode only) is a separate skill and both can be installed: a request that only says "Image Lab" goes to v0.1 (which hands variations, creative directions and reference photos over to this skill), so say "Image Lab Pro" to reach this one.
+
+**Known limitations**
+
 - `--max-usd` limits how much new work is submitted; it is **not a hard cap** on what the gateway may bill.
+- Tested on Windows 11 with desktop Excel; Mac and Linux are untested.
 - Model advice comes from measured runs on a small set of briefs: suggestive, not proof.
 
 ## Safety, in short
@@ -108,9 +159,9 @@ Then ask in plain words:
 - Each paid batch is approved once, and an approval authorizes exactly one snapshot. Plan confirmation (no spend) is not spend approval.
 - `run --confirm` is the only command that spends on images. `retry`, `add-takes` and `recover` only prepare a quote. A vision-model `review --confirm` (a few cents to read the finished images against the plan's checks) is its own, separately approved spend.
 - A result whose outcome is Unknown (it may have been billed) is never retried automatically.
-- The ledger records every attempt and its cost; the workbook is a view of it and can be regenerated.
+- The ledger records every attempt and what it was billed (an Unknown outcome is marked as such: it may or may not have been billed); the workbook is a view of it and can be regenerated.
 
-## Assistant fit
+## Which assistant model suits each step
 
 `python scripts/image.py llm-advice` (free) reports how well the model behind your coding agent suits each step, from the evidence collected so far: Creative Direction, reviewing images, and writing plans. It is advice only; the evidence is in [`docs/design-v2.md`](docs/design-v2.md) and [`references/llm-fit/`](references/llm-fit).
 
@@ -133,7 +184,7 @@ Then ask in plain words:
 |---|---|
 | [`SKILL.md`](SKILL.md) | the rules, and the experiment steps |
 | [`skills/quick.md`](skills/quick.md), [`skills/trends.md`](skills/trends.md), [`skills/plan.md`](skills/plan.md), [`skills/direction.md`](skills/direction.md), [`skills/results.md`](skills/results.md) | one file per stage |
-| `scripts/`, `tests/` | the engine (`image.py`) and 400+ offline tests (`python -m unittest discover -s tests`; they spend nothing) |
+| `scripts/`, `tests/` | the engine (`image.py`) and 540+ offline tests (`python -m unittest discover -s tests`; they spend nothing) |
 
 ## Feedback
 
