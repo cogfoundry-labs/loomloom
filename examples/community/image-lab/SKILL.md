@@ -129,7 +129,7 @@ It checks readiness, resolves the token, and returns `plan` with:
 - `why` — one line explaining the model choice
 - the full score table on stderr (from `--explain`)
 
-If it errors (loomloom not ready, no token), relay the one fix and stop. If
+If it errors (the CLI not ready, no token), relay the one fix and stop. If
 `sufficient` is false, say the balance is short and stop — do not reach APPROVE.
 
 Present the PLAN as the script prints it — each model, its count, its size, its
@@ -296,8 +296,8 @@ Full flag list + the page's section-by-section layout: **`references/exploration
 ## Prerequisites
 
 `image.py` checks these at step 3 and stops with the one fix if anything is
-missing: the loomloom CLI installed, a server selected, a valid token
-(`LOOMLOOM_TOKEN_COGFOUNDRY` env var, or `loomloom login`), and enough balance.
+missing: the LoomCog CLI installed (`loomcog`, or an older `loomloom`), a server selected, a valid token
+(`LOOMLOOM_TOKEN_COGFOUNDRY` env var, or `loomcog login`), and enough balance.
 A user who provides a prompt and stops at APPROVE never has to set anything up.
 
 ## What NOT to do

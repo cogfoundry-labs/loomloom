@@ -85,7 +85,7 @@ Image Lab will:
 
 You don't tell Claude how to do any of these steps. You make the one decision that spends money, and the one that picks the image.
 
-**Nothing else to install first.** `scripts/image.py` checks the loomloom CLI, your token, and your balance at PLAN and stops with the single fix if anything's missing — someone who provides a prompt and stops at APPROVE never has to set anything up.
+**Nothing else to install first.** `scripts/image.py` checks the LoomCog CLI (`loomcog`, or an older `loomloom`), your token, and your balance at PLAN and stops with the single fix if anything's missing — someone who provides a prompt and stops at APPROVE never has to set anything up.
 
 Want the source? `image-lab` lives inside the `loomloom` repo as a community example, not its own standalone repo:
 
