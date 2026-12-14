@@ -1,16 +1,24 @@
 # Changelog
 
-All notable changes to loomloom are documented in this file.
+All notable changes to LoomCog are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-> loomloom is in beta (0.x). Minor versions may include breaking changes; these
+> LoomCog is in beta (0.x). Minor versions may include breaking changes; these
 > are called out under **Changed** and in the corresponding
-> [release notes](https://github.com/cogfoundry-labs/loomloom/releases).
+> [release notes](https://github.com/cogfoundry-labs/LoomCog/releases).
 > Entries below were reconstructed from git history and release tags.
 
 ## [Unreleased]
+
+## [v0.11.0] - 2026-12-14
+
+### Changed
+- **Project and CLI rebrand (`loomloom` → `LoomCog`)**:
+  - Renamed the repository identity to `cogfoundry-labs/LoomCog` (and Gitee/GitLab mirrors to `cogfoundry/LoomCog`).
+  - Renamed the Go module path to `github.com/cogfoundry-labs/LoomCog/src/cli`, CLI binary and root command to `loomcog`, release archives to `loomcog-<os>-<arch>.tar.gz`/`.zip` and `loomcog-skills.tar.gz`/`.zip`, Homebrew formula to `cogfoundry-labs/tap/loomcog`, npm distribution packages to `@cogfoundry/loomcog` (plus `@cogfoundry/loomcog-<os>-<cpu>` platform packages), and bundled Agent Skill to `loomcog`.
+  - Updated user configuration directory to `loomcog` while keeping existing `LOOMLOOM_*` environment variables and remote Server API endpoints unchanged. Previous `loomloom` installations are not migrated automatically; uninstall legacy `loomloom` packages/skills before installing `loomcog` (see [installation.md](docs/quick-start/installation.md#migrating-from-loomloom)).
 
 ## [v0.10.0] - 2026-12-09
 
@@ -256,7 +264,9 @@ Initial release.
 - TemplateSpec authoring and execution.
 - Market pricing shown in user-facing money units.
 
-[Unreleased]: https://github.com/cogfoundry-labs/loomloom/compare/v0.3.3...HEAD
+[Unreleased]: https://github.com/cogfoundry-labs/LoomCog/compare/v0.11.0...HEAD
+[v0.11.0]: https://github.com/cogfoundry-labs/LoomCog/compare/v0.10.0...v0.11.0
+[v0.10.0]: https://github.com/cogfoundry-labs/LoomCog/compare/v0.9.0...v0.10.0
 [0.9.0-beta.1]: https://github.com/cogfoundry-labs/loomloom/compare/v0.8.0...v0.9.0-beta.1
 [0.8.0-beta.1]: https://github.com/cogfoundry-labs/loomloom/releases/tag/v0.8.0-beta.1
 [0.3.3]: https://github.com/cogfoundry-labs/loomloom/compare/v0.3.2...v0.3.3
