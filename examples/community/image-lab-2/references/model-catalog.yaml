@@ -86,7 +86,7 @@ models:
 
   google/gemini-2.5-flash-image:
     label: Nano Banana
-    url: https://cogfoundry.ai/en/models/media/185/
+    url: https://cogfoundry.ai/en/models/google/gemini-2.5-flash-image/
     verified_on: "2026-10-07"
     usd_per_image: 0.039          # re-measured 2026-10-07 (M0: 18 real calls, text-only and reference alike);
                                   # was 0.0032 on 2026-09-13 — the model's price rose, not a reference surcharge
@@ -98,7 +98,7 @@ models:
 
   google/gemini-3.1-flash-image:
     label: Nano Banana 2
-    url: https://cogfoundry.ai/en/models/media/283/
+    url: https://cogfoundry.ai/en/models/google/gemini-3.1-flash-image/
     verified_on: "2026-10-07"
     # Billed $0.00 on 2026-09-06 (a launch free preview). Re-measured 2026-10-07
     # with one real call (text-only, 1K, 1:1): $0.0672. Billing has started, so the
@@ -114,7 +114,7 @@ models:
 
   google/gemini-3-pro-image:
     label: Nano Banana Pro
-    url: https://cogfoundry.ai/en/models/media/241/
+    url: https://cogfoundry.ai/en/models/google/gemini-3-pro-image/
     verified_on: "2026-09-13"
     usd_per_image: 0.1344        # CORRECTED 2026-10-07: page rate $120/1M output tokens x ~1120 tokens for 1K; a real
                                   # reference call cost $0.1385. The earlier $0.0134 was off by 10x
@@ -128,7 +128,7 @@ models:
 
   openai/gpt-image-2:
     label: GPT Image 2
-    url: https://cogfoundry.ai/en/models/media/314/
+    url: https://cogfoundry.ai/en/models/openai/gpt-image-2/
     verified_on: "2026-09-13"
     size_min_px: 1048576
     usd_per_image: 0.0059        # <= ~1.2 MP; see pricing tiers below
@@ -144,7 +144,7 @@ models:
 
   openai/gpt-image-2.5-sunburst:
     label: GPT Image 2.5 Sunburst
-    url: https://cogfoundry.ai/en/models/media/360/
+    url: https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/
     verified_on: "2026-10-07"
     # Released 2026-09-11. "Precision-oriented tier" per cogfoundry.ai: tighter
     # edit control, higher fidelity, more reliable instruction following, at
@@ -167,7 +167,7 @@ models:
 
   openai/gpt-image-2.5-flare:
     label: GPT Image 2.5 Flare
-    url: https://cogfoundry.ai/en/models/media/361/
+    url: https://cogfoundry.ai/en/models/openai/gpt-image-2.5-flare/
     verified_on: "2026-10-07"
     # Released 2026-09-11. "Speed-oriented tier" per cogfoundry.ai: lower
     # latency than gpt-image-2, aimed at everyday generation / rapid
@@ -185,7 +185,7 @@ models:
 
   bytedance/doubao-seedream-5-0-pro:
     label: Seedream 5.0 Pro
-    url: https://cogfoundry.ai/en/models/media/352/
+    url: https://cogfoundry.ai/en/models/bytedance/doubao-seedream-5-0-pro/
     verified_on: "2026-09-13"
     usd_per_image: 0.05          # CORRECTED 2026-10-07: page says $0.05 per output image up to 2.36 MP (+$0.0031 per input
                                   # image); a real reference call cost $0.0507. Was $0.1015 (measured 2026-09-06; the page's own
@@ -205,7 +205,11 @@ models:
 
   bytedance/doubao-seedream-5-0-lite:
     label: Seedream 5.0 Lite
-    url: https://cogfoundry.ai/en/models/media/281/
+    # NO LONGER SUPPORTED by CogFoundry (confirmed 2026-12-14): the gateway answers "model is not available" and
+    # its model page is gone. `unavailable` keeps it in the catalog only so old plans and ledgers still read; it is
+    # never picked, and an explicit choice of it is refused with this reason.
+    unavailable: "no longer supported by CogFoundry, confirmed 2026-12-14"
+    url: ""                     # no longer supported: its model page was removed
     verified_on: "2026-09-13"
     usd_per_image: 0.03          # current live per-image price, checked 2026-09-13 (was $0.0371 on 2026-09-06)
     size_min_px: 3981312         # informational — real floor is its smallest listed size
@@ -221,9 +225,9 @@ models:
 
   bytedance/doubao-seedream-4.5:
     label: Seedream 4.5
-    url: https://cogfoundry.ai/en/models/media/248/
+    url: https://cogfoundry.ai/en/models/bytedance/doubao-seedream-4.5/
     verified_on: "2026-09-13"
-    usd_per_image: 0.04          # current live per-image price, checked 2026-09-13 (was $0.0422 on 2026-09-06)
+    usd_per_image: 0.0357        # the model page's price, checked 2026-12-14 (was $0.04 on 2026-09-13)
     size_min_px: 3981312         # informational — real floor is its smallest listed size
     prompt_max_chars: 500           # the live page: prompt is at most 500 characters (checked 2026-10-07)
     request:

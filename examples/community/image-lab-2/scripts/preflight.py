@@ -533,6 +533,8 @@ def _run_preflight(exp_dir, now, advisor, ref_support, write, retry, include_unk
                             f"choose another model or shorten the prompt")
         if not chosen or chosen not in adv.catalog:
             problems.append(f"model {chosen!r} is not in the catalog")
+        elif adv.catalog[chosen].get("unavailable"):
+            problems.append(f"{chosen} is unavailable ({adv.catalog[chosen]['unavailable']}); choose another model")
         elif mode == "reference":
             state = (ref_support.get(chosen) or {}).get("state", "unknown")
             if state == "unsupported":
