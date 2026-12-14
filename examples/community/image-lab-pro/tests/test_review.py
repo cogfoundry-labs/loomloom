@@ -766,6 +766,23 @@ class DownloadAndGatewayTests(unittest.TestCase):
                  "token": "OUR-KEY"}]}), encoding="utf-8")
             self.assertEqual(il.token(), "OUR-KEY")
 
+    def test_the_loomcog_cli_config_is_found_and_wins_over_the_old_loomloom_one(self):
+        def write(folder, key):
+            (self.tmp / folder).mkdir(exist_ok=True)
+            (self.tmp / folder / "config.json").write_text(json.dumps({"active_server": "cogfoundry", "servers": [
+                {"name": "cogfoundry", "platform": "cogfoundry", "server": "https://api.cogfoundry.ai", "token": key}]}),
+                encoding="utf-8")
+        env = {"APPDATA": str(self.tmp), "HOME": str(self.tmp), "USERPROFILE": str(self.tmp)}
+        with mock.patch.dict(os.environ, env), mock.patch.object(Path, "home", lambda: self.tmp):
+            for k in ("LOOMLOOM_TOKEN_COGFOUNDRY", "LOOMLOOM_TOKEN", "XDG_CONFIG_HOME"):
+                os.environ.pop(k, None)
+            write("loomcog", "NEW-KEY")
+            self.assertEqual(il.token(), "NEW-KEY")                 # a LoomCog-only install (v0.11+)
+            write("loomloom", "OLD-KEY")
+            self.assertEqual(il.token(), "NEW-KEY")                 # both present: the current CLI's wins
+            (self.tmp / "loomcog" / "config.json").unlink()
+            self.assertEqual(il.token(), "OLD-KEY")                 # an older loomloom install still works
+
     def test_run_alloc_cannot_be_combined_with_the_v2_flags(self):
         r = subprocess.run([sys.executable, str(SCRIPTS / "image.py"), "run", "--alloc", "m:1:default:-",
                             "--prompt", "p", "--confirm", "x", "--dir", str(self.tmp)],

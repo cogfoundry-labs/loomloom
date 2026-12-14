@@ -211,16 +211,31 @@ def _clean_token(v: str, source: str) -> str:
     return v
 
 
+def _cli_config_files() -> list[Path]:
+    """Where the CLI keeps its config: the LoomCog CLI (v0.11+) writes `loomcog/config.json` in the platform's
+    config folder (Go's os.UserConfigDir); older loomloom installs wrote `loomloom/config.json`. Newest first."""
+    bases = []
+    if os.environ.get("APPDATA"):
+        bases.append(Path(os.environ["APPDATA"]))                                # Windows
+    if sys.platform == "darwin":
+        bases.append(Path.home() / "Library" / "Application Support")            # macOS
+    if os.environ.get("XDG_CONFIG_HOME"):
+        bases.append(Path(os.environ["XDG_CONFIG_HOME"]))                        # Linux
+    bases.append(Path.home() / ".config")
+    out = []
+    for name in ("loomcog", "loomloom"):
+        for b in bases:
+            if b / name / "config.json" not in out:
+                out.append(b / name / "config.json")
+    return out
+
+
 def token() -> str:
     for env in ("LOOMLOOM_TOKEN_COGFOUNDRY", "LOOMLOOM_TOKEN"):
         v = os.environ.get(env)
         if v and v.strip():
             return _clean_token(v, f"${env}")
-    candidates = []
-    if os.environ.get("APPDATA"):
-        candidates.append(Path(os.environ["APPDATA"]) / "loomloom" / "config.json")
-    candidates.append(Path.home() / ".config" / "loomloom" / "config.json")
-    for cfg in candidates:
+    for cfg in _cli_config_files():
         if not cfg.exists():
             continue
         try:
@@ -233,7 +248,7 @@ def token() -> str:
                 where = f"{prof.get('server', '')} {prof.get('platform', '')} {prof.get('name', '')}".lower()
                 if "cogfoundry" not in where:           # never send another provider's key to this gateway
                     continue
-                return _clean_token(str(prof["token"]), "the loomloom config")
+                return _clean_token(str(prof["token"]), f"the CLI config ({cfg})")
     die("no token. Set LOOMLOOM_TOKEN_COGFOUNDRY to your API key from "
         "https://console.cogfoundry.ai/api-keys.")
 
