@@ -20,9 +20,9 @@
 #   - Google + OpenAI bill per image. Only openai/gpt-image-2 changes price
 #     with output size, so it carries a `pricing:` tier list; every other model
 #     is flat (`usd_per_image`).
-#   - google/gemini-3.1-flash-image billed 0.0 on 2026-09-06 (free launch
-#     preview). Its usd_per_image is a deliberate over-estimate, not 0 — see
-#     the note on that model below.
+#   - google/gemini-3.1-flash-image billed 0.0 on 2026-09-06 (a free launch
+#     preview); it now bills, and the Google and Seedream prices were
+#     corrected on 2026-12-14 from what the gateway billed that day.
 #
 # Quality scores used to live here as a hand-judged `scores:` block per model.
 # They don't anymore — see references/arena-scores.yaml. That file holds the
@@ -86,9 +86,9 @@ models:
 
   google/gemini-2.5-flash-image:
     label: Nano Banana
-    url: https://cogfoundry.ai/en/models/media/185/
+    url: https://cogfoundry.ai/en/models/google/gemini-2.5-flash-image/
     verified_on: "2026-09-13"
-    usd_per_image: 0.0032         # measured, flat across sizes
+    usd_per_image: 0.039          # billed $0.0387 on 2026-12-14 (Image Lab 2's catalog); was 0.0032, about 12x too low
     size_min_px: 1048576         # informational only — no size param on this model
     request:
       size_param: aspect_ratio    # only `aspect_ratio` exists (default 1:1); no `size` field at all
@@ -97,15 +97,10 @@ models:
 
   google/gemini-3.1-flash-image:
     label: Nano Banana 2
-    url: https://cogfoundry.ai/en/models/media/283/
+    url: https://cogfoundry.ai/en/models/google/gemini-3.1-flash-image/
     verified_on: "2026-09-13"
-    # Billed $0.00 on 2026-09-06 (gateway data.cost = 0, balance unchanged) —
-    # a launch free preview, not a permanent price. This 0.006 is a deliberate
-    # OVER-estimate (~2x its sibling gemini-2.5-flash-image's measured gateway
-    # rate) so the cost gate never approves "$0" and then charges real money
-    # when billing resumes. RESULTS still shows the true $0.00. Re-measure and
-    # correct this once the model starts billing.
-    usd_per_image: 0.006
+    # Billed $0.00 on 2026-09-06 (a launch free preview); billing has resumed.
+    usd_per_image: 0.0672         # billed $0.0672 on 2026-12-14 (Image Lab 2's catalog); was 0.006, about 11x too low
     size_min_px: 1048576
     request:
       size_param: tier             # `size` is 0.5K/1K/2K/4K, NOT WxH — checked 2026-09-13
@@ -116,9 +111,9 @@ models:
 
   google/gemini-3-pro-image:
     label: Nano Banana Pro
-    url: https://cogfoundry.ai/en/models/media/241/
+    url: https://cogfoundry.ai/en/models/google/gemini-3-pro-image/
     verified_on: "2026-09-13"
-    usd_per_image: 0.0134        # measured, flat across sizes
+    usd_per_image: 0.1344        # billed $0.1371 on 2026-12-14 (Image Lab 2's catalog); was 0.0134, about 10x too low
     size_min_px: 1048576
     request:
       size_param: tier             # `size` is 1K/2K/4K, NOT WxH — checked 2026-09-13
@@ -129,7 +124,7 @@ models:
 
   openai/gpt-image-2:
     label: GPT Image 2
-    url: https://cogfoundry.ai/en/models/media/314/
+    url: https://cogfoundry.ai/en/models/openai/gpt-image-2/
     verified_on: "2026-09-13"
     size_min_px: 1048576
     usd_per_image: 0.0059        # <= ~1.2 MP; see pricing tiers below
@@ -144,7 +139,7 @@ models:
 
   openai/gpt-image-2.5-sunburst:
     label: GPT Image 2.5 Sunburst
-    url: https://cogfoundry.ai/en/models/media/360/
+    url: https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/
     verified_on: "2026-09-13"
     # Released 2026-09-11. "Precision-oriented tier" per cogfoundry.ai: tighter
     # edit control, higher fidelity, more reliable instruction following, at
@@ -157,7 +152,7 @@ models:
 
   openai/gpt-image-2.5-flare:
     label: GPT Image 2.5 Flare
-    url: https://cogfoundry.ai/en/models/media/361/
+    url: https://cogfoundry.ai/en/models/openai/gpt-image-2.5-flare/
     verified_on: "2026-09-13"
     # Released 2026-09-11. "Speed-oriented tier" per cogfoundry.ai: lower
     # latency than gpt-image-2, aimed at everyday generation / rapid
@@ -170,10 +165,9 @@ models:
 
   bytedance/doubao-seedream-5-0-pro:
     label: Seedream 5.0 Pro
-    url: https://cogfoundry.ai/en/models/media/352/
+    url: https://cogfoundry.ai/en/models/bytedance/doubao-seedream-5-0-pro/
     verified_on: "2026-09-13"
-    usd_per_image: 0.1015        # measured 2026-09-06 via a real call (cogfoundry.ai's own
-                                  # pricing table shows a different, unclear unit as of 2026-09-13)
+    usd_per_image: 0.05          # billed $0.0507 on 2026-12-14 (Image Lab 2's catalog); was 0.1015
     size_min_px: 995328          # informational — real floor is its smallest listed size (864x1152);
                                   # NOT the ~3.69MP this catalog wrongly claimed before 2026-09-13
     request:
@@ -188,7 +182,11 @@ models:
 
   bytedance/doubao-seedream-5-0-lite:
     label: Seedream 5.0 Lite
-    url: https://cogfoundry.ai/en/models/media/281/
+    # NO LONGER SUPPORTED by CogFoundry (confirmed 2026-12-14): the gateway answers "model is not available" and
+    # its model page is gone. `unavailable` keeps it in the catalog only so old sessions still read; it is
+    # never picked, and an explicit choice of it is refused with this reason.
+    unavailable: "no longer supported by CogFoundry, confirmed 2026-12-14"
+    url: ""                     # no longer supported: its model page was removed
     verified_on: "2026-09-13"
     usd_per_image: 0.03          # current live per-image price, checked 2026-09-13 (was $0.0371 on 2026-09-06)
     size_min_px: 3981312         # informational — real floor is its smallest listed size
@@ -203,9 +201,9 @@ models:
 
   bytedance/doubao-seedream-4.5:
     label: Seedream 4.5
-    url: https://cogfoundry.ai/en/models/media/248/
+    url: https://cogfoundry.ai/en/models/bytedance/doubao-seedream-4.5/
     verified_on: "2026-09-13"
-    usd_per_image: 0.04          # current live per-image price, checked 2026-09-13 (was $0.0422 on 2026-09-06)
+    usd_per_image: 0.0357        # the model page's price, checked 2026-12-14 (was $0.04 on 2026-09-13)
     size_min_px: 3981312         # informational — real floor is its smallest listed size
     request:
       size_param: wxh

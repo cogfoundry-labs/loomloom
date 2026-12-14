@@ -13,7 +13,7 @@ This applies from round 1 onward, not just round 2+.
 
 Subcommands
   resolve --intent LABEL --count N [--models "id,id"] [--explain] [--out DIR]
-        Check readiness (`loomloom doctor` / `balance`), resolve the token, then
+        Check readiness (`loomcog doctor` / `balance`), resolve the token, then
         deterministically score the models and return the ALLOCATION: which
         models, how many each, at what size, and the estimated total. `--models`
         forces a specific model or head-to-head (the user override). `--explain`
@@ -179,21 +179,25 @@ def die(msg: str, code: int = 1) -> "NoReturn":  # type: ignore[valid-type]
 
 
 # --------------------------------------------------------------------------- #
-# loomloom CLI (readiness + balance only)
+# CLI (readiness + balance only): `loomcog` since v0.11 (the rebrand), `loomloom` before it
 # --------------------------------------------------------------------------- #
 def _loomloom() -> str:
-    exe = shutil.which("loomloom")
-    if exe:
-        return exe
-    for c in (
-        Path.home() / "AppData/Local/Programs/loomloom/loomloom.exe",
-        Path.home() / "AppData/Local/Programs/loomloom/loomloom",
-        Path("/usr/local/bin/loomloom"),
-        Path.home() / ".local/bin/loomloom",
-    ):
-        if c.exists():
-            return str(c)
-    die("loomloom CLI not found. Install: https://github.com/cogfoundry-labs/loomloom")
+    for name in ("loomcog", "loomloom"):                    # the current CLI first, then an older install
+        exe = shutil.which(name)
+        if exe:
+            return exe
+    for name in ("loomcog", "loomloom"):
+        for c in (
+            Path.home() / f"AppData/Local/Programs/{name}/{name}.exe",     # the Windows installer's default
+            Path.home() / f"AppData/Local/Programs/{name}/{name}",
+            Path(f"/opt/homebrew/bin/{name}"),                              # Homebrew (Apple silicon)
+            Path(f"/usr/local/bin/{name}"),                                 # Homebrew (Intel) and others
+            Path.home() / f".local/bin/{name}",                             # the GitHub release default
+        ):
+            if c.exists():
+                return str(c)
+    die("LoomCog CLI not found (looked for `loomcog`, then the older `loomloom`). "
+        "Install: https://github.com/cogfoundry-labs/LoomCog")
 
 
 def ll(*args: str) -> dict:
@@ -222,24 +226,40 @@ def balance_usd() -> float | None:
 def readiness() -> None:
     d = ll("doctor")
     if not d:
-        die("could not run `loomloom doctor` — is the loomloom CLI installed and on PATH?")
+        die(f"could not run `{Path(_loomloom()).stem} doctor` — is the LoomCog CLI installed and on PATH?")
     if not d.get("healthy") or not d.get("token_valid"):
-        die("loomloom not ready — run `loomloom doctor`, then `loomloom server use <name>` / `loomloom login`.")
+        cli = Path(_loomloom()).stem
+        die(f"the CLI is not ready — run `{cli} doctor`, then `{cli} server use <name>` / `{cli} login`.")
 
 
 # --------------------------------------------------------------------------- #
 # token
 # --------------------------------------------------------------------------- #
+def _cli_config_files() -> list[Path]:
+    """Where the CLI keeps its config: the LoomCog CLI (v0.11+) writes `loomcog/config.json` in the platform's
+    config folder (Go's os.UserConfigDir); older loomloom installs wrote `loomloom/config.json`. Newest first."""
+    bases = []
+    if os.environ.get("APPDATA"):
+        bases.append(Path(os.environ["APPDATA"]))                                # Windows
+    if sys.platform == "darwin":
+        bases.append(Path.home() / "Library" / "Application Support")            # macOS
+    if os.environ.get("XDG_CONFIG_HOME"):
+        bases.append(Path(os.environ["XDG_CONFIG_HOME"]))                        # Linux
+    bases.append(Path.home() / ".config")
+    out = []
+    for name in ("loomcog", "loomloom"):
+        for b in bases:
+            if b / name / "config.json" not in out:
+                out.append(b / name / "config.json")
+    return out
+
+
 def token() -> str:
     for env in ("LOOMLOOM_TOKEN_COGFOUNDRY", "LOOMLOOM_TOKEN"):
         v = os.environ.get(env)
         if v and v.strip():
             return v.strip()
-    candidates = []
-    if os.environ.get("APPDATA"):
-        candidates.append(Path(os.environ["APPDATA"]) / "loomloom" / "config.json")
-    candidates.append(Path.home() / ".config" / "loomloom" / "config.json")
-    for cfg in candidates:
+    for cfg in _cli_config_files():
         if not cfg.exists():
             continue
         try:
@@ -249,9 +269,12 @@ def token() -> str:
         active = data.get("active_server")
         for prof in data.get("servers", []):
             if prof.get("name") == active and prof.get("token"):
+                where = f"{prof.get('server', '')} {prof.get('platform', '')} {prof.get('name', '')}".lower()
+                if "cogfoundry" not in where:           # never send another provider's key to this gateway
+                    continue
                 return str(prof["token"]).strip()
     die("no token. Set LOOMLOOM_TOKEN_COGFOUNDRY to your API key from "
-        "https://console.cogfoundry.ai/api-keys (or run `loomloom login`).")
+        "https://console.cogfoundry.ai/api-keys (or run `loomcog login`).")
 
 
 # --------------------------------------------------------------------------- #
@@ -720,6 +743,8 @@ def score_models(requirements: dict, preferred_sizes: list[str], catalog: dict,
     weights = {d: WEIGHT.get(requirements.get(d, "low"), 0) for d in DIMENSIONS}
     rows = []
     for mid, m in catalog.items():
+        if m.get("unavailable"):
+            continue                              # no longer served by the gateway: never a candidate
         sc = arena_scores.get(mid, {})
         missing = [d for d in DIMENSIONS if d not in sc]
         if missing:
@@ -1005,7 +1030,9 @@ def plan_for(intent_label: str, count: int, forced_ids: list[str] | None = None)
         forced = []
         for mid in forced_ids:
             if mid not in by_id:
-                die(f"unknown model {mid}. Known: {', '.join(sorted(by_id))}")
+                why = (catalog.get(mid) or {}).get("unavailable")
+                die(f"{mid} is unavailable ({why}). Available: {', '.join(sorted(by_id))}" if why
+                    else f"unknown model {mid}. Known: {', '.join(sorted(by_id))}")
             forced.append(by_id[mid])
 
     alloc = allocate(ranked, count, intent["requirements"], forced)
@@ -1068,7 +1095,7 @@ def cmd_resolve(a) -> None:
         "ready": True,
         "balance_usd": bal,
         "balance_read": bal is not None,
-        "models": sorted(load_model_catalog()),
+        "models": sorted(m for m, e in load_model_catalog().items() if not e.get("unavailable")),
         "intents": [p["intent"] for p in load_policy()],
     }
     if a.intent or a.models:
@@ -1154,6 +1181,8 @@ def _parse_alloc(s: str, catalog: dict) -> list[dict]:
         mid, n_s, size, aspect = (p.strip() for p in parts)
         if mid not in catalog:
             die(f"unknown model {mid}")
+        if catalog[mid].get("unavailable"):
+            die(f"{mid} is unavailable ({catalog[mid]['unavailable']})")
         try:
             n = int(n_s)
         except ValueError:
