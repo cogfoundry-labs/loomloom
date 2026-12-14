@@ -1,0 +1,115 @@
+{
+  "_note": "ILLUSTRATIVE EXAMPLE of the shape only. The sources are example.com placeholders, not real research: a real Trend Sheet cites pages retrieved in its run. It pairs with trend-direction-plan.json.",
+  "schema_version": 1,
+  "brief_digest": "public library summer reading poster, children aged 6 to 10 and parents, portrait print",
+  "research": {
+    "provider": "agent-web-search",
+    "method": "4 questions, generalised queries, web search + fetch",
+    "retrieved_at": "2026-12-13",
+    "limits": null,
+    "user_supplied": false,
+    "questions": [
+      "What visual language do children's book and library campaigns use now?",
+      "Which visual patterns are aimed at children aged 6 to 10 and their parents?",
+      "Which seasonal summer visual themes recur in children's print?",
+      "What conventions do library summer reading posters share?"
+    ],
+    "queries": [
+      "children's book illustration trends 2026",
+      "library summer reading campaign poster design 2026",
+      "kids summer poster visual trends",
+      "children's reading nook photography trend"
+    ]
+  },
+  "conventions": [
+    {
+      "observation": "most summer reading posters found use flat cartoon illustrations of smiling children holding books",
+      "sources": [
+        {
+          "url": "https://example.com/summer-reading-posters",
+          "title": "Placeholder source (illustrative)",
+          "kind": "campaign gallery",
+          "published": null,
+          "observed_at": "2026-12-13",
+          "window": null
+        }
+      ]
+    }
+  ],
+  "trends": [
+    {
+      "id": "t1",
+      "name": "Cozy reading nooks",
+      "stage": "established",
+      "horizon": "long-term",
+      "evidence_strength": "strong",
+      "basis": "observed pattern",
+      "relevance": "high",
+      "traits": {
+        "ground": "fabric and rug interior",
+        "medium": "warm photograph",
+        "layout": "camera low among the books",
+        "type": "small, handmade-looking label",
+        "density": "many small soft objects",
+        "palette": "amber and deep brown"
+      },
+      "visual_mechanism": "Low warm light and soft textiles turn reading into a private, safe den.",
+      "adaptation": "The inside of a blanket fort in the evening, books spilling over cushions under a glowing lamp.",
+      "avoid": "Furniture-catalogue staging; any recognisable retailer's interior style.",
+      "sources": [
+        {
+          "url": "https://example.com/reading-nook-article",
+          "title": "Placeholder source (illustrative)",
+          "kind": "trade press",
+          "published": "2026-10-21",
+          "observed_at": null,
+          "window": null,
+          "read": "full",
+          "supports": "Placeholder: reports that warm, den-like reading corners are a growing children's-room theme."
+        },
+        {
+          "url": "https://example.org/pinterest-trends-reading-nook",
+          "title": "Placeholder source (illustrative)",
+          "kind": "platform trend page",
+          "published": null,
+          "observed_at": "2026-12-13",
+          "window": "last 12 months",
+          "read": "full",
+          "supports": "Placeholder: shows rising saves for blanket forts and reading nooks over the window."
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "name": "Hand-drawn adventure maps",
+      "stage": "growing",
+      "horizon": "medium-term",
+      "evidence_strength": "weak",
+      "basis": "observed pattern",
+      "relevance": "medium",
+      "traits": {
+        "ground": "parchment and sea",
+        "medium": "hand-drawn map",
+        "layout": "bird's-eye view with wide empty space",
+        "type": "small ribbon at an edge",
+        "density": "sparse elements and a dotted route",
+        "palette": "parchment cream and teal"
+      },
+      "visual_mechanism": "A bird's-eye map turns a list of things to do into a journey with a route to follow.",
+      "adaptation": "A treasure map whose islands are open books, joined by a dotted route across an empty sea.",
+      "avoid": "The look of any named fantasy book or film map.",
+      "sources": [
+        {
+          "url": "https://example.com/illustrated-maps-picture-books",
+          "title": "Placeholder source (illustrative)",
+          "kind": "trade press",
+          "published": "2026-09-30",
+          "observed_at": null,
+          "window": null,
+          "read": "partial",
+          "supports": "Placeholder: notes more picture books using illustrated journey maps."
+        }
+      ]
+    }
+  ]
+}
