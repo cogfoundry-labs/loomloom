@@ -10,7 +10,7 @@ test('stable promotion updates absent or older beta and verifies read-back', () 
       return { latest: '0.7.0', beta: calls.length === 3 ? '0.7.0' : beta };
     });
     assert.equal(calls.length, 3);
-    assert.deepEqual(calls[1], ['dist-tag', 'add', '@cogfoundry/loomloom@0.7.0', 'beta']);
+    assert.deepEqual(calls[1], ['dist-tag', 'add', '@cogfoundry/loomcog@0.7.0', 'beta']);
   }
 });
 test('promotion preserves equal or newer beta and skips prereleases', () => {

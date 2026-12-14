@@ -28,7 +28,7 @@ authorization; exported overrides must reach the retained preview process.
 2. Start the command in a retained tool process:
 
    ```bash
-   loomloom template-spec preview ./draft.json --no-open --output json
+   loomcog template-spec preview ./draft.json --no-open --output json
    ```
 
    This uses the production viewer unless explicitly overridden. Keep the
@@ -71,7 +71,7 @@ data already received is erased. There is no cloud draft expiry or storage.
 
 ## Saved versions
 
-Use `loomloom template-spec view-link <template-id> <version-id>` with exact IDs
+Use `loomcog template-spec view-link <template-id> <version-id>` with exact IDs
 for an already saved version. Its online page requires owner login and is
 independent of the local draft page. Successful save responses can include
 `viewUrl`; if unavailable, retry only this read, never the successful mutation.
@@ -80,7 +80,7 @@ independent of the local draft page. Successful save responses can include
 
 `npm install -g` updates only the CLI. An existing Agent Skill can remain stale.
 For a requested Beta, install both from that exact version with
-`npx @cogfoundry/loomloom@<version> install --agent <agent-id> --yes`, then verify
+`npx @cogfoundry/loomcog@<version> install --agent <agent-id> --yes`, then verify
 the selected Agent's installed Skill and its `references/workflow-preview.md`.
-See [setup.md](setup.md). Do not use stable `latest` or `loomloom update` to
+See [setup.md](setup.md). Do not use stable `latest` or `loomcog update` to
 select a Beta, and do not install into every Agent.

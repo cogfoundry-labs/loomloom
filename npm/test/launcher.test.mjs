@@ -7,14 +7,14 @@ import test from "node:test";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const launcher = require("../launcher/loomloom.cjs");
+const launcher = require("../launcher/loomcog.cjs");
 
 test("selectPlatform maps Node platform and architecture", () => {
   const manifest = {
     platforms: {
       "darwin-arm64": {
-        package: "@cogfoundry/loomloom-darwin-arm64",
-        binary: "bin/loomloom",
+        package: "@cogfoundry/loomcog-darwin-arm64",
+        binary: "bin/loomcog",
         binarySHA256: "a".repeat(64),
       },
     },
@@ -22,8 +22,8 @@ test("selectPlatform maps Node platform and architecture", () => {
 
   assert.deepEqual(launcher.selectPlatform(manifest, "darwin", "arm64"), {
     key: "darwin-arm64",
-    package: "@cogfoundry/loomloom-darwin-arm64",
-    binary: "bin/loomloom",
+    package: "@cogfoundry/loomcog-darwin-arm64",
+    binary: "bin/loomcog",
     binarySHA256: "a".repeat(64),
   });
 });
@@ -43,20 +43,20 @@ test("locateBinary reports omitted optional dependency", () => {
     () =>
       launcher.locateBinary(
         {
-          package: "@cogfoundry/loomloom-linux-x64",
-          binary: "bin/loomloom",
+          package: "@cogfoundry/loomcog-linux-x64",
+          binary: "bin/loomcog",
         },
         () => {
           throw missing;
         },
       ),
-    /reinstall @cogfoundry\/loomloom without --omit=optional/,
+    /reinstall @cogfoundry\/loomcog without --omit=optional/,
   );
 });
 
 test("verifyBinary accepts the frozen SHA and rejects tampering", () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "loomloom-launcher-test-"));
-  const binary = path.join(directory, "loomloom");
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "loomcog-launcher-test-"));
+  const binary = path.join(directory, "loomcog");
   fs.writeFileSync(binary, "verified binary");
   const expected = crypto.createHash("sha256").update("verified binary").digest("hex");
 

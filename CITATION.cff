@@ -9,7 +9,7 @@ type: software
 authors:
   - name: "CogFoundry"
     website: "https://cogfoundry.ai"
-repository-code: "https://github.com/cogfoundry-labs/loomloom"
+repository-code: "https://github.com/cogfoundry-labs/LoomCog"
 url: "https://cogfoundry.ai"
 license: Apache-2.0
 version: "0.3.3"

@@ -6,7 +6,7 @@ const genericCallbackPageHTML = `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>{{.Title}} · LoomLoom CLI</title>
+  <title>{{.Title}} · LoomCog CLI</title>
   <style>
     :root {
       color-scheme: dark;
@@ -162,13 +162,13 @@ const genericCallbackPageHTML = `<!doctype html>
 <body>
   <main>
     <article class="card" data-status="{{.Status}}" role="{{.Role}}" aria-labelledby="page-title" aria-describedby="page-description">
-      <header class="connection" aria-label="Authorization service and LoomLoom CLI">
+      <header class="connection" aria-label="Authorization service and LoomCog CLI">
         <span>Authorization service</span>
         <svg viewBox="0 0 52 38" aria-hidden="true" focusable="false">
           <path d="M9 10h33m-6.5-6.5L42 10l-6.5 6.5" />
           <path d="M43 28H10m6.5-6.5L10 28l6.5 6.5" />
         </svg>
-        <span>LoomLoom CLI</span>
+        <span>LoomCog CLI</span>
       </header>
 
       <section class="content">
@@ -186,7 +186,7 @@ const genericCallbackPageHTML = `<!doctype html>
           <span>{{.Footer}}</span>
         </div>
         {{if .ShowCommand}}
-        <p class="command">Run again: <code>loomloom login</code></p>
+        <p class="command">Run again: <code>loomcog login</code></p>
         {{end}}
       </footer>
     </article>
@@ -203,7 +203,7 @@ var genericCallbackPageRenderer = callbackPageRenderer{
 		Title:       "Authorization received",
 		Kicker:      "Authorization received",
 		Heading:     "Return to your terminal",
-		Description: "The authorization response has been sent to LoomLoom CLI. The CLI will finish signing you in from your terminal.",
+		Description: "The authorization response has been sent to LoomCog CLI. The CLI will finish signing you in from your terminal.",
 		Footer:      "You can safely close this page",
 		ShowCommand: false,
 	},

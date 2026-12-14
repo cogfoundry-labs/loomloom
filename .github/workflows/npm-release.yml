@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing published LoomLoom npm release tag (vX.Y.Z or vX.Y.Z-beta.N); matching tag pushes publish automatically
+        description: Existing published LoomCog npm release tag (vX.Y.Z or vX.Y.Z-beta.N); matching tag pushes publish automatically
         required: true
         type: string
       action:
@@ -93,9 +93,9 @@ jobs:
 
       - name: Verify the bundled Skill is locally installable
         run: |
-          source="${GITHUB_WORKSPACE}/dist/npm/loomloom/skill/loomloom"
-          npx --yes skills add "$source" --skill loomloom --global --agent codex --yes --copy
-          npx --yes skills ls --global --agent codex --json | grep -F '"loomloom"'
+          source="${GITHUB_WORKSPACE}/dist/npm/loomcog/skill/loomcog"
+          npx --yes skills add "$source" --skill loomcog --global --agent codex --yes --copy
+          npx --yes skills ls --global --agent codex --json | grep -F '"loomcog"'
 
       - name: Record artifact name for downstream and partial reruns
         id: artifact_name
@@ -194,30 +194,30 @@ jobs:
           if [[ "$RELEASE_TAG" != *-beta.* ]]; then
             main_dist_tag="latest"
           fi
-          registry_version="$(npm view @cogfoundry/loomloom "dist-tags.$main_dist_tag" \
+          registry_version="$(npm view @cogfoundry/loomcog "dist-tags.$main_dist_tag" \
             --registry https://registry.npmjs.org)"
           if [ "$registry_version" != "$npm_version" ]; then
             echo "npm $main_dist_tag tag mismatch: expected $npm_version, got $registry_version" >&2
             exit 1
           fi
-          package_spec="@cogfoundry/loomloom@$npm_version"
+          package_spec="@cogfoundry/loomcog@$npm_version"
           if [ "$main_dist_tag" = "latest" ]; then
-            package_spec="@cogfoundry/loomloom"
+            package_spec="@cogfoundry/loomcog"
           fi
           npm install --global "$package_spec" \
             --registry https://registry.npmjs.org \
             --prefix "$prefix" \
             --ignore-scripts
-          "$prefix/bin/loomloom" --version
-          "$prefix/bin/loomloom" --help >/dev/null
+          "$prefix/bin/loomcog" --version
+          "$prefix/bin/loomcog" --help >/dev/null
           npm exec --yes \
             --registry https://registry.npmjs.org \
             --package="$package_spec" \
-            -- loomloom --help >/dev/null
+            -- loomcog --help >/dev/null
           npx --yes \
             --registry https://registry.npmjs.org \
             "$package_spec" --version
-          npm uninstall --global @cogfoundry/loomloom \
+          npm uninstall --global @cogfoundry/loomcog \
             --registry https://registry.npmjs.org \
             --prefix "$prefix" \
             --ignore-scripts

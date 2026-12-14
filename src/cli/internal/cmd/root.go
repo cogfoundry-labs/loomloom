@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/client"
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/platform"
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/version"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/client"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/platform"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/version"
 	"github.com/spf13/cobra"
 )
 
@@ -41,8 +41,8 @@ func NewRootCmd() *cobra.Command {
 	}
 
 	cmd := &cobra.Command{
-		Use:           "loomloom",
-		Short:         "Developer CLI for LoomLoom workflows",
+		Use:           "loomcog",
+		Short:         "Developer CLI for LoomCog workflows",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Version:       version.Version,
@@ -78,7 +78,7 @@ func NewRootCmd() *cobra.Command {
 		},
 	}
 
-	cmd.PersistentFlags().StringVarP(&opts.server, "server", "s", opts.server, "LoomLoom base URL or host")
+	cmd.PersistentFlags().StringVarP(&opts.server, "server", "s", opts.server, "LoomCog base URL or host")
 	if serverFlag := cmd.PersistentFlags().Lookup("server"); serverFlag != nil {
 		serverFlag.DefValue = ""
 	}

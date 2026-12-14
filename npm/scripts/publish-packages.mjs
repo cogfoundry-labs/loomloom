@@ -78,7 +78,7 @@ function npm(commandArgs, options = {}) {
 
 function registryMetadata(record, { freshCache = false } = {}) {
   const cacheDirectory = freshCache
-    ? fs.mkdtempSync(path.join(os.tmpdir(), "loomloom-npm-registry-readback-"))
+    ? fs.mkdtempSync(path.join(os.tmpdir(), "loomcog-npm-registry-readback-"))
     : null;
   try {
     const commandArgs = ["view", `${record.name}@${record.version}`, "dist", "--json"];

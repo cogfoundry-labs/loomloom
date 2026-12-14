@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PACKAGE_NAME="${GITLAB_RELEASE_PACKAGE_NAME:-loomloom}"
+PACKAGE_NAME="${GITLAB_RELEASE_PACKAGE_NAME:-loomcog}"
 
 usage() {
   cat <<'EOF'
@@ -46,9 +46,9 @@ is_prerelease_tag() {
 release_name() {
   local tag="$1"
   if is_prerelease_tag "$tag"; then
-    printf 'LoomLoom %s (Pre-release)\n' "$tag"
+    printf 'LoomCog %s (Pre-release)\n' "$tag"
   else
-    printf 'LoomLoom %s\n' "$tag"
+    printf 'LoomCog %s\n' "$tag"
   fi
 }
 

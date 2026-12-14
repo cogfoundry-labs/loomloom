@@ -23,7 +23,7 @@ Treat the interaction as:
 2. **Execution requested**: prepare for confirmation; do not run yet.
 3. **Confirmed execution**: run only after the user explicitly confirms the execution in the current conversation.
 
-Every run requires a fresh confirmation unless the active LoomLoom Skill Test Execution Mode explicitly covers that run. Confirmation for a different input, file, template, version, Listing, or conversation is not reusable.
+Every run requires a fresh confirmation unless the active LoomCog Skill Test Execution Mode explicitly covers that run. Confirmation for a different input, file, template, version, Listing, or conversation is not reusable.
 
 Test Execution Mode is a conversation-scoped Agent prompt authorization, not a server-side billing control. It may skip repeated confirmation only within the user-approved Server, execution scope, task limits, per-run and total creator call fee limits, and expiry. If any other condition changes or is exceeded, also obtain a fresh confirmation before submission.
 
@@ -35,7 +35,7 @@ Create a new client request ID for each newly confirmed execution. Reuse the ori
 
 ## Fee And Currency Rules
 
-`loomloom balance` displays one LoomLoom available balance. Wallet assets, applicable vouchers and pending charges are internal calculation inputs, not user-facing CLI fields. Gateway still makes the final request-admission decision.
+`loomcog balance` displays one LoomCog available balance. Wallet assets, applicable vouchers and pending charges are internal calculation inputs, not user-facing CLI fields. Gateway still makes the final request-admission decision.
 
 If a backend check or submission returns `insufficient_balance` or an explicit insufficient-balance message, stop execution, convey the backend message in the user's language, and add the platform recharge link from `setup.md`. An HTTP status alone does not establish insufficient balance; report other errors normally.
 
@@ -75,7 +75,7 @@ Do not show raw CLI commands, raw JSON bodies, generated request filenames, or t
 
 ## Confirmation Templates
 
-Present these templates in the user's language. For official/private templates, use the precheck's available balance; if absent, query `loomloom balance` before confirmation. For Market, use the call fee and balance returned by `market check-balance` after a successful check.
+Present these templates in the user's language. For official/private templates, use the precheck's available balance; if absent, query `loomcog balance` before confirmation. For Market, use the call fee and balance returned by `market check-balance` after a successful check.
 
 ### Official template
 

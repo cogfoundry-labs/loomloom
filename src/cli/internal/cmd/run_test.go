@@ -361,7 +361,7 @@ func TestRunExecutePrintsGeneratedClientRequestIDBeforeFailure(t *testing.T) {
 	if err := cmd.Execute(); err == nil {
 		t.Fatal("run execute error = nil, want request failure")
 	}
-	if !strings.Contains(stderr.String(), "clientRequestId: loomloom-cli-") {
+	if !strings.Contains(stderr.String(), "clientRequestId: loomcog-cli-") {
 		t.Fatalf("stderr=%q want generated clientRequestId before request failure", stderr.String())
 	}
 	wantPaths := []string{

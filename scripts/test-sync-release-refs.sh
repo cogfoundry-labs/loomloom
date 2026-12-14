@@ -45,7 +45,7 @@ run_sync() {
 
   args=(
     --provider "$provider"
-    --repo cogfoundry/loomloom
+    --repo cogfoundry/LoomCog
     --branch "$branch"
     --tag "$tag"
   )
@@ -259,7 +259,7 @@ if (
     RELEASE_SYNC_MAX_ATTEMPTS=1 \
     "$syncer" \
       --provider gitlab \
-      --repo cogfoundry/loomloom \
+      --repo cogfoundry/LoomCog \
       --branch main \
       --tag v1.0.0 >/dev/null 2>&1
 ); then

@@ -20,10 +20,10 @@ Use this reference when creating, modifying, versioning, or explaining a private
 Before writing TemplateSpec, read the current CLI-bundled documentation:
 
 ```bash
-loomloom template-spec docs spec
-loomloom template-spec docs examples
-loomloom template-spec docs conversation
-loomloom capability resolve --input <modality> --output-modality <modality> --output json
+loomcog template-spec docs spec
+loomcog template-spec docs examples
+loomcog template-spec docs conversation
+loomcog capability resolve --input <modality> --output-modality <modality> --output json
 ```
 
 - `spec` is the current JSON contract.
@@ -33,7 +33,7 @@ loomloom capability resolve --input <modality> --output-modality <modality> --ou
 TemplateSpec docs default to English and are also available in Chinese. For example:
 
 ```bash
-loomloom template-spec docs spec --lang zh-CN
+loomcog template-spec docs spec --lang zh-CN
 ```
 
 Select the documentation language as appropriate for the conversation and task.
@@ -43,8 +43,8 @@ The installed Skill may contain a `generated-template-spec/` backup. Prefer the 
 ## Conversation Flow
 
 When the request modifies, copies, or appends to an existing private template,
-first run `loomloom template-spec get <template-id> --output json` and
-`loomloom template-spec versions <template-id> --output json`. Resolve the exact
+first run `loomcog template-spec get <template-id> --output json` and
+`loomcog template-spec versions <template-id> --output json`. Resolve the exact
 target version and inspect its server-returned `specVersion` before drafting.
 For `template-spec/v1`, switch to the legacy upgrade gate in `SKILL.md`: keep
 the historical version unchanged, export it only as source material, and draft
@@ -66,7 +66,7 @@ When a user describes a reusable workflow:
 11. Start local preview and return its draft link immediately, following
     [workflow-preview.md](workflow-preview.md). Allow the user to review and edit
     before saving; respect an explicit decision to skip review.
-12. Run `loomloom template-spec check <spec.json>` against the same selected
+12. Run `loomcog template-spec check <spec.json>` against the same selected
     Server where the version will be created. This is the server-authoritative
     contract check, not an offline schema check.
 13. Obtain creation authorization if it has not already been given.
@@ -180,7 +180,7 @@ Before showing TemplateSpec, verify that Template Input descriptions, Workbook s
 - Use lowerCamel fields such as `meta.name`, `templateInputs`, `steps[].stepId`, and `steps[].inputBindings`.
 - Put user-facing inputs in the top-level `templateInputs` map. Put instructions and sample rows under `workbook`.
 - Bind an exact model with `executionBinding.kind=fixedModelContract` and a real `subjectRevisionId` from the target environment.
-- Prefer the exact contract returned by `loomloom capability resolve`; use `loomloom template-spec contracts <model-id> --output json` only for lower-level inspection. Do not infer contracts from the model catalog.
+- Prefer the exact contract returned by `loomcog capability resolve`; use `loomcog template-spec contracts <model-id> --output json` only for lower-level inspection. Do not infer contracts from the model catalog.
 - Bind a replaceable model set with `executionBinding.kind=capabilityProfile`; also declare the separate Step-level `modelSelection` rule.
 - Treat every `inputBindings` map key as the target contract `portId`. Never guess a port ID or use a role, file name, native JSON pointer, or shared field name as its identity.
 - A target port has exactly one binding. Use `templateInput`, `stepOutput`, `literal`, `platformContext`, `composeValue`, `sequence`, or `merge` according to the current bundled documentation.
@@ -201,7 +201,7 @@ that Step.
 
 For a replaceable-model Step:
 
-1. Run `loomloom capability resolve` with the Step's input and output
+1. Run `loomcog capability resolve` with the Step's input and output
    modalities. Choose a `capabilityProfile` match returned by that exact target
    environment. Do not restrict Profile use to text Steps.
 2. Set `executionBinding.kind=capabilityProfile` and use the response's stable
@@ -279,9 +279,9 @@ for bounded quality rework (draft → check → revise until accepted or the lim
 reached). Read the bundled contract and examples before writing them:
 
 ```bash
-loomloom template-spec docs code --lang zh-CN
-loomloom template-spec docs steps
-loomloom template-spec docs examples
+loomcog template-spec docs code --lang zh-CN
+loomcog template-spec docs steps
+loomcog template-spec docs examples
 ```
 
 - Code: `executionBinding.kind=codeProfile` with inline Python `main(inputs)`.
@@ -308,12 +308,12 @@ loomloom template-spec docs examples
   retired top-level `until` or `decision`; the Server rejects them. Never add
   back edges to `dependsOn`.
 - After a test run, read failures and Loop rounds with
-  `loomloom run step-executions <run-id>` (own templates only).
+  `loomcog run step-executions <run-id>` (own templates only).
 - Start from the closest valid example (`code-value-artifact`,
   `code-condition`, `bounded-text-loop`, `loop-checkpoint`,
   `loop-business-decision`, `loop-outer-read-conditional`) and avoid the patterns in the invalid examples.
 - Availability is decided by the target Server, not by the docs: run
-  `loomloom template-spec check` against the Server you will save to. If it
+  `loomcog template-spec check` against the Server you will save to. If it
   rejects Code or Loop, report that the Server does not offer them yet and
   offer a version without them or an Agent-assisted plan; do not fall back
   silently.
@@ -354,14 +354,14 @@ Apply these migration rules:
    `semantic_review_required` before any version creation.
 
 The creation confirmation must describe both the semantic diff and pointer
-impact. The current LoomLoom `create-version` behavior makes the new version
+impact. The current LoomCog `create-version` behavior makes the new version
 both latest and published; read back `latestVersionId`, `publishedVersionId`,
 and the full version list after creation.
 
 ### Legacy v1 migration routing
 
 Before translating a v1 Step, resolve its business input and output modalities
-with `loomloom capability resolve`. Use `loomloom model types --output json`
+with `loomcog capability resolve`. Use `loomcog model types --output json`
 only when diagnosing the lower-level execution-unit inventory.
 
 | v1 Step shape | v2 route |
@@ -387,14 +387,14 @@ Before creation:
 4. For a v1 migration, show the semantic preservation ledger and state that
    the current Server will advance latest and published pointers.
 5. Ask for explicit creation confirmation.
-6. Run `loomloom template-spec create <spec.json>` only after confirmation.
+6. Run `loomcog template-spec create <spec.json>` only after confirmation.
 
 Configuration, environment variables, tokens, "create a template", and "generate spec" do not constitute remote creation confirmation.
 
 For changes to an existing template, do not promise in-place mutation of historical versions. Use:
 
 ```bash
-loomloom template-spec create-version <template-id> <spec.json>
+loomcog template-spec create-version <template-id> <spec.json>
 ```
 
 Later workbooks and runs must use the returned new `version_id`.

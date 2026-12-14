@@ -31,7 +31,7 @@ func StatePath() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "loomloom", "config.json"), nil
+	return filepath.Join(dir, "loomcog", "config.json"), nil
 }
 
 func LoadState() State {
@@ -184,7 +184,7 @@ func (s *State) UpsertVerified(server string, platformID ID, requestedName strin
 func (s *State) SetToken(value, token string) (Profile, error) {
 	profile, ok := s.FindProfile(value)
 	if !ok {
-		return Profile{}, fmt.Errorf("server profile %q not found; run `loomloom server list`", value)
+		return Profile{}, fmt.Errorf("server profile %q not found; run `loomcog server list`", value)
 	}
 	for i := range s.Servers {
 		if s.Servers[i].Name == profile.Name {
@@ -193,13 +193,13 @@ func (s *State) SetToken(value, token string) (Profile, error) {
 			return profile, nil
 		}
 	}
-	return Profile{}, fmt.Errorf("server profile %q not found; run `loomloom server list`", value)
+	return Profile{}, fmt.Errorf("server profile %q not found; run `loomcog server list`", value)
 }
 
 func (s *State) Use(value string) (Profile, error) {
 	profile, ok := s.FindProfile(value)
 	if !ok {
-		return Profile{}, fmt.Errorf("server profile %q not found; run `loomloom server list`", value)
+		return Profile{}, fmt.Errorf("server profile %q not found; run `loomcog server list`", value)
 	}
 	s.ActiveServer = profile.Name
 	s.syncCompatibility()
@@ -209,7 +209,7 @@ func (s *State) Use(value string) (Profile, error) {
 func (s *State) Remove(value string) (Profile, error) {
 	profile, ok := s.FindProfile(value)
 	if !ok {
-		return Profile{}, fmt.Errorf("server profile %q not found; run `loomloom server list`", value)
+		return Profile{}, fmt.Errorf("server profile %q not found; run `loomcog server list`", value)
 	}
 	remaining := make([]Profile, 0, len(s.Servers)-1)
 	for _, item := range s.Servers {

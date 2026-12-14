@@ -7,13 +7,13 @@ import test from "node:test";
 import { startRegistry } from "./fixtures/registry.mjs";
 
 function packageFixture(t) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "loomloom-registry-test-"));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "loomcog-registry-test-"));
   const bytes = Buffer.from("immutable fixture tarball");
   const record = {
-    name: "@cogfoundry/loomloom",
+    name: "@cogfoundry/loomcog",
     version: "1.2.3-beta.1",
     publishTag: "beta",
-    tarball: "loomloom-1.2.3-beta.1.tgz",
+    tarball: "loomcog-1.2.3-beta.1.tgz",
     integrity: `sha512-${crypto.createHash("sha512").update(bytes).digest("base64")}`,
     shasum: crypto.createHash("sha1").update(bytes).digest("hex"),
   };

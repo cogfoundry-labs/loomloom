@@ -18,7 +18,7 @@ var (
 
 var allowedSkillFiles = map[string]struct{}{
 	"SKILL.md":            {},
-	"loomloom-skill.json": {},
+	"loomcog-skill.json": {},
 }
 
 func checkOutputDir(outputDir string, dryRun bool) error {
@@ -69,8 +69,8 @@ func writeSkillDir(outputDir string, skillMarkdown string, metadataJSON []byte) 
 	if err := os.WriteFile(filepath.Join(tmpDir, "SKILL.md"), []byte(skillMarkdown), 0o644); err != nil {
 		return fmt.Errorf("write temporary SKILL.md: %w", err)
 	}
-	if err := os.WriteFile(filepath.Join(tmpDir, "loomloom-skill.json"), metadataJSON, 0o644); err != nil {
-		return fmt.Errorf("write temporary loomloom-skill.json: %w", err)
+	if err := os.WriteFile(filepath.Join(tmpDir, "loomcog-skill.json"), metadataJSON, 0o644); err != nil {
+		return fmt.Errorf("write temporary loomcog-skill.json: %w", err)
 	}
 	bestEffortSyncDir(tmpDir)
 	if err := removeEmptyOutputDirIfPresent(outputDir); err != nil {
@@ -109,7 +109,7 @@ func removeEmptyOutputDirIfPresent(outputDir string) error {
 }
 
 func probeWritable(dir string) error {
-	tmpDir, err := os.MkdirTemp(dir, ".loomloom-skill-probe-")
+	tmpDir, err := os.MkdirTemp(dir, ".loomcog-skill-probe-")
 	if err != nil {
 		return fmt.Errorf("%w: probe write in %s: %w", ErrOutputDirUnavailable, dir, err)
 	}
@@ -131,7 +131,7 @@ func bestEffortSyncDir(dir string) {
 func safeTempPrefix(name string) string {
 	name = strings.TrimSpace(name)
 	if name == "" || name == "." || name == string(filepath.Separator) {
-		return "loomloom-skill"
+		return "loomcog-skill"
 	}
 	replacer := strings.NewReplacer(string(filepath.Separator), "-", ":", "-", " ", "-")
 	return replacer.Replace(name)
@@ -173,40 +173,40 @@ func previewUninstall(opts UninstallOptions) UninstallPreview {
 	}
 
 	if dir == "" {
-		return block("dir_required", "--dir is required", "Pass the directory of one LoomLoom-generated skill.")
+		return block("dir_required", "--dir is required", "Pass the directory of one LoomCog-generated skill.")
 	}
 	linkInfo, err := os.Lstat(dir)
 	if err != nil {
 		if os.IsNotExist(err) {
-			return block("dir_not_found", fmt.Sprintf("skill directory does not exist: %s", dir), "Pass an existing LoomLoom-generated skill directory.")
+			return block("dir_not_found", fmt.Sprintf("skill directory does not exist: %s", dir), "Pass an existing LoomCog-generated skill directory.")
 		}
 		return block("dir_unavailable", fmt.Sprintf("stat skill directory: %v", err), "Check the directory path and permissions.")
 	}
 	if linkInfo.Mode()&os.ModeSymlink != 0 {
-		return block("dir_is_symlink", fmt.Sprintf("skill path is a symlink: %s", dir), "Pass the real LoomLoom-generated skill directory, not a symlink.")
+		return block("dir_is_symlink", fmt.Sprintf("skill path is a symlink: %s", dir), "Pass the real LoomCog-generated skill directory, not a symlink.")
 	}
 	info, err := os.Stat(dir)
 	if err != nil {
 		if os.IsNotExist(err) {
-			return block("dir_not_found", fmt.Sprintf("skill directory does not exist: %s", dir), "Pass an existing LoomLoom-generated skill directory.")
+			return block("dir_not_found", fmt.Sprintf("skill directory does not exist: %s", dir), "Pass an existing LoomCog-generated skill directory.")
 		}
 		return block("dir_unavailable", fmt.Sprintf("stat skill directory: %v", err), "Check the directory path and permissions.")
 	}
 	if !info.IsDir() {
-		return block("dir_not_directory", fmt.Sprintf("skill path is not a directory: %s", dir), "Pass the directory of one LoomLoom-generated skill.")
+		return block("dir_not_directory", fmt.Sprintf("skill path is not a directory: %s", dir), "Pass the directory of one LoomCog-generated skill.")
 	}
 
-	metadataPath := filepath.Join(dir, "loomloom-skill.json")
+	metadataPath := filepath.Join(dir, "loomcog-skill.json")
 	metadataBytes, err := os.ReadFile(metadataPath)
 	if err != nil {
 		if os.IsNotExist(err) {
-			return block("metadata_missing", "loomloom-skill.json was not found", "Only LoomLoom-generated skill directories can be uninstalled by this command.")
+			return block("metadata_missing", "loomcog-skill.json was not found", "Only LoomCog-generated skill directories can be uninstalled by this command.")
 		}
-		return block("metadata_unavailable", fmt.Sprintf("read loomloom-skill.json: %v", err), "Check the metadata file and permissions.")
+		return block("metadata_unavailable", fmt.Sprintf("read loomcog-skill.json: %v", err), "Check the metadata file and permissions.")
 	}
 	var metadata Metadata
 	if err := json.Unmarshal(metadataBytes, &metadata); err != nil {
-		return block("metadata_invalid", fmt.Sprintf("parse loomloom-skill.json: %v", err), "Only valid LoomLoom skill metadata can be uninstalled by this command.")
+		return block("metadata_invalid", fmt.Sprintf("parse loomcog-skill.json: %v", err), "Only valid LoomCog skill metadata can be uninstalled by this command.")
 	}
 	preview.SkillName = metadata.SkillName
 	preview.DisplayName = metadata.DisplayName
@@ -214,10 +214,10 @@ func previewUninstall(opts UninstallOptions) UninstallPreview {
 	preview.SourceType = metadata.SourceType
 	preview.SourceID = metadata.SourceID
 	if metadata.SchemaVersion != MetadataSchemaVersion {
-		return block("metadata_schema_mismatch", fmt.Sprintf("metadata schema_version %q is not %q", metadata.SchemaVersion, MetadataSchemaVersion), "Only LoomLoom-generated skill directories can be uninstalled by this command.")
+		return block("metadata_schema_mismatch", fmt.Sprintf("metadata schema_version %q is not %q", metadata.SchemaVersion, MetadataSchemaVersion), "Only LoomCog-generated skill directories can be uninstalled by this command.")
 	}
-	if metadata.GeneratedBy != "loomloom-cli" {
-		return block("metadata_generator_mismatch", fmt.Sprintf("metadata generated_by %q is not loomloom-cli", metadata.GeneratedBy), "Only LoomLoom CLI generated skills can be uninstalled by this command.")
+	if metadata.GeneratedBy != "loomcog-cli" {
+		return block("metadata_generator_mismatch", fmt.Sprintf("metadata generated_by %q is not loomcog-cli", metadata.GeneratedBy), "Only LoomCog CLI generated skills can be uninstalled by this command.")
 	}
 	if strings.TrimSpace(metadata.SkillName) == "" {
 		return block("metadata_skill_name_missing", "metadata skill_name is empty", "Check the metadata file before uninstalling.")
@@ -227,7 +227,7 @@ func previewUninstall(opts UninstallOptions) UninstallPreview {
 	}
 	if _, err := os.Stat(filepath.Join(dir, "SKILL.md")); err != nil {
 		if os.IsNotExist(err) {
-			return block("skill_file_missing", "SKILL.md was not found", "Only complete LoomLoom-generated skill directories can be uninstalled by this command.")
+			return block("skill_file_missing", "SKILL.md was not found", "Only complete LoomCog-generated skill directories can be uninstalled by this command.")
 		}
 		return block("skill_file_unavailable", fmt.Sprintf("stat SKILL.md: %v", err), "Check the skill file and permissions.")
 	}

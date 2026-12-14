@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-GITEE_INSTALL_URL="${GITEE_INSTALL_URL:-https://gitee.com/cogfoundry/loomloom/raw/main/scripts/install.sh}"
+GITEE_INSTALL_URL="${GITEE_INSTALL_URL:-https://gitee.com/cogfoundry/LoomCog/raw/main/scripts/install.sh}"
 
 usage() {
   cat <<'EOF'
 Usage: install-gitee.sh [install.sh options]
 
-Install LoomLoom from the CogFoundry Gitee mirror.
+Install LoomCog from the CogFoundry Gitee mirror.
 
 This wrapper forces:
   --source gitee
 
 Examples:
-  LOOMLOOM_SKILL_DIR="/absolute/path/to/your/agent/skills/loomloom"
-  curl -fsSL https://gitee.com/cogfoundry/loomloom/raw/main/scripts/install-gitee.sh | bash -s -- --skill-dir "$LOOMLOOM_SKILL_DIR"
-  curl -fsSL https://gitee.com/cogfoundry/loomloom/raw/main/scripts/install-gitee.sh | bash -s -- --skill-dir "$LOOMLOOM_SKILL_DIR" --version v0.1.11
+  LOOMLOOM_SKILL_DIR="/absolute/path/to/your/agent/skills/loomcog"
+  curl -fsSL https://gitee.com/cogfoundry/LoomCog/raw/main/scripts/install-gitee.sh | bash -s -- --skill-dir "$LOOMLOOM_SKILL_DIR"
+  curl -fsSL https://gitee.com/cogfoundry/LoomCog/raw/main/scripts/install-gitee.sh | bash -s -- --skill-dir "$LOOMLOOM_SKILL_DIR" --version v0.1.11
 
 Set LOOMLOOM_SKILL_DIR to the complete Skill destination determined by the current Agent or the user before running the command.
 

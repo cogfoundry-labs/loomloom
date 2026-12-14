@@ -26,7 +26,7 @@ func newMarketCheckBalanceCmd(opts *rootOptions) *cobra.Command {
 		Short: "Check available balance against a Market call fee",
 		Long: "Check the current balance against effectiveCreatorFee from the latest Market quote. " +
 			"Use its amount and currency with --call-fee and --currency. Returns a failure when the balance is insufficient; does not submit a run.",
-		Example: "  loomloom market check-balance --call-fee 6.00 --currency CNY",
+		Example: "  loomcog market check-balance --call-fee 6.00 --currency CNY",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			feeT, err := parseMoneyAmountT(callFee)

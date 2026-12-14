@@ -31,8 +31,8 @@ function expectedFiles(record) {
   if (record.role === "main") {
     const manifest = JSON.parse(fs.readFileSync(path.join(packagesDir, record.directory, "skill-manifest.json"), "utf8"));
     return new Set([
-      "LICENSE", "README.md", "bin/installer.cjs", "bin/loomloom.cjs", "package.json", "platforms.json", "skill-manifest.json",
-      ...manifest.files.map((file) => `skill/loomloom/${file.path}`),
+      "LICENSE", "README.md", "bin/installer.cjs", "bin/loomcog.cjs", "package.json", "platforms.json", "skill-manifest.json",
+      ...manifest.files.map((file) => `skill/loomcog/${file.path}`),
     ]);
   }
   const platform = platforms.find((candidate) => `${candidate.os}-${candidate.cpu}` === record.platform);
@@ -77,8 +77,8 @@ function verifyPlatformPackage(record, packageDir, packageJSON) {
 }
 
 function verifyMainPackage(record, packageDir, packageJSON, platformMetadata) {
-  if (packageJSON.bin?.loomloom !== "bin/loomloom.cjs") {
-    throw new Error("main package must expose bin/loomloom.cjs as loomloom");
+  if (packageJSON.bin?.loomcog !== "bin/loomcog.cjs") {
+    throw new Error("main package must expose bin/loomcog.cjs as loomcog");
   }
   const manifest = JSON.parse(fs.readFileSync(path.join(packageDir, "platforms.json"), "utf8"));
   for (const platform of platforms) {
@@ -93,7 +93,7 @@ function verifyMainPackage(record, packageDir, packageJSON, platformMetadata) {
     }
   }
   const skillManifest = JSON.parse(fs.readFileSync(path.join(packageDir, "skill-manifest.json"), "utf8"));
-  if (skillManifest.releaseTag !== manifest.releaseTag || skillManifest.version !== record.version || skillManifest.source !== "agent-guidance/loomloom") {
+  if (skillManifest.releaseTag !== manifest.releaseTag || skillManifest.version !== record.version || skillManifest.source !== "agent-guidance/loomcog") {
     throw new Error("bundled Skill manifest must identify the matching release");
   }
   if (!Array.isArray(skillManifest.files) || skillManifest.files.length === 0 || !skillManifest.files.some((file) => file.path === "SKILL.md")) {
@@ -103,7 +103,7 @@ function verifyMainPackage(record, packageDir, packageJSON, platformMetadata) {
     if (!file || typeof file.path !== "string" || !/^[0-9a-f]{64}$/.test(file.sha256) || file.path.startsWith("/") || file.path.includes("..")) {
       throw new Error("bundled Skill manifest contains an invalid file entry");
     }
-    if (sha256(path.join(packageDir, "skill", "loomloom", file.path)) !== file.sha256) {
+    if (sha256(path.join(packageDir, "skill", "loomcog", file.path)) !== file.sha256) {
       throw new Error(`bundled Skill checksum mismatch: ${file.path}`);
     }
   }

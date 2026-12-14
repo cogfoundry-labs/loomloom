@@ -9,7 +9,7 @@ ZH_DIR="$DOCS_DIR/zh-CN"
 TRANSLATION_MAP="$DOCS_DIR/translation-map.json"
 EMBED_DIR="$ROOT_DIR/src/cli/internal/template_spec_docs/generated"
 SKILL_GENERATED_DIRS=(
-  "$ROOT_DIR/agent-guidance/loomloom/generated-template-spec"
+  "$ROOT_DIR/agent-guidance/loomcog/generated-template-spec"
 )
 
 usage() {
@@ -359,7 +359,7 @@ build_docs() {
   trap "clean_docs; rm -f '$binary'" EXIT
   prepare_checked_docs
   (cd "$ROOT_DIR/src/cli" && go test ./internal/template_spec_docs ./internal/cmd -run 'TestTemplateSpecDocs|TestGeneratedTemplateSpecExamplesAreEnglish|TestGeneratedValidTemplateSpecExamplesPassCLIValidation')
-  (cd "$ROOT_DIR/src/cli" && go build -buildvcs=false -o "$binary" ./cmd/loomloom)
+  (cd "$ROOT_DIR/src/cli" && go build -buildvcs=false -o "$binary" ./cmd/loomcog)
   "$binary" template-spec docs spec >/dev/null
   "$binary" template-spec docs spec --lang zh-CN >/dev/null
 }

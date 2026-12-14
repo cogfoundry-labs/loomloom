@@ -55,7 +55,7 @@ func TestSkillInstallMarketDryRunOutputsPreviewAndDoesNotWrite(t *testing.T) {
 	cmd := newRootCmdWithVerifiedServer(t, server.URL+"/loom/v1")
 	cmd.SetOut(&out)
 	cmd.SetErr(&bytes.Buffer{})
-	outputDir := filepath.Join(t.TempDir(), "loomloom-prd-review")
+	outputDir := filepath.Join(t.TempDir(), "loomcog-prd-review")
 	cmd.SetArgs([]string{
 		"--server", server.URL + "/loom/v1",
 		"--output", "json",
@@ -77,13 +77,13 @@ func TestSkillInstallMarketDryRunOutputsPreviewAndDoesNotWrite(t *testing.T) {
 	if err := json.Unmarshal(out.Bytes(), &payload); err != nil {
 		t.Fatalf("decode output: %v\n%s", err, out.String())
 	}
-	if payload["previewSchemaVersion"] != "loomloom-skill-preview/v1" {
+	if payload["previewSchemaVersion"] != "loomcog-skill-preview/v1" {
 		t.Fatalf("previewSchemaVersion=%v", payload["previewSchemaVersion"])
 	}
 	if payload["installable"] != true {
 		t.Fatalf("installable=%v", payload["installable"])
 	}
-	if payload["skillName"] != "loomloom-prd-review" {
+	if payload["skillName"] != "loomcog-prd-review" {
 		t.Fatalf("skillName=%v", payload["skillName"])
 	}
 	fields, ok := payload["fields"].([]any)
@@ -121,7 +121,7 @@ func TestSkillInstallMarketTextPreviewShowsEnumValues(t *testing.T) {
 		"--server", server.URL + "/loom/v1",
 		"skill", "install", "market", "listing-1",
 		"--agent", "codex",
-		"--output-dir", filepath.Join(t.TempDir(), "loomloom-prd-review"),
+		"--output-dir", filepath.Join(t.TempDir(), "loomcog-prd-review"),
 		"--dry-run",
 	})
 	if err := cmd.Execute(); err != nil {
@@ -155,7 +155,7 @@ func TestSkillInstallMarketWritesConcreteListingID(t *testing.T) {
 	cmd := newRootCmdWithVerifiedServer(t, server.URL+"/loom/v1")
 	cmd.SetOut(&out)
 	cmd.SetErr(&bytes.Buffer{})
-	outputDir := filepath.Join(t.TempDir(), "loomloom-prd-review")
+	outputDir := filepath.Join(t.TempDir(), "loomcog-prd-review")
 	cmd.SetArgs([]string{
 		"--server", server.URL + "/loom/v1",
 		"skill", "install", "market", "listing-1",
@@ -170,8 +170,8 @@ func TestSkillInstallMarketWritesConcreteListingID(t *testing.T) {
 		t.Fatalf("read skill: %v", err)
 	}
 	skillText := string(skillBytes)
-	if !strings.Contains(skillText, "loomloom market show listing-1") ||
-		!strings.Contains(skillText, "loomloom market run listing-1") {
+	if !strings.Contains(skillText, "loomcog market show listing-1") ||
+		!strings.Contains(skillText, "loomcog market run listing-1") {
 		t.Fatalf("SKILL.md did not include concrete listing ID:\n%s", skillText)
 	}
 	if strings.Contains(skillText, "<listing-id>") {
@@ -180,7 +180,7 @@ func TestSkillInstallMarketWritesConcreteListingID(t *testing.T) {
 	if !strings.Contains(skillText, "Allowed values (server data):") || !strings.Contains(skillText, "Seed") || !strings.Contains(skillText, "Series A") {
 		t.Fatalf("SKILL.md missing enum values:\n%s", skillText)
 	}
-	metadataBytes, err := os.ReadFile(filepath.Join(outputDir, "loomloom-skill.json"))
+	metadataBytes, err := os.ReadFile(filepath.Join(outputDir, "loomcog-skill.json"))
 	if err != nil {
 		t.Fatalf("read metadata: %v", err)
 	}
@@ -206,7 +206,7 @@ func TestSkillInstallTemplateSpecWritesFiles(t *testing.T) {
 	cmd := newRootCmdWithVerifiedServer(t, server.URL+"/loom/v1")
 	cmd.SetOut(&out)
 	cmd.SetErr(&bytes.Buffer{})
-	outputDir := filepath.Join(t.TempDir(), "loomloom-internal-report")
+	outputDir := filepath.Join(t.TempDir(), "loomcog-internal-report")
 	cmd.SetArgs([]string{
 		"--server", server.URL + "/loom/v1",
 		"skill", "install", "template-spec", "tmpl-1", "ver-1",
@@ -229,7 +229,7 @@ func TestSkillInstallTemplateSpecWritesFiles(t *testing.T) {
 	if !strings.Contains(string(skillBytes), "Keep it concise") || !strings.Contains(string(skillBytes), `{"topic":"Q3"}`) {
 		t.Fatalf("SKILL.md missing schema instructions or sample rows:\n%s", string(skillBytes))
 	}
-	if !strings.Contains(string(skillBytes), "loomloom input-asset upload <file>") ||
+	if !strings.Contains(string(skillBytes), "loomcog input-asset upload <file>") ||
 		!strings.Contains(string(skillBytes), "input_asset_id") ||
 		!strings.Contains(string(skillBytes), "Do not guess, invent, or substitute important user materials") ||
 		!strings.Contains(string(skillBytes), "Do not use them as the user's actual input unless the user explicitly confirms those values") ||
@@ -242,7 +242,7 @@ func TestSkillInstallTemplateSpecWritesFiles(t *testing.T) {
 		!strings.Contains(string(skillBytes), "currently unavailable to run") {
 		t.Fatalf("SKILL.md missing user-facing status wording guidance:\n%s", string(skillBytes))
 	}
-	metadataBytes, err := os.ReadFile(filepath.Join(outputDir, "loomloom-skill.json"))
+	metadataBytes, err := os.ReadFile(filepath.Join(outputDir, "loomcog-skill.json"))
 	if err != nil {
 		t.Fatalf("read metadata: %v", err)
 	}
@@ -259,7 +259,7 @@ func TestSkillInstallTemplateSpecWritesFiles(t *testing.T) {
 	if metadata["source_id"] != "tmpl-1:ver-1" {
 		t.Fatalf("source_id=%v", metadata["source_id"])
 	}
-	if metadata["skill_name"] != "loomloom-internal-report" {
+	if metadata["skill_name"] != "loomcog-internal-report" {
 		t.Fatalf("skill_name=%v", metadata["skill_name"])
 	}
 }
@@ -284,7 +284,7 @@ func TestSkillInstallTemplateSpecUsesRequestedVersionSchema(t *testing.T) {
 	cmd := newRootCmdWithVerifiedServer(t, server.URL+"/loom/v1")
 	cmd.SetOut(&out)
 	cmd.SetErr(&bytes.Buffer{})
-	outputDir := filepath.Join(t.TempDir(), "loomloom-versioned-report")
+	outputDir := filepath.Join(t.TempDir(), "loomcog-versioned-report")
 	cmd.SetArgs([]string{
 		"--server", server.URL + "/loom/v1",
 		"skill", "install", "template-spec", "tmpl-1", "ver-1",
@@ -326,7 +326,7 @@ func TestSkillInstallTemplateSpecRequiresVersionObject(t *testing.T) {
 	cmd := newRootCmdWithVerifiedServer(t, server.URL+"/loom/v1")
 	cmd.SetOut(&out)
 	cmd.SetErr(&bytes.Buffer{})
-	outputDir := filepath.Join(t.TempDir(), "loomloom-versioned-report")
+	outputDir := filepath.Join(t.TempDir(), "loomcog-versioned-report")
 	cmd.SetArgs([]string{
 		"--server", server.URL + "/loom/v1",
 		"skill", "install", "template-spec", "tmpl-1", "ver-1",
@@ -360,7 +360,7 @@ func TestSkillInstallTemplateSpecPrefersDirectVersionSchema(t *testing.T) {
 	cmd := newRootCmdWithVerifiedServer(t, server.URL+"/loom/v1")
 	cmd.SetOut(&out)
 	cmd.SetErr(&bytes.Buffer{})
-	outputDir := filepath.Join(t.TempDir(), "loomloom-versioned-report")
+	outputDir := filepath.Join(t.TempDir(), "loomcog-versioned-report")
 	cmd.SetArgs([]string{
 		"--server", server.URL + "/loom/v1",
 		"skill", "install", "template-spec", "tmpl-1", "ver-1",
@@ -402,7 +402,7 @@ func TestSkillInstallTemplateSpecWorkbookOnlyDryRunWarns(t *testing.T) {
 	cmd := newRootCmdWithVerifiedServer(t, server.URL+"/loom/v1")
 	cmd.SetOut(&out)
 	cmd.SetErr(&bytes.Buffer{})
-	outputDir := filepath.Join(t.TempDir(), "loomloom-workbook-only")
+	outputDir := filepath.Join(t.TempDir(), "loomcog-workbook-only")
 	cmd.SetArgs([]string{
 		"--server", server.URL + "/loom/v1",
 		"--output", "json",
@@ -448,7 +448,7 @@ func TestSkillInstallTemplateSpecWorkbookOnlyInstallWarns(t *testing.T) {
 	cmd := newRootCmdWithVerifiedServer(t, server.URL+"/loom/v1")
 	cmd.SetOut(&out)
 	cmd.SetErr(&bytes.Buffer{})
-	outputDir := filepath.Join(t.TempDir(), "loomloom-workbook-only")
+	outputDir := filepath.Join(t.TempDir(), "loomcog-workbook-only")
 	cmd.SetArgs([]string{
 		"--server", server.URL + "/loom/v1",
 		"skill", "install", "template-spec", "tmpl-1", "ver-1",
@@ -461,7 +461,7 @@ func TestSkillInstallTemplateSpecWorkbookOnlyInstallWarns(t *testing.T) {
 	if !strings.Contains(out.String(), "warning\tinput_schema_workbook_only") {
 		t.Fatalf("install output missing workbook_only warning:\n%s", out.String())
 	}
-	metadataBytes, err := os.ReadFile(filepath.Join(outputDir, "loomloom-skill.json"))
+	metadataBytes, err := os.ReadFile(filepath.Join(outputDir, "loomcog-skill.json"))
 	if err != nil {
 		t.Fatalf("read metadata: %v", err)
 	}
@@ -506,7 +506,7 @@ func TestSkillInstallDryRunConflictReturnsStructuredError(t *testing.T) {
 	}))
 	defer server.Close()
 
-	outputDir := filepath.Join(t.TempDir(), "loomloom-prd-review")
+	outputDir := filepath.Join(t.TempDir(), "loomcog-prd-review")
 	if err := os.MkdirAll(outputDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -562,7 +562,7 @@ func TestSkillInstallDryRunMissingParentIsOutputDirError(t *testing.T) {
 	cmd := newRootCmdWithVerifiedServer(t, server.URL+"/loom/v1")
 	cmd.SetOut(&out)
 	cmd.SetErr(&bytes.Buffer{})
-	outputDir := filepath.Join(t.TempDir(), "missing-parent", "loomloom-prd-review")
+	outputDir := filepath.Join(t.TempDir(), "missing-parent", "loomcog-prd-review")
 	cmd.SetArgs([]string{
 		"--server", server.URL + "/loom/v1",
 		"--output", "json",
@@ -626,7 +626,7 @@ func TestSkillInstallDryRunOutputDirMustMatchGeneratedSkillName(t *testing.T) {
 	if payload["installable"] != false {
 		t.Fatalf("installable=%v", payload["installable"])
 	}
-	if payload["skillName"] != "loomloom-prd-review" {
+	if payload["skillName"] != "loomcog-prd-review" {
 		t.Fatalf("skillName=%v", payload["skillName"])
 	}
 	if payload["blockingReason"] != "output_dir_name_mismatch" {
@@ -657,7 +657,7 @@ func TestSkillUninstallDryRunOutputsPreviewAndDoesNotDelete(t *testing.T) {
 	if err := json.Unmarshal(out.Bytes(), &payload); err != nil {
 		t.Fatalf("decode output: %v\n%s", err, out.String())
 	}
-	if payload["previewSchemaVersion"] != "loomloom-skill-uninstall-preview/v1" {
+	if payload["previewSchemaVersion"] != "loomcog-skill-uninstall-preview/v1" {
 		t.Fatalf("previewSchemaVersion=%v", payload["previewSchemaVersion"])
 	}
 	if payload["removable"] != true {
@@ -813,8 +813,8 @@ func writeInstalledSkillDir(t *testing.T, extraFile bool) string {
 		t.Fatal(err)
 	}
 	metadata := `{
-		"schema_version":"loomloom-skill/v1",
-		"generated_by":"loomloom-cli",
+		"schema_version":"loomcog-skill/v1",
+		"generated_by":"loomcog-cli",
 		"source_type":"market_listing",
 		"agent":"codex",
 		"generated_at":"2026-06-30T00:00:00Z",
@@ -824,7 +824,7 @@ func writeInstalledSkillDir(t *testing.T, extraFile bool) string {
 		"input_schema_mode":"schema",
 		"listing_id":"listing-1"
 	}`
-	if err := os.WriteFile(filepath.Join(skillDir, "loomloom-skill.json"), []byte(metadata), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(skillDir, "loomcog-skill.json"), []byte(metadata), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if extraFile {

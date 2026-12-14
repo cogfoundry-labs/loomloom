@@ -33,24 +33,24 @@ Tell the user in their language that the changed input must be checked and recon
 
 Use official templates unless the user explicitly asks to create or execute their own private template.
 
-Before fee confirmation, run `loomloom template model-cost-range <template-id> --version <schema.version>` using the version returned by `template schema`. Show the per-task history as described in `billing.md`; missing history or a failed lookup does not block confirmation. Refresh the lookup and confirmation if the template version changes.
+Before fee confirmation, run `loomcog template model-cost-range <template-id> --version <schema.version>` using the version returned by `template schema`. Show the per-task history as described in `billing.md`; missing history or a failed lookup does not block confirmation. Refresh the lookup and confirmation if the template version changes.
 
 Discover and inspect:
 
 ```bash
-loomloom template list
-loomloom template schema <template-id>
-loomloom model list --step-type <text-generate|image-generate|video-generate>
+loomcog template list
+loomcog template schema <template-id>
+loomcog model list --step-type <text-generate|image-generate|video-generate>
 ```
 
 ### Workbook flow
 
-1. `loomloom template download <template-id>`
+1. `loomcog template download <template-id>`
 2. Let the user fill or approve the workbook.
-3. `loomloom template validate-file <template-id> <xlsx-path>`
-4. `loomloom template precheck-file <template-id> <xlsx-path>`
+3. `loomcog template validate-file <template-id> <xlsx-path>`
+4. `loomcog template precheck-file <template-id> <xlsx-path>`
 5. Show the official-template fee confirmation and wait for explicit confirmation.
-6. `loomloom template submit-file <template-id> <xlsx-path> --client-request-id <id>`
+6. `loomcog template submit-file <template-id> <xlsx-path> --client-request-id <id>`
 7. Watch the run and retrieve the result workbook.
 
 Use `template backfill-results` only when the user explicitly needs the older local backfill flow.
@@ -60,10 +60,10 @@ Use `template backfill-results` only when the user explicitly needs the older lo
 Use only for an explicit programmatic-input request:
 
 1. Prepare JSON or JSONL rows.
-2. `loomloom run validate <template-id> -f <rows.json-or-jsonl>`
-3. `loomloom run precheck <template-id> -f <rows.json-or-jsonl>`
+2. `loomcog run validate <template-id> -f <rows.json-or-jsonl>`
+3. `loomcog run precheck <template-id> -f <rows.json-or-jsonl>`
 4. Show the official-template fee confirmation and wait for explicit confirmation.
-5. `loomloom run execute <template-id> -f <rows.json-or-jsonl> --client-request-id <id>`
+5. `loomcog run execute <template-id> -f <rows.json-or-jsonl> --client-request-id <id>`
 
 ## Private Templates
 
@@ -71,23 +71,23 @@ Private execution always binds to an explicit `template_id + version_id`. Do not
 
 ### Workbook flow
 
-1. `loomloom template-spec download-workbook <template-id> <version-id>`
+1. `loomcog template-spec download-workbook <template-id> <version-id>`
 2. Let the user fill or approve the workbook.
-3. `loomloom template-spec validate-workbook <template-id> <version-id> <xlsx-path>`
-4. `loomloom template-spec precheck-workbook <template-id> <version-id> <xlsx-path>`
+3. `loomcog template-spec validate-workbook <template-id> <version-id> <xlsx-path>`
+4. `loomcog template-spec precheck-workbook <template-id> <version-id> <xlsx-path>`
 5. Show the private-template fee confirmation and wait for explicit confirmation.
-6. `loomloom template-spec submit-workbook <template-id> <version-id> <xlsx-path> --client-request-id <id>`
+6. `loomcog template-spec submit-workbook <template-id> <version-id> <xlsx-path> --client-request-id <id>`
 
 ### JSONL flow
 
 Use only for an explicit JSONL/API/programmatic request:
 
 1. Prepare the JSONL rows.
-2. `loomloom orchestration-input upload <file.jsonl>`
+2. `loomcog orchestration-input upload <file.jsonl>`
 3. Preserve the returned `inputFileId`.
-4. `loomloom template-spec precheck <template-id> --version-id <version-id> --input-file-id <input_file_id>`
+4. `loomcog template-spec precheck <template-id> --version-id <version-id> --input-file-id <input_file_id>`
 5. Show the private-template fee confirmation and wait for explicit confirmation.
-6. `loomloom template-spec run <template-id> --version-id <version-id> --input-file-id <input_file_id> --client-request-id <id>`
+6. `loomcog template-spec run <template-id> --version-id <version-id> --input-file-id <input_file_id> --client-request-id <id>`
 
 For common single-root workflows, each non-empty JSONL line may be a flat object with string values. Unified rows using `steps.<step-id>.executions[]` are also supported when exact step mappings are known. Parameter values must be strings and supported by the selected version. Never guess step IDs.
 
@@ -96,13 +96,13 @@ For common single-root workflows, each non-empty JSONL line may be a flat object
 Use:
 
 ```bash
-loomloom run list
-loomloom run get <run-id>
-loomloom run watch <run-id>
-loomloom run result-rows <run-id>
-loomloom run result-workbook <run-id>
-loomloom artifact list <run-id>
-loomloom artifact download <run-id>
+loomcog run list
+loomcog run get <run-id>
+loomcog run watch <run-id>
+loomcog run result-rows <run-id>
+loomcog run result-workbook <run-id>
+loomcog artifact list <run-id>
+loomcog artifact download <run-id>
 ```
 
 Preserve `runId` exactly from the submission response.
@@ -114,7 +114,7 @@ Do not print workbook base64 `content`. Do not copy temporary signed `accessUrl`
 Do not paste large files into model context. Upload raw source files first:
 
 ```bash
-loomloom input-asset upload <file>
+loomcog input-asset upload <file>
 ```
 
 Preserve the returned `input_asset_id` and use it only in a schema field that accepts an asset reference. It is not the `inputFileId` used by private-template JSONL execution.

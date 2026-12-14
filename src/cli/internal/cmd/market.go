@@ -19,15 +19,15 @@ import (
 	"text/tabwriter"
 	"unicode"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/client"
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/publicinput"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/client"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/publicinput"
 	"github.com/spf13/cobra"
 )
 
 func newMarketCmd(opts *rootOptions) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "market",
-		Short: "Discover skills and use the LoomLoom Market",
+		Short: "Discover skills and use the LoomCog Market",
 	}
 	cmd.AddCommand(
 		newMarketBundleCmd(opts),
@@ -833,7 +833,7 @@ func stableMarketClientRequestID(seed any) (string, error) {
 		return "", fmt.Errorf("build stable clientRequestId: %w", err)
 	}
 	sum := sha256.Sum256(data)
-	return "loomloom-cli-market-" + fmt.Sprintf("%x", sum[:16]), nil
+	return "loomcog-cli-market-" + fmt.Sprintf("%x", sum[:16]), nil
 }
 
 func marketQuotePayload(input marketInputPayload, paymentPreference string) map[string]any {
@@ -1186,7 +1186,7 @@ func isBidiControl(r rune) bool {
 
 func newDeprecatedMarketRelistCmd(opts *rootOptions) *cobra.Command {
 	cmd := newMarketSaleStatusCmd(opts, "relist", "Restore a Market SkillApp listing", "list")
-	cmd.Deprecated = "use 'loomloom listing relist <listing-id>'"
+	cmd.Deprecated = "use 'loomcog listing relist <listing-id>'"
 	return cmd
 }
 

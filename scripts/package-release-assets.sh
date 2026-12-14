@@ -8,7 +8,7 @@ usage() {
   cat <<'EOF'
 Usage: scripts/package-release-assets.sh --version <tag> [--out-dir <path>]
 
-Build and package LoomLoom CLI release assets.
+Build and package LoomCog CLI release assets.
 
 Options:
   --version <tag>    Version injected into the CLI binary, for example v0.1.0-beta.1
@@ -181,7 +181,7 @@ mkdir -p "$dist_dir" "$out_dir"
 build_cli() {
   local goos="$1"
   local goarch="$2"
-  local output_path="$dist_dir/loomloom-${goos}-${goarch}"
+  local output_path="$dist_dir/loomcog-${goos}-${goarch}"
   if [[ "$goos" == "windows" ]]; then
     output_path="${output_path}.exe"
   fi
@@ -192,24 +192,24 @@ build_cli() {
     CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" GOWORK=off \
       go build \
         -buildvcs=false \
-        -ldflags "-X github.com/cogfoundry-labs/loomloom/src/cli/internal/version.Version=${VERSION}" \
+        -ldflags "-X github.com/cogfoundry-labs/LoomCog/src/cli/internal/version.Version=${VERSION}" \
         -o "$output_path" \
-        ./cmd/loomloom
+        ./cmd/loomcog
   )
 }
 
 verify_bundled_docs() {
   verification_dir="$(mktemp -d)"
-  local binary="$verification_dir/loomloom"
+  local binary="$verification_dir/loomcog"
 
   echo "verifying bundled TemplateSpec docs"
   (
     cd "$repo_root/src/cli"
     GOWORK=off go build \
       -buildvcs=false \
-      -ldflags "-X github.com/cogfoundry-labs/loomloom/src/cli/internal/version.Version=${VERSION}" \
+      -ldflags "-X github.com/cogfoundry-labs/LoomCog/src/cli/internal/version.Version=${VERSION}" \
       -o "$binary" \
-      ./cmd/loomloom
+      ./cmd/loomcog
   )
   "$binary" template-spec docs spec >/dev/null
   "$binary" template-spec docs spec --lang zh-CN >/dev/null
@@ -223,12 +223,12 @@ package_binary() {
   echo "packaging binary: $name"
   staging="$(mktemp -d)"
   if [[ "$name" == *.exe ]]; then
-    cp "$binary" "$staging/loomloom.exe"
-    create_archive zip "$staging/release.zip" "$staging" loomloom.exe
+    cp "$binary" "$staging/loomcog.exe"
+    create_archive zip "$staging/release.zip" "$staging" loomcog.exe
     mv "$staging/release.zip" "$out_dir/${name%.exe}.zip"
   else
-    cp "$binary" "$staging/loomloom"
-    create_archive tar.gz "$out_dir/${name}.tar.gz" "$staging" loomloom
+    cp "$binary" "$staging/loomcog"
+    create_archive tar.gz "$out_dir/${name}.tar.gz" "$staging" loomcog
   fi
   rm -rf "$staging"
 }
@@ -248,14 +248,14 @@ done
 
 while IFS= read -r binary; do
   package_binary "$binary"
-done < <(find "$dist_dir" -type f -name 'loomloom-*' | sort)
+done < <(find "$dist_dir" -type f -name 'loomcog-*' | sort)
 
 echo "packaging skills"
 skill_archive_staging="$(mktemp -d)"
 mkdir -p "$skill_archive_staging/skills"
-cp -R "$repo_root/agent-guidance/loomloom" "$skill_archive_staging/skills/loomloom"
-create_archive tar.gz "$out_dir/loomloom-skills.tar.gz" "$skill_archive_staging" skills
-create_archive zip "$out_dir/loomloom-skills.zip" "$skill_archive_staging" skills
+cp -R "$repo_root/agent-guidance/loomcog" "$skill_archive_staging/skills/loomcog"
+create_archive tar.gz "$out_dir/loomcog-skills.tar.gz" "$skill_archive_staging" skills
+create_archive zip "$out_dir/loomcog-skills.zip" "$skill_archive_staging" skills
 
 verify_skill_archive_entries() {
   local archive_path="$1" format="$2" entry listing found_skill=0
@@ -266,24 +266,24 @@ verify_skill_archive_entries() {
   while IFS= read -r entry; do
     [[ -z "$entry" || "$entry" == */ ]] && continue
     case "$entry" in
-      skills/loomloom/*) ;;
+      skills/loomcog/*) ;;
       *)
         echo "unexpected Skill archive entry: $entry" >&2
         return 1
         ;;
     esac
-    if [[ "$entry" == "skills/loomloom/SKILL.md" ]]; then
+    if [[ "$entry" == "skills/loomcog/SKILL.md" ]]; then
       found_skill=1
     fi
   done <<<"$listing"
   if [[ "$found_skill" -ne 1 ]]; then
-    echo "Skill archive is missing skills/loomloom/SKILL.md: $archive_path" >&2
+    echo "Skill archive is missing skills/loomcog/SKILL.md: $archive_path" >&2
     return 1
   fi
 }
 
-verify_skill_archive_entries "$out_dir/loomloom-skills.tar.gz" tar.gz
-verify_skill_archive_entries "$out_dir/loomloom-skills.zip" zip
+verify_skill_archive_entries "$out_dir/loomcog-skills.tar.gz" tar.gz
+verify_skill_archive_entries "$out_dir/loomcog-skills.zip" zip
 
 cp "$repo_root"/scripts/install.sh "$repo_root"/scripts/install-gitee.sh "$repo_root"/scripts/install.ps1 \
   "$repo_root"/scripts/uninstall.sh "$repo_root"/scripts/uninstall.ps1 \

@@ -1,27 +1,27 @@
 ---
-name: loomloom
-description: Use this skill when the user mentions LoomLoom, loomloom, batch generation, batch processing, batch tasks, batch execution, template execution, template submission, Excel submission, template download, Excel validation, run results, result download, run id, task status, execution status, official templates, private templates, TemplateSpec, Excel/workbook templates, Market SkillApps, template market, public templates, SkillApp, listing, unlisting, relisting, price changes, fixed task fees, subscription bundles, subscription purchase and renewal, publishing to the Market, review submission, review status, creator earnings, template earnings, usage, orders, call records, installing LoomLoom, doctor, token, server, or when the user clearly wants multi-row input to produce batch outputs.
+name: loomcog
+description: Use this skill when the user mentions LoomCog, loomcog, batch generation, batch processing, batch tasks, batch execution, template execution, template submission, Excel submission, template download, Excel validation, run results, result download, run id, task status, execution status, official templates, private templates, TemplateSpec, Excel/workbook templates, Market SkillApps, template market, public templates, SkillApp, listing, unlisting, relisting, price changes, fixed task fees, subscription bundles, subscription purchase and renewal, publishing to the Market, review submission, review status, creator earnings, template earnings, usage, orders, call records, installing LoomCog, doctor, token, server, or when the user clearly wants multi-row input to produce batch outputs.
 ---
 
-# loomloom
+# loomcog
 
-LoomLoom is a template-based AI workflow platform for structured, repeatable AI work. Use it for batch or table-shaped generation, official and private template execution, TemplateSpec authoring, Market SkillApps, subscriptions and bundle management, creator listing management, local Agent Skill installation, run monitoring, and result retrieval.
+LoomCog is a template-based AI workflow platform for structured, repeatable AI work. Use it for batch or table-shaped generation, official and private template execution, TemplateSpec authoring, Market SkillApps, subscriptions and bundle management, creator listing management, local Agent Skill installation, run monitoring, and result retrieval.
 
-Do not use LoomLoom for ordinary one-off writing or chat unless the user explicitly asks for LoomLoom, templates, Excel/workbook input, a Market SkillApp, or batch/table-shaped processing.
+Do not use LoomCog for ordinary one-off writing or chat unless the user explicitly asks for LoomCog, templates, Excel/workbook input, a Market SkillApp, or batch/table-shaped processing.
 
-## Install And Update LoomLoom
+## Install And Update LoomCog
 
-When asked to install or update LoomLoom:
+When asked to install or update LoomCog:
 
-1. For the npm one-command setup, require one explicit `skills` Agent id. Run `npx @cogfoundry/loomloom@<version> install --agent <agent-id> --yes`; the setup command verifies that the selected Agent reports the `loomloom` Skill.
+1. For the npm one-command setup, require one explicit `skills` Agent id. Run `npx @cogfoundry/loomcog@<version> install --agent <agent-id> --yes`; the setup command verifies that the selected Agent reports the `loomcog` Skill.
 2. Do not omit `--agent` in an Agent or non-interactive session, and do not install the Skill for every detected Agent.
-3. For the shell or PowerShell installers, determine the current Agent's supported Skill root from its runtime configuration or official conventions, then use `<agent-skill-root>/loomloom` as the complete destination with `--skill-dir` or `-SkillDir`.
+3. For the shell or PowerShell installers, determine the current Agent's supported Skill root from its runtime configuration or official conventions, then use `<agent-skill-root>/loomcog` as the complete destination with `--skill-dir` or `-SkillDir`.
 4. Do not guess a Skill root or fall back to another Agent's directory. If the current Agent or root is unknown, ask the user for it.
-5. Verify either the npm setup success result or `<agent-skill-root>/loomloom/SKILL.md` after the explicit-directory path.
+5. Verify either the npm setup success result or `<agent-skill-root>/loomcog/SKILL.md` after the explicit-directory path.
 
 `npm install -g` updates only the CLI. When the user wants Agent authoring,
 install the matching Skill for the explicit Agent as well. For a Beta, use the
-exact requested version in the setup command; `loomloom update` follows stable
+exact requested version in the setup command; `loomcog update` follows stable
 `latest`. See [setup.md](references/setup.md) and
 [workflow-preview.md](references/workflow-preview.md) for viewer configuration.
 
@@ -56,7 +56,7 @@ Read every required reference for the current intent before answering with busin
 
 | Intent | Required references |
 |---|---|
-| Install/configure LoomLoom; token, server, platform, balance, console, or `doctor` | [setup.md](references/setup.md), [cli.md](references/cli.md) |
+| Install/configure LoomCog; token, server, platform, balance, console, or `doctor` | [setup.md](references/setup.md), [cli.md](references/cli.md) |
 | Execute an official or private template; validate, precheck, run, monitor, or retrieve results | [execution.md](references/execution.md), [billing.md](references/billing.md), [cli.md](references/cli.md) |
 | Create, explain, or version a private template or TemplateSpec | [template-spec.md](references/template-spec.md), [workflow-preview.md](references/workflow-preview.md), [billing.md](references/billing.md), [cli.md](references/cli.md) |
 | Show local workflow edits live, inspect a saved private version in the Web workbench, or return a viewing link | [workflow-preview.md](references/workflow-preview.md), [template-spec.md](references/template-spec.md), [cli.md](references/cli.md) |
@@ -122,20 +122,20 @@ saved version, use view-link directly. Stop only the retained preview process
 when editing is finished.
 
 ```text
-Business conversation → inspect current LoomLoom Server capabilities
-→ decide LoomLoom-only or Agent-assisted
+Business conversation → inspect current LoomCog Server capabilities
+→ decide LoomCog-only or Agent-assisted
 → TemplatePlan → User confirms plan → Generate local TemplateSpec draft
 → Start local preview → Immediately return draft link → User reviews/edits
-→ Check with the current LoomLoom Server → User confirms creation
+→ Check with the current LoomCog Server → User confirms creation
 → Create or append a version
-→ LoomLoom-only: continue normally; do not raise Skill Package with the creator
+→ LoomCog-only: continue normally; do not raise Skill Package with the creator
 → Agent-assisted: explain the required local capabilities before creation
 → after obtaining template_id: create the local Skill → preview → creator confirms upload
 → local trial → upload private Package Head → verify validationStatus=passed
 → only then complete authoring and allow Market publication
 ```
 
-Before classifying a request, use current Server facts rather than intuition: resolve its input/output modalities with `loomloom capability resolve`, and inspect `authoring-context`, `contracts`, or `model list` when needed. If the supported TemplateSpec and hosted execution can complete the requested work, treat it as LoomLoom-only and do not mention a Skill Package to the creator. Hosted Code Steps and bounded Loops are part of that hosted execution when the target Server accepts them: deterministic data shaping, validation, file, image, and video transforms with the Python standard library and the bundled Pillow, numpy, pydantic, jinja2, and PyAV, conditional branches, and bounded quality rework belong in the template, not in a local Skill (see [Code and Loop Steps](references/template-spec.md#code-and-loop-steps)). Treat the work as Agent-assisted when a required capability is not available from the current Server and must be supplied locally, including online search or current information, external websites or APIs, browser interaction, local tools or code that needs network access or libraries beyond that bundled set, local files, HTML or special-format handling the Server cannot produce, or open-ended runtime decisions.
+Before classifying a request, use current Server facts rather than intuition: resolve its input/output modalities with `loomcog capability resolve`, and inspect `authoring-context`, `contracts`, or `model list` when needed. If the supported TemplateSpec and hosted execution can complete the requested work, treat it as LoomCog-only and do not mention a Skill Package to the creator. Hosted Code Steps and bounded Loops are part of that hosted execution when the target Server accepts them: deterministic data shaping, validation, file, image, and video transforms with the Python standard library and the bundled Pillow, numpy, pydantic, jinja2, and PyAV, conditional branches, and bounded quality rework belong in the template, not in a local Skill (see [Code and Loop Steps](references/template-spec.md#code-and-loop-steps)). Treat the work as Agent-assisted when a required capability is not available from the current Server and must be supplied locally, including online search or current information, external websites or APIs, browser interaction, local tools or code that needs network access or libraries beyond that bundled set, local files, HTML or special-format handling the Server cannot produce, or open-ended runtime decisions.
 
 An Agent-assisted package is built by the Agent, not by the CLI. Explain the required Agent-local capabilities and include the local Skill in the TemplatePlan before creating the private template. The actual upload happens only after the template has a `template_id`. Show the package preview, obtain confirmation, and run the default local trial before uploading. Read the private Package Head back and require `validationStatus=passed` before declaring authoring complete or publishing the template to Market. If the creator declines the required local assistance or package upload, or if creation, trial, upload, or validation fails, stop this authoring and publication path; do not publish a template that cannot deliver its promised behavior. Every later package replacement repeats preview, creator confirmation, the default local trial, upload, and validation. Do not present backend package modes or backend-generated packages as user choices.
 
@@ -150,8 +150,8 @@ Before changing, copying, or appending a version to an existing private
 template, inspect the exact target version reported by the current Server:
 
 ```text
-loomloom template-spec get <template-id> --output json
-loomloom template-spec versions <template-id> --output json
+loomcog template-spec get <template-id> --output json
+loomcog template-spec versions <template-id> --output json
 ```
 
 Resolve whether the user means the published, latest, or another explicit
@@ -167,14 +167,14 @@ or provider-native fields. Read the current v2 protocol and the target
 environment's authoring facts first:
 
 ```text
-loomloom model types --output json
-loomloom template-spec docs spec --lang zh-CN
-loomloom template-spec docs inputs --lang zh-CN
-loomloom template-spec docs bindings --lang zh-CN
-loomloom capability resolve --input <modality> --output-modality <modality> --output json
-loomloom template-spec authoring-context --output json
-loomloom template-spec contracts <model-id> --output json
-loomloom model list --step-type <step-type> --output json
+loomcog model types --output json
+loomcog template-spec docs spec --lang zh-CN
+loomcog template-spec docs inputs --lang zh-CN
+loomcog template-spec docs bindings --lang zh-CN
+loomcog capability resolve --input <modality> --output-modality <modality> --output json
+loomcog template-spec authoring-context --output json
+loomcog template-spec contracts <model-id> --output json
+loomcog model list --step-type <step-type> --output json
 ```
 
 First classify every v1 Step by its business input and output modalities, then
@@ -206,7 +206,7 @@ successful check, compare at least the Step topology, every non-empty
 Instruction, input transports, upstream bindings, model-selection policy,
 user-visible outputs, and failure policy. If any meaning is missing or changed,
 stop with `semantic_review_required`; do not create the version. Show this
-semantic diff before asking for creation confirmation. On the current LoomLoom
+semantic diff before asking for creation confirmation. On the current LoomCog
 Server, `create-version` advances both `latestVersionId` and
 `publishedVersionId`; disclose that impact before confirmation and read both
 pointers back afterward.
@@ -216,7 +216,7 @@ currently authorable. Report `missing_fixed_contract` or choose another
 returned target model; never produce a v2 draft that claims the missing
 contract exists. Rewrite the v1 definition as v2
 `templateInputs`, `executionBinding`, and `inputBindings`. Use
-`loomloom template-spec get-version <template-id> <version-id> -f historical.json`
+`loomcog template-spec get-version <template-id> <version-id> -f historical.json`
 to retrieve an owner-visible historical definition when needed. Then run
 `check` against the same Server where the new version will be saved and create
 a new immutable version only after explicit confirmation. Do not promise a lossless or automatic v1-to-v2 conversion.
@@ -265,7 +265,7 @@ This automatic package installation does not authorize a paid run. Creator packa
 
 **Match the user's language.** Respond in the language evident from the user's messages. If it is not yet evident, default to Chinese for ShengSuanYun and English for CogFoundry. Apply this to every user-facing message, including predefined templates, confirmations, warnings, and errors. Preserve commands, URLs, identifiers, amounts, and currency codes when localizing.
 
-Determine the current platform only from the user's explicit selection or a successful `loomloom doctor --output json` result. Never infer it from a hostname, location, language, or other context.
+Determine the current platform only from the user's explicit selection or a successful `loomcog doctor --output json` result. Never infer it from a hostname, location, language, or other context.
 
 1. **Protect credentials.** Send a token only over HTTPS to the explicitly configured host. Never expose it, follow it across domains, or reuse it across platforms/environments.
 2. **Default to Excel.** Use JSON/JSONL only when the user explicitly requests programmatic input or supplies a compatible request file.
@@ -280,9 +280,9 @@ Determine the current platform only from the user's explicit selection or a succ
 11. **Use current sources of truth.** Use CLI help for syntax, CLI-bundled TemplateSpec docs for the contract, downloaded workbooks for input shape, and returned service fields for state and IDs.
 12. **Keep technical details internal by default.** Translate raw JSON and backend fields into business language unless the user asks for CLI/API details.
 13. **Avoid loading large files into context.** Upload them and preserve returned IDs according to `execution.md`.
-14. **Use platform-specific official API documentation when needed.** When a task requires HTTP API details not covered by the local references—such as endpoints, authentication, request or response fields, OpenAPI definitions, or newly introduced APIs—first determine the current LoomLoom platform from the user's explicit selection or a successful `loomloom doctor --output json` result.
+14. **Use platform-specific official API documentation when needed.** When a task requires HTTP API details not covered by the local references—such as endpoints, authentication, request or response fields, OpenAPI definitions, or newly introduced APIs—first determine the current LoomCog platform from the user's explicit selection or a successful `loomcog doctor --output json` result.
 
-    For ShengSuanYun, consult the official LoomLoom API documentation:
+    For ShengSuanYun, consult the official LoomCog API documentation:
 
     `https://lean.shengsuanyun.com/apidocs/loomloom/api`
 

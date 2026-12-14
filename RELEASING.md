@@ -1,17 +1,17 @@
-# Releasing LoomLoom CLI
+# Releasing LoomCog CLI
 
 This document defines how versions, branches, and tags are cut. The release
 workflows enforce it (`scripts/resolve-release-source-branch.sh`).
 
 ## Versions
 
-LoomLoom CLI follows [Semantic Versioning](https://semver.org/). While the major
+LoomCog CLI follows [Semantic Versioning](https://semver.org/). While the major
 version is 0:
 
 - **Minor** (`0.7.0`) ships new features and may include breaking changes.
 - **Patch** (`0.7.1`) ships fixes only.
 
-CLI versions are independent of LoomLoom server versions. Release notes state
+CLI versions are independent of LoomCog server versions. Release notes state
 which server versions a release was verified against.
 
 ## Tags
@@ -51,7 +51,7 @@ read-back failure fails the workflow; publication may already have completed,
 so repair the tag rather than republishing the immutable version.
 
 Before a stable publication, enable **Allow npm dist-tag** on the Trusted
-Publisher for `@cogfoundry/loomloom`, repository `cogfoundry-labs/loomloom`,
+Publisher for `@cogfoundry/loomcog`, repository `cogfoundry-labs/LoomCog`,
 workflow `npm-release.yml`, environment `npm-release`. Publishing permission
 alone does not grant dist-tag access. See the
 [npm Trusted Publisher documentation](https://docs.npmjs.com/trusted-publishers/#managing-dist-tags-with-trusted-publishing).
@@ -70,5 +70,5 @@ This permission must be verified separately before release.
 3. The `release` workflow builds the archives, publishes the GitHub release, and
    mirrors the source branch and tag. The `npm release` workflow publishes to
    npm after the GitHub release is published.
-4. Verify `npm view @cogfoundry/loomloom dist-tags` and install the published
+4. Verify `npm view @cogfoundry/loomcog dist-tags` and install the published
    version.

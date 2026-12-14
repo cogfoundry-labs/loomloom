@@ -6,7 +6,8 @@ release/
 .DS_Store
 src/cli/batchjob-cli
 src/cli/loomloom
+src/cli/loomcog
 intro/
 src/cli/internal/template_spec_docs/generated/*
 !src/cli/internal/template_spec_docs/generated/placeholder.txt
-agent-guidance/loomloom/generated-template-spec/
+agent-guidance/loomcog/generated-template-spec/

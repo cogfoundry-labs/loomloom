@@ -9,7 +9,7 @@ usage() {
   cat <<'EOF'
 Usage: scripts/download-github-release-assets.sh --repo <owner/repo> --tag <tag> --output-dir <directory>
 
-Download and verify a complete LoomLoom GitHub Release through its public,
+Download and verify a complete LoomCog GitHub Release through its public,
 stable release URLs. This avoids the GitHub release-assets API used by
 `gh release download`, which can return HTTP 500 even when public downloads
 are healthy.

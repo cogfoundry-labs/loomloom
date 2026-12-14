@@ -159,3 +159,10 @@ func TestUpdateCheckCacheFreshness(t *testing.T) {
 		t.Fatal("cache from another source was accepted")
 	}
 }
+
+func TestUpdateNoticeUsesLowercaseNPMPackage(t *testing.T) {
+	got := updateNotice("v0.10.0", "0.11.0")
+	if !strings.Contains(got, "@cogfoundry/loomcog@latest") {
+		t.Fatalf("updateNotice() = %q, want lowercase @cogfoundry/loomcog@latest", got)
+	}
+}

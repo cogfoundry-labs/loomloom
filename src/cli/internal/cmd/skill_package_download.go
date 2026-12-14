@@ -106,7 +106,7 @@ func downloadSkillPackageArchive(cmd *cobra.Command, opts *rootOptions, archiveP
 
 // Stage beside the destination so a failed write cannot truncate an existing ZIP.
 func writeSkillPackageArchive(target string, data []byte) error {
-	file, err := os.CreateTemp(filepath.Dir(target), ".loomloom-skill-download-*")
+	file, err := os.CreateTemp(filepath.Dir(target), ".loomcog-skill-download-*")
 	if err != nil {
 		return err
 	}

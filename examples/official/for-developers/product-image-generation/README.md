@@ -16,19 +16,19 @@ defined `MergePolicy`).
 Use it with:
 
 ```bash
-./src/cli/loomloom template-spec docs spec
-./src/cli/loomloom template-spec docs examples
-./src/cli/loomloom template-spec check examples/official/for-developers/product-image-generation/custom-template-text-image.spec.json
+./src/cli/loomcog template-spec docs spec
+./src/cli/loomcog template-spec docs examples
+./src/cli/loomcog template-spec check examples/official/for-developers/product-image-generation/custom-template-text-image.spec.json
 # Confirm before creating a private template; this writes remote state.
-./src/cli/loomloom template-spec create examples/official/for-developers/product-image-generation/custom-template-text-image.spec.json --version-note "initial version"
-./src/cli/loomloom template-spec download-workbook <template-id> <version-id> --output-file ./custom-input.xlsx
-./src/cli/loomloom template-spec validate-workbook <template-id> <version-id> ./custom-input.xlsx
+./src/cli/loomcog template-spec create examples/official/for-developers/product-image-generation/custom-template-text-image.spec.json --version-note "initial version"
+./src/cli/loomcog template-spec download-workbook <template-id> <version-id> --output-file ./custom-input.xlsx
+./src/cli/loomcog template-spec validate-workbook <template-id> <version-id> ./custom-input.xlsx
 ```
 
 Submitting the workbook creates a real run:
 
 ```bash
-./src/cli/loomloom template-spec precheck-workbook <template-id> <version-id> ./custom-input.xlsx
+./src/cli/loomcog template-spec precheck-workbook <template-id> <version-id> ./custom-input.xlsx
 # Review the estimate and confirm before submitting.
-./src/cli/loomloom template-spec submit-workbook <template-id> <version-id> ./custom-input.xlsx --client-request-id <stable-id>
+./src/cli/loomcog template-spec submit-workbook <template-id> <version-id> ./custom-input.xlsx --client-request-id <stable-id>
 ```

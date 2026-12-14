@@ -15,8 +15,8 @@ usage() {
 Usage: uninstall.sh [options]
 
 Options:
-  --install-dir <path>     Directory containing loomloom (default: ~/.local/bin)
-  --skill-dir <path>       Complete LoomLoom Skill directory to remove
+  --install-dir <path>     Directory containing loomcog (default: ~/.local/bin)
+  --skill-dir <path>       Complete LoomCog Skill directory to remove
   --cli-only               Remove only the CLI
   --skill-only             Remove only the skill pack
   --help                   Show this help text
@@ -81,10 +81,10 @@ fi
 resolve_config_file() {
   case "$(uname -s)" in
     Darwin)
-      printf '%s\n' "$HOME/Library/Application Support/loomloom/config.json"
+      printf '%s\n' "$HOME/Library/Application Support/loomcog/config.json"
       ;;
     *)
-      printf '%s\n' "${XDG_CONFIG_HOME:-$HOME/.config}/loomloom/config.json"
+      printf '%s\n' "${XDG_CONFIG_HOME:-$HOME/.config}/loomcog/config.json"
       ;;
   esac
 }
@@ -118,7 +118,7 @@ validate_skill_frontmatter() {
           value="${value#"${value%%[![:space:]]*}"}"
           value="${value%"${value##*[![:space:]]}"}"
           case "$value" in
-            loomloom|'"loomloom"'|"'loomloom'") ;;
+            loomcog|'"loomcog"'|"'loomcog'") ;;
             *) return 1 ;;
           esac
           name_count=$((name_count + 1))
@@ -168,8 +168,8 @@ validate_skill_dir() {
     fail_skill_validation "dangerous path: $canonical_dir"
     return 1
   fi
-  if [[ "$(basename -- "$canonical_dir")" != "loomloom" ]]; then
-    fail_skill_validation "target basename must be loomloom"
+  if [[ "$(basename -- "$canonical_dir")" != "loomcog" ]]; then
+    fail_skill_validation "target basename must be loomcog"
     return 1
   fi
 
@@ -179,7 +179,7 @@ validate_skill_dir() {
   if [[ ! -e "$skill_file" && ! -L "$skill_file" ]]; then
     if [[ -e "$references_dir" || -L "$references_dir" ||
           ( -d "$generated_template_spec_dir" && ! -L "$generated_template_spec_dir" ) ]]; then
-      fail_skill_validation "SKILL.md is missing while LoomLoom Skill directories are still present"
+      fail_skill_validation "SKILL.md is missing while LoomCog Skill directories are still present"
       return 1
     fi
     printf '%s\n' "$canonical_dir"
@@ -190,7 +190,7 @@ validate_skill_dir() {
     return 1
   fi
   if ! validate_skill_frontmatter "$skill_file"; then
-    fail_skill_validation "SKILL.md frontmatter must contain exactly 'name: loomloom'"
+    fail_skill_validation "SKILL.md frontmatter must contain exactly 'name: loomcog'"
     return 1
   fi
   if [[ ! -d "$references_dir" || -L "$references_dir" ]]; then
@@ -207,7 +207,7 @@ collect_user_skill_entries() {
   local skill_dir="$1" entry name scan_file
   USER_SKILL_ENTRIES=()
 
-  if ! scan_file="$(mktemp "${TMPDIR:-/tmp}/loomloom-uninstall.XXXXXX")"; then
+  if ! scan_file="$(mktemp "${TMPDIR:-/tmp}/loomcog-uninstall.XXXXXX")"; then
     fail_skill_validation "cannot create temporary file for Skill directory scan"
     return 1
   fi
@@ -248,7 +248,7 @@ print_user_skill_entries() {
 
 should_keep_user_skill_entries() {
   local answer use_tty=0
-  echo "Detected user files in the LoomLoom Skill directory:"
+  echo "Detected user files in the LoomCog Skill directory:"
   print_user_skill_entries "$final_skill_dir"
 
   if { : </dev/tty; } 2>/dev/null && { : >/dev/tty; } 2>/dev/null; then
@@ -377,17 +377,17 @@ uninstall_homebrew_cli() {
   if ! command -v brew >/dev/null 2>&1; then
     return
   fi
-  if ! brew list --versions loomloom >/dev/null 2>&1; then
+  if ! brew list --versions loomcog >/dev/null 2>&1; then
     return
   fi
-  brew uninstall loomloom
-  echo "removed Homebrew formula: loomloom"
+  brew uninstall loomcog
+  echo "removed Homebrew formula: loomcog"
   removed_any=1
 }
 
 if [[ "$REMOVE_CLI" -eq 1 ]]; then
   uninstall_homebrew_cli
-  cli_path="$INSTALL_DIR/loomloom"
+  cli_path="$INSTALL_DIR/loomcog"
   if [[ -f "$cli_path" ]]; then
     rm -f "$cli_path"
     echo "removed: $cli_path"
@@ -400,7 +400,7 @@ fi
 if [[ "$REMOVE_SKILL" -eq 1 ]]; then
   if [[ "$skill_dir_present" -eq 1 ]]; then
     if [[ "$skill_content_present" -eq 0 ]]; then
-      echo "no LoomLoom Skill content found: $final_skill_dir"
+      echo "no LoomCog Skill content found: $final_skill_dir"
       if [[ "${#USER_SKILL_ENTRIES[@]}" -gt 0 ]]; then
         echo "preserved existing files in: $final_skill_dir"
         print_user_skill_entries "$final_skill_dir"
@@ -420,7 +420,7 @@ if [[ "$REMOVE_SKILL" -eq 1 ]]; then
       fi
       rm -rf -- "$final_skill_dir/references"
       rm -f -- "$final_skill_dir/SKILL.md"
-      echo "removed LoomLoom Skill content from: $final_skill_dir"
+      echo "removed LoomCog Skill content from: $final_skill_dir"
       echo "preserved existing files in: $final_skill_dir"
       print_user_skill_entries "$final_skill_dir"
       removed_any=1

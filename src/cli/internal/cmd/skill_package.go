@@ -6,8 +6,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/client"
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/skill"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/client"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/skill"
 	"github.com/spf13/cobra"
 )
 

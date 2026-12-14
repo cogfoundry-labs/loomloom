@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/client"
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/publicinput"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/client"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/publicinput"
 )
 
 type Exporter struct {
@@ -86,7 +86,7 @@ func (e *Exporter) Install(ctx context.Context, opts Options) (*InstallResult, e
 	result := &InstallResult{
 		Preview:   preview,
 		Installed: true,
-		Metadata:  filepath.Join(opts.OutputDir, "loomloom-skill.json"),
+		Metadata:  filepath.Join(opts.OutputDir, "loomcog-skill.json"),
 		SkillFile: filepath.Join(opts.OutputDir, "SKILL.md"),
 		Trigger:   triggerExample(data.Metadata.DisplayName),
 	}
@@ -198,7 +198,7 @@ func (e *Exporter) loadMarket(ctx context.Context, opts Options) (TemplateData, 
 	return TemplateData{
 		Metadata: Metadata{
 			SchemaVersion:   MetadataSchemaVersion,
-			GeneratedBy:     "loomloom-cli",
+			GeneratedBy:     "loomcog-cli",
 			SourceType:      SourceMarketListing,
 			Agent:           string(opts.Agent),
 			GeneratedAt:     e.now().UTC().Format(time.RFC3339),
@@ -336,7 +336,7 @@ func (e *Exporter) loadUserTemplate(ctx context.Context, opts Options) (Template
 	return TemplateData{
 		Metadata: Metadata{
 			SchemaVersion:       MetadataSchemaVersion,
-			GeneratedBy:         "loomloom-cli",
+			GeneratedBy:         "loomcog-cli",
 			SourceType:          SourceUserTemplate,
 			Agent:               string(opts.Agent),
 			GeneratedAt:         e.now().UTC().Format(time.RFC3339),
@@ -597,12 +597,12 @@ func previewFromData(opts Options, data TemplateData) Preview {
 var nonSlugChars = regexp.MustCompile(`[^a-z0-9]+`)
 
 func SkillName(displayName string, fallback string) string {
-	const prefix = "loomloom-"
+	const prefix = "loomcog-"
 	slug := slugifySkillNamePart(displayName)
 	if slug == "" {
 		slug = slugifySkillNamePart(fallback)
 	}
-	if slug == "" || slug == "loomloom" {
+	if slug == "" || slug == "loomcog" {
 		slug = "skill"
 	}
 	if !strings.HasPrefix(slug, prefix) {
@@ -611,8 +611,8 @@ func SkillName(displayName string, fallback string) string {
 	if len(slug) > 63 {
 		slug = strings.Trim(slug[:63], "-")
 	}
-	if slug == "" || slug == "loomloom" {
-		return "loomloom-skill"
+	if slug == "" || slug == "loomcog" {
+		return "loomcog-skill"
 	}
 	return slug
 }
@@ -626,7 +626,7 @@ func slugifySkillNamePart(value string) string {
 func triggerExample(displayName string) string {
 	name := strings.TrimSpace(displayName)
 	if name == "" {
-		name = "this LoomLoom skill"
+		name = "this LoomCog skill"
 	}
 	return "Use " + name + " for a matching batch task."
 }

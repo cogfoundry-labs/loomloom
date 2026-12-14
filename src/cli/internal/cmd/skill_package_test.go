@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/client"
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/skill"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/client"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/skill"
 	"github.com/spf13/cobra"
 )
 
@@ -149,7 +149,7 @@ func TestMarketPackageInstallGeneratesAndVerifiesArchive(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			markerPath := filepath.Join(installed.Dir, ".loomloom-package.json")
+			markerPath := filepath.Join(installed.Dir, ".loomcog-package.json")
 			before, err := os.ReadFile(markerPath)
 			if err != nil {
 				t.Fatal(err)

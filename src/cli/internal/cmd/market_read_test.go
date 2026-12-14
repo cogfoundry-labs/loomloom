@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/client"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/client"
 )
 
 func TestMarketModelCostRangeContract(t *testing.T) {

@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/authflow"
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/platform"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/authflow"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/platform"
 )
 
 func TestLoginHelpDistinguishesAuthorizationAndHTTPTimeouts(t *testing.T) {

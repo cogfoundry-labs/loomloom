@@ -11,24 +11,24 @@ Use this reference whenever an exact CLI command, flag, returned ID, JSON output
 
 ## Inspect Current Syntax And Inputs
 
-- Command syntax, positional arguments, and flags: `loomloom <command> --help`
-- TemplateSpec JSON contract: `loomloom template-spec docs spec`
-- TemplateSpec patterns: `loomloom template-spec docs examples`
-- Natural-language authoring: `loomloom template-spec docs conversation`
-- Official-template fields: `loomloom template schema <template-id> --output json`
-- Market public fields: `loomloom market show <listing-id> --output json`
+- Command syntax, positional arguments, and flags: `loomcog <command> --help`
+- TemplateSpec JSON contract: `loomcog template-spec docs spec`
+- TemplateSpec patterns: `loomcog template-spec docs examples`
+- Natural-language authoring: `loomcog template-spec docs conversation`
+- Official-template fields: `loomcog template schema <template-id> --output json`
+- Market public fields: `loomcog market show <listing-id> --output json`
 - Workbook input shape: download the workbook and inspect its headers/instructions
 - Machine-readable chaining: use `--output json`
 
 Common persistent flags:
 
-- `--server <url>` / `-s`: use the specified LoomLoom Server for this command
+- `--server <url>` / `-s`: use the specified LoomCog Server for this command
 - `--token <token>` / `-t`: use the specified Bearer Token for authentication; treat it as a sensitive credential
 - `--timeout <duration>`: set the per-request HTTP timeout; the default is `30s`
 - `--output text|json` / `-o`: select text or JSON output
 - `--verbose` / `-v`: write diagnostic logs to stderr
 
-`loomloom --version` prints the CLI version and exits.
+`loomcog --version` prints the CLI version and exits.
 
 Treat CLI help and returned service data as authoritative for syntax, IDs, state, and available fields. Do not invent a flag or field from memory.
 
@@ -49,7 +49,7 @@ For execution commands, pass an explicit `--client-request-id`. Reuse it only fo
 
 - Failed `market model-cost-range` lookup: use the unavailable-history fallback in `billing.md` and continue confirmation.
 - Local flag, file, JSON, workbook, or schema error: correct the input and retry; do not run `doctor` automatically.
-- Authentication, endpoint, network, service-version, or unexpected service error: run `loomloom doctor`.
+- Authentication, endpoint, network, service-version, or unexpected service error: run `loomcog doctor`.
 - Ambiguous paid or remote-state-changing failure: query the relevant run, Listing, usage transaction, or review state before retrying.
 - Never invent missing IDs, hidden step IDs, fee fields, server state, or a successful outcome.
 
@@ -65,18 +65,18 @@ Keep raw field names for internal command chaining, not ordinary user summaries.
 
 ### Environment and inputs
 
-- `loomloom login [--no-browser] [--login-timeout <duration>]`
-- `loomloom logout`
-- `loomloom doctor`
-- `loomloom balance`
-- `loomloom doctor --server <url> [--name <profile>] --output json`
-- `loomloom server list`
-- `loomloom server use <name-or-server>`
-- `loomloom server remove <name-or-server>`
-- `loomloom input-asset upload <file>`
-- `loomloom orchestration-input upload <file.jsonl>`
+- `loomcog login [--no-browser] [--login-timeout <duration>]`
+- `loomcog logout`
+- `loomcog doctor`
+- `loomcog balance`
+- `loomcog doctor --server <url> [--name <profile>] --output json`
+- `loomcog server list`
+- `loomcog server use <name-or-server>`
+- `loomcog server remove <name-or-server>`
+- `loomcog input-asset upload <file>`
+- `loomcog orchestration-input upload <file.jsonl>`
 
-When no Server profile is selected, bare `loomloom login` offers the preset-platform selector only in an interactive terminal. Agents, CI jobs, piped commands, and `--output json` invocations must first obtain the user's platform choice and then pass the matching preset Server with `--server`; never treat an implicit fallback as platform selection. Browser login is supported for the ShengSuanYun and CogFoundry presets. Custom Servers use explicit API Token authentication.
+When no Server profile is selected, bare `loomcog login` offers the preset-platform selector only in an interactive terminal. Agents, CI jobs, piped commands, and `--output json` invocations must first obtain the user's platform choice and then pass the matching preset Server with `--server`; never treat an implicit fallback as platform selection. Browser login is supported for the ShengSuanYun and CogFoundry presets. Custom Servers use explicit API Token authentication.
 
 `login` waits up to five minutes for browser authorization by default. `--login-timeout` changes that human authorization window. The global `--timeout` flag remains the per-request HTTP timeout and applies to both the authorization-code exchange and credential verification. Non-positive values are invalid. A login profile is saved and activated only after the returned credential passes verification against the selected Server.
 
@@ -86,39 +86,39 @@ On successful `login --output json`, the `token` field is masked and is not a re
 
 ### Official templates
 
-- `loomloom template list`
-- `loomloom template schema <template-id>`
-- `loomloom template model-cost-range <template-id> [--version <vN>]`
-- `loomloom template download <template-id>`
-- `loomloom template validate-file <template-id> <xlsx-path>`
-- `loomloom template precheck-file <template-id> <xlsx-path>`
-- `loomloom template submit-file <template-id> <xlsx-path> --client-request-id <id>`
-- `loomloom template backfill-results <run-id> <xlsx-path>`
+- `loomcog template list`
+- `loomcog template schema <template-id>`
+- `loomcog template model-cost-range <template-id> [--version <vN>]`
+- `loomcog template download <template-id>`
+- `loomcog template validate-file <template-id> <xlsx-path>`
+- `loomcog template precheck-file <template-id> <xlsx-path>`
+- `loomcog template submit-file <template-id> <xlsx-path> --client-request-id <id>`
+- `loomcog template backfill-results <run-id> <xlsx-path>`
 
 ### TemplateSpec and private templates
 
-- `loomloom capability resolve --input <modality> --output-modality <modality> --output json`
-- `loomloom template-spec docs [spec|authoring|examples|conversation|all]`
-- `loomloom template-spec check <spec.json>`
-- `loomloom template-spec models <text-generate|image-generate|video-generate>`
-- `loomloom template-spec authoring-context --output json`
-- `loomloom model types --output json`
-- `loomloom model list --step-type <step-type> --output json`
-- `loomloom template-spec contracts <model-id>`
-- `loomloom template-spec create <spec.json>`
-- `loomloom template-spec create-version <template-id> <spec.json>`
-- `loomloom template-spec list`
-- `loomloom template-spec get <template-id>`
-- `loomloom template-spec versions <template-id>`
-- `loomloom template-spec get-version <template-id> <version-id> [-f spec.json]`
-- `loomloom template-spec preview <spec.json> [--viewer-url <HTTPS bootstrap>] [--no-open] [--title <title>]`
-- `loomloom template-spec view-link <template-id> <version-id>`
-- `loomloom template-spec download-workbook <template-id> <version-id>`
-- `loomloom template-spec validate-workbook <template-id> <version-id> <xlsx-path>`
-- `loomloom template-spec precheck-workbook <template-id> <version-id> <xlsx-path>`
-- `loomloom template-spec submit-workbook <template-id> <version-id> <xlsx-path> --client-request-id <id>`
-- `loomloom template-spec precheck <template-id> --version-id <version-id> --input-file-id <input_file_id>`
-- `loomloom template-spec run <template-id> --version-id <version-id> --input-file-id <input_file_id> --client-request-id <id>`
+- `loomcog capability resolve --input <modality> --output-modality <modality> --output json`
+- `loomcog template-spec docs [spec|authoring|examples|conversation|all]`
+- `loomcog template-spec check <spec.json>`
+- `loomcog template-spec models <text-generate|image-generate|video-generate>`
+- `loomcog template-spec authoring-context --output json`
+- `loomcog model types --output json`
+- `loomcog model list --step-type <step-type> --output json`
+- `loomcog template-spec contracts <model-id>`
+- `loomcog template-spec create <spec.json>`
+- `loomcog template-spec create-version <template-id> <spec.json>`
+- `loomcog template-spec list`
+- `loomcog template-spec get <template-id>`
+- `loomcog template-spec versions <template-id>`
+- `loomcog template-spec get-version <template-id> <version-id> [-f spec.json]`
+- `loomcog template-spec preview <spec.json> [--viewer-url <HTTPS bootstrap>] [--no-open] [--title <title>]`
+- `loomcog template-spec view-link <template-id> <version-id>`
+- `loomcog template-spec download-workbook <template-id> <version-id>`
+- `loomcog template-spec validate-workbook <template-id> <version-id> <xlsx-path>`
+- `loomcog template-spec precheck-workbook <template-id> <version-id> <xlsx-path>`
+- `loomcog template-spec submit-workbook <template-id> <version-id> <xlsx-path> --client-request-id <id>`
+- `loomcog template-spec precheck <template-id> --version-id <version-id> --input-file-id <input_file_id>`
+- `loomcog template-spec run <template-id> --version-id <version-id> --input-file-id <input_file_id> --client-request-id <id>`
 
 `capability resolve` is the primary task-oriented discovery entry. It asks the
 current Server to map input/output modalities to authorable Capability Profiles
@@ -147,10 +147,10 @@ normal authoring should consume the Profile returned by `capability resolve`.
 authoring contracts. It is not a general model-usability check. In particular,
 `text-generate` models normally return no per-model contracts because private
 text Steps use the shared `capabilityProfile` shown by
-`loomloom template-spec docs examples`. Do not report text authoring as
+`loomcog template-spec docs examples`. Do not report text authoring as
 unavailable solely because `template-spec contracts <text-model-id>` is empty.
 
-`template-spec check` calls the selected LoomLoom Server and uses the same
+`template-spec check` calls the selected LoomCog Server and uses the same
 current contract-authority resolver as version creation. It is not an offline
 schema check. A successful check is evidence for that Server at that time;
 version creation validates again because authoring authority can change.
@@ -165,51 +165,51 @@ the historical version.
 
 ### Runs and artifacts
 
-- `loomloom run validate <template-id> -f <rows.json-or-jsonl>`
-- `loomloom run precheck <template-id> -f <rows.json-or-jsonl>`
-- `loomloom run execute <template-id> -f <rows.json-or-jsonl> --client-request-id <id>`
-- `loomloom run list`
-- `loomloom run get <run-id>`
-- `loomloom run step-executions <run-id> [--task-id <id>] [--page-size <n>] [--page-token <token>]` (own template runs only: node inputs/outputs, Code error traceback, Loop rounds)
-- `loomloom run watch <run-id>`
-- `loomloom run result-rows <run-id>`
-- `loomloom run result-workbook <run-id>`
-- `loomloom artifact list <run-id>`
-- `loomloom artifact download <run-id>`
+- `loomcog run validate <template-id> -f <rows.json-or-jsonl>`
+- `loomcog run precheck <template-id> -f <rows.json-or-jsonl>`
+- `loomcog run execute <template-id> -f <rows.json-or-jsonl> --client-request-id <id>`
+- `loomcog run list`
+- `loomcog run get <run-id>`
+- `loomcog run step-executions <run-id> [--task-id <id>] [--page-size <n>] [--page-token <token>]` (own template runs only: node inputs/outputs, Code error traceback, Loop rounds)
+- `loomcog run watch <run-id>`
+- `loomcog run result-rows <run-id>`
+- `loomcog run result-workbook <run-id>`
+- `loomcog artifact list <run-id>`
+- `loomcog artifact download <run-id>`
 
 ### Catalog
 
-- `loomloom model list --step-type <step-type>`
-- `loomloom asset list`
+- `loomcog model list --step-type <step-type>`
+- `loomcog asset list`
 
 `asset list` aggregates private templates and Market SkillApps; it does not include official templates.
 
 ### Market buyer and usage
 
-- `loomloom market list [--keyword <text>] [--category <code>] [--sort-by default|usage|newest] [--page <n>] [--page-size <1-15>]`
-- `loomloom market show <resource-id> [--source market|official]`
-- `loomloom market quote <listing-id> --input-file <request.json>`
-- `loomloom market check-balance --call-fee <amount> --currency <currency>`
-- `loomloom market model-cost-range <listing-id> [--listing-version-id <version-id>]`
-- `loomloom market run <listing-id> --input-file <request.json> --confirm --client-request-id <id>`
-- `loomloom market workbook download <listing-id> --output-file <xlsx>`
-- `loomloom market workbook validate <listing-id> --file <xlsx>`
-- `loomloom market workbook quote <listing-id> --file <xlsx>`
-- `loomloom market workbook run <listing-id> --file <xlsx> --confirm --client-request-id <id>`
-- `loomloom usage list`
-- `loomloom usage get <run-transaction-id>`
+- `loomcog market list [--keyword <text>] [--category <code>] [--sort-by default|usage|newest] [--page <n>] [--page-size <1-15>]`
+- `loomcog market show <resource-id> [--source market|official]`
+- `loomcog market quote <listing-id> --input-file <request.json>`
+- `loomcog market check-balance --call-fee <amount> --currency <currency>`
+- `loomcog market model-cost-range <listing-id> [--listing-version-id <version-id>]`
+- `loomcog market run <listing-id> --input-file <request.json> --confirm --client-request-id <id>`
+- `loomcog market workbook download <listing-id> --output-file <xlsx>`
+- `loomcog market workbook validate <listing-id> --file <xlsx>`
+- `loomcog market workbook quote <listing-id> --file <xlsx>`
+- `loomcog market workbook run <listing-id> --file <xlsx> --confirm --client-request-id <id>`
+- `loomcog usage list`
+- `loomcog usage get <run-transaction-id>`
 
 ### Subscription buyers
 
-- `loomloom market bundle list [--creator-id <user-id>] [--name <name>]`
-- `loomloom market bundle show <bundle-id>`
-- `loomloom market bundle items <bundle-id>`
-- `loomloom market subscribe <listing-id> --tier monthly|yearly [--confirm --expected-revision <bundle-revision> --client-request-id <id>]`
-- `loomloom subscription list`
-- `loomloom subscription show <subscription-id>`
-- `loomloom subscription items <subscription-id> [--snapshot]`
-- `loomloom subscription buy <bundle-id> --tier monthly|yearly [--confirm --expected-revision <bundle-revision> --client-request-id <id>]`
-- `loomloom subscription renew <subscription-id> --tier monthly|yearly [--confirm --expected-revision <bundle-revision> --client-request-id <id>]`
+- `loomcog market bundle list [--creator-id <user-id>] [--name <name>]`
+- `loomcog market bundle show <bundle-id>`
+- `loomcog market bundle items <bundle-id>`
+- `loomcog market subscribe <listing-id> --tier monthly|yearly [--confirm --expected-revision <bundle-revision> --client-request-id <id>]`
+- `loomcog subscription list`
+- `loomcog subscription show <subscription-id>`
+- `loomcog subscription items <subscription-id> [--snapshot]`
+- `loomcog subscription buy <bundle-id> --tier monthly|yearly [--confirm --expected-revision <bundle-revision> --client-request-id <id>]`
+- `loomcog subscription renew <subscription-id> --tier monthly|yearly [--confirm --expected-revision <bundle-revision> --client-request-id <id>]`
 
 Without `--confirm`, purchase and renewal commands return the selected tier and
 bundle for price inspection without submitting a purchase. Read `market.md`
@@ -226,33 +226,33 @@ these commands do not use `market list`'s page-number pagination.
 
 ### Market creator
 
-- `loomloom listing publish <template-id> --template-version-id <id> --display-name <name> --task-fixed-fee <amount>`
-- `loomloom listing publish <template-id> --template-version-id <id> --display-name <name> --task-fixed-fee 0 --pay-per-use=false --subscription=true --subscription-tiers-file <tiers.json>`
-- `loomloom listing payment-settings <listing-id> --pay-per-use=<bool> --subscription=<bool> --expected-revision <revision> [--subscription-tiers-file <tiers.json>]`
-- `loomloom creator bundle list`
-- `loomloom creator bundle show <bundle-id>`
-- `loomloom creator bundle set-tier <bundle-id> --tier monthly|yearly --price <amount> --currency CNY --enabled=<bool> --expected-revision <bundle-revision>`
-- `loomloom creator bundle list-available`
-- `loomloom creator bundle create --name <name> --client-request-id <id> [--description <text>]`
-- `loomloom creator bundle items <bundle-id>`
-- `loomloom creator bundle update <bundle-id> --name <name> --expected-revision <bundle-revision> [--description <text>]`
-- `loomloom creator bundle add-item <bundle-id> --listing-id <listing-id> --expected-revision <bundle-revision>`
-- `loomloom creator bundle publish <bundle-id> --expected-revision <bundle-revision>`
-- `loomloom creator bundle unlist <bundle-id> --expected-revision <bundle-revision> [--reason <text>]`
-- `loomloom listing list`
-- `loomloom listing show <listing-id>`
-- `loomloom listing versions <listing-id>`
-- `loomloom listing download-skill-package <listing-id> --version-id <skill-package-version-id> --output-file <zip>`
-- `loomloom listing update-skill-package <listing-id> [--skill-package-archive-hash <hash> --skill-package-validation-id <id>] [--request-id <id>]`
-- `loomloom listing update <listing-id>`
-- `loomloom listing unlist <listing-id>`
-- `loomloom listing relist <listing-id>`
-- `loomloom listing withdraw <listing-id>`
-- `loomloom creator earnings [--source all|pay-per-use|subscription] [--limit 1..100] [--page-token <token>]`
-- `loomloom creator transactions [--source pay-per-use|subscription]`
-- `loomloom creator review list`
-- `loomloom creator review get <review-request-id>`
-- `loomloom creator review withdraw <review-request-id>`
+- `loomcog listing publish <template-id> --template-version-id <id> --display-name <name> --task-fixed-fee <amount>`
+- `loomcog listing publish <template-id> --template-version-id <id> --display-name <name> --task-fixed-fee 0 --pay-per-use=false --subscription=true --subscription-tiers-file <tiers.json>`
+- `loomcog listing payment-settings <listing-id> --pay-per-use=<bool> --subscription=<bool> --expected-revision <revision> [--subscription-tiers-file <tiers.json>]`
+- `loomcog creator bundle list`
+- `loomcog creator bundle show <bundle-id>`
+- `loomcog creator bundle set-tier <bundle-id> --tier monthly|yearly --price <amount> --currency CNY --enabled=<bool> --expected-revision <bundle-revision>`
+- `loomcog creator bundle list-available`
+- `loomcog creator bundle create --name <name> --client-request-id <id> [--description <text>]`
+- `loomcog creator bundle items <bundle-id>`
+- `loomcog creator bundle update <bundle-id> --name <name> --expected-revision <bundle-revision> [--description <text>]`
+- `loomcog creator bundle add-item <bundle-id> --listing-id <listing-id> --expected-revision <bundle-revision>`
+- `loomcog creator bundle publish <bundle-id> --expected-revision <bundle-revision>`
+- `loomcog creator bundle unlist <bundle-id> --expected-revision <bundle-revision> [--reason <text>]`
+- `loomcog listing list`
+- `loomcog listing show <listing-id>`
+- `loomcog listing versions <listing-id>`
+- `loomcog listing download-skill-package <listing-id> --version-id <skill-package-version-id> --output-file <zip>`
+- `loomcog listing update-skill-package <listing-id> [--skill-package-archive-hash <hash> --skill-package-validation-id <id>] [--request-id <id>]`
+- `loomcog listing update <listing-id>`
+- `loomcog listing unlist <listing-id>`
+- `loomcog listing relist <listing-id>`
+- `loomcog listing withdraw <listing-id>`
+- `loomcog creator earnings [--source all|pay-per-use|subscription] [--limit 1..100] [--page-token <token>]`
+- `loomcog creator transactions [--source pay-per-use|subscription]`
+- `loomcog creator review list`
+- `loomcog creator review get <review-request-id>`
+- `loomcog creator review withdraw <review-request-id>`
 
 `listing publish` and `listing update` accept `--category`, `--target-audience`,
 `--problem-solved`, repeatable `--scenario`, `--not-suitable-for`, and
@@ -271,17 +271,17 @@ validation ID must be supplied together, and omission selects `auto` mode.
 
 ### Local Agent Skills
 
-- `loomloom skill package private upload <template-id> --file <agent-created.zip>`
-- `loomloom skill package private show <template-id>`
-- `loomloom skill package private download <template-id> --output-file <zip>`
-- `loomloom skill package private detach <template-id> [--expected-archive-hash <hash> --expected-validation-id <id>]`
-- `loomloom skill package install market <listing-id> --skill-root <current-agent-skill-root>`
-- `loomloom skill package install official <template-slug> --skill-root <current-agent-skill-root>`
+- `loomcog skill package private upload <template-id> --file <agent-created.zip>`
+- `loomcog skill package private show <template-id>`
+- `loomcog skill package private download <template-id> --output-file <zip>`
+- `loomcog skill package private detach <template-id> [--expected-archive-hash <hash> --expected-validation-id <id>]`
+- `loomcog skill package install market <listing-id> --skill-root <current-agent-skill-root>`
+- `loomcog skill package install official <template-slug> --skill-root <current-agent-skill-root>`
 
 #### Legacy wrappers (compatibility)
 
 These commands belong to the local-wrapper workflow described in [local-skills.md](local-skills.md). Use the ZIP commands above for Market and official-template package installation; wrapper uninstall does not support installed ZIP packages.
 
-- `loomloom skill install market <listing-id> --agent <agent> --output-dir <dir>`
-- `loomloom skill install template-spec <template-id> <version-id> --agent <agent> --output-dir <dir>`
-- `loomloom skill uninstall --dir <skill-dir>`
+- `loomcog skill install market <listing-id> --agent <agent> --output-dir <dir>`
+- `loomcog skill install template-spec <template-id> <version-id> --agent <agent> --output-dir <dir>`
+- `loomcog skill uninstall --dir <skill-dir>`

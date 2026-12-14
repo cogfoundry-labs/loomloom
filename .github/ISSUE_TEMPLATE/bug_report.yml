@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Thanks for taking the time to report a bug! Please search
-        [existing issues](https://github.com/cogfoundry-labs/loomloom/issues) first to avoid duplicates.
+        [existing issues](https://github.com/cogfoundry-labs/LoomCog/issues) first to avoid duplicates.
   - type: textarea
     id: what-happened
     attributes:
@@ -21,7 +21,7 @@ body:
       label: Steps to reproduce
       description: Exact commands or steps so we can reproduce the problem.
       placeholder: |
-        1. Run `loomloom ...`
+        1. Run `loomcog ...`
         2. ...
     validations:
       required: true
@@ -36,8 +36,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: LoomLoom version
-      description: Output of `loomloom --version`.
+      label: LoomCog version
+      description: Output of `loomcog --version`.
       placeholder: v0.1.0-beta.1
     validations:
       required: true

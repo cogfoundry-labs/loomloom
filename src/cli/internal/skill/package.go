@@ -74,7 +74,7 @@ func InstallPackage(opts PackageInstallOptions) (*PackageInstallResult, error) {
 			return nil, err
 		}
 		hadPrevious = true
-		backup, err = os.MkdirTemp(root, ".loomloom-skill-backup-")
+		backup, err = os.MkdirTemp(root, ".loomcog-skill-backup-")
 		if err != nil {
 			return nil, fmt.Errorf("create skill backup: %w", err)
 		}
@@ -112,14 +112,14 @@ func ensureTargetOwnedBySource(target, sourceRef string) error {
 	}
 	contents, err := os.ReadFile(filepath.Join(target, packageMarkerName))
 	if os.IsNotExist(err) {
-		return fmt.Errorf("skill name conflict: %s already exists and is not managed by LoomLoom", filepath.Base(target))
+		return fmt.Errorf("skill name conflict: %s already exists and is not managed by LoomCog", filepath.Base(target))
 	}
 	if err != nil {
 		return fmt.Errorf("read existing package marker: %w", err)
 	}
 	marker, ok := parsePackageMarker(contents)
 	if !ok {
-		return fmt.Errorf("skill name conflict: %s has an invalid LoomLoom package marker", filepath.Base(target))
+		return fmt.Errorf("skill name conflict: %s has an invalid LoomCog package marker", filepath.Base(target))
 	}
 	if marker.Source != sourceRef {
 		return fmt.Errorf("skill name conflict: %s belongs to %s", filepath.Base(target), marker.Source)
@@ -127,7 +127,7 @@ func ensureTargetOwnedBySource(target, sourceRef string) error {
 	return nil
 }
 
-const packageMarkerName = ".loomloom-package.json"
+const packageMarkerName = ".loomcog-package.json"
 
 type packageMarker struct {
 	SchemaVersion int    `json:"schemaVersion"`
@@ -226,7 +226,7 @@ func stagePackage(root string, archive []byte) (string, string, func(), error) {
 	if len(reader.File) == 0 || len(reader.File) > 100 {
 		return "", "", nil, errors.New("package ZIP must contain between 1 and 100 entries")
 	}
-	stage, err := os.MkdirTemp(root, ".loomloom-skill-package-")
+	stage, err := os.MkdirTemp(root, ".loomcog-skill-package-")
 	if err != nil {
 		return "", "", nil, fmt.Errorf("create package staging directory: %w", err)
 	}

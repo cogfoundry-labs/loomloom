@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/platform"
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/publicinput"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/platform"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/publicinput"
 )
 
 func TestMarketPublishPreservesSkillPackageWhenTemplateVersionIsUnchanged(t *testing.T) {
@@ -1167,7 +1167,7 @@ func TestMarketRunPrintsGeneratedClientRequestIDBeforeRequestFailure(t *testing.
 	if err := cmd.Execute(); err == nil {
 		t.Fatal("market run error = nil, want request failure")
 	}
-	if !strings.Contains(stderr.String(), "clientRequestId: loomloom-cli-market-") {
+	if !strings.Contains(stderr.String(), "clientRequestId: loomcog-cli-market-") {
 		t.Fatalf("stderr=%q want stable generated clientRequestId before request failure", stderr.String())
 	}
 }
@@ -1206,8 +1206,8 @@ func TestMarketRunGeneratesStableClientRequestIDWhenMissing(t *testing.T) {
 		t.Fatalf("market run command error = %v", err)
 	}
 	clientRequestID, ok := body["clientRequestId"].(string)
-	if !ok || !strings.HasPrefix(clientRequestID, "loomloom-cli-market-") {
-		t.Fatalf("clientRequestId=%#v want stable generated loomloom-cli-market-*", body["clientRequestId"])
+	if !ok || !strings.HasPrefix(clientRequestID, "loomcog-cli-market-") {
+		t.Fatalf("clientRequestId=%#v want stable generated loomcog-cli-market-*", body["clientRequestId"])
 	}
 	if body["confirm"] != true {
 		t.Fatalf("confirm=%v want true", body["confirm"])

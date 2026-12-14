@@ -5,14 +5,14 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/client"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/client"
 	"github.com/spf13/cobra"
 )
 
 func newBalanceCmd(opts *rootOptions) *cobra.Command {
 	return &cobra.Command{
 		Use:   "balance",
-		Short: "Show my LoomLoom settled balance snapshot",
+		Short: "Show my LoomCog settled balance snapshot",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			httpClient, err := newHTTPClient(opts)

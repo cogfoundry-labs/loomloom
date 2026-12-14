@@ -3,9 +3,9 @@ package skill
 import "encoding/json"
 
 const (
-	PreviewSchemaVersion          = "loomloom-skill-preview/v1"
-	UninstallPreviewSchemaVersion = "loomloom-skill-uninstall-preview/v1"
-	MetadataSchemaVersion         = "loomloom-skill/v1"
+	PreviewSchemaVersion          = "loomcog-skill-preview/v1"
+	UninstallPreviewSchemaVersion = "loomcog-skill-uninstall-preview/v1"
+	MetadataSchemaVersion         = "loomcog-skill/v1"
 
 	SourceMarketListing = "market_listing"
 	SourceUserTemplate  = "user_template"

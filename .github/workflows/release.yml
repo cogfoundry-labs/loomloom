@@ -14,8 +14,8 @@ on:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
   RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-  GITEE_REPOSITORY: cogfoundry/loomloom
-  GITLAB_REPOSITORY: cogfoundry/loomloom
+  GITEE_REPOSITORY: cogfoundry/LoomCog
+  GITLAB_REPOSITORY: cogfoundry/LoomCog
 
 concurrency:
   group: loomloom-release
@@ -290,18 +290,17 @@ jobs:
           tap_dir="$RUNNER_TEMP/homebrew-tap"
           git clone "https://x-access-token:${HOMEBREW_TAP_GITHUB_TOKEN}@github.com/cogfoundry-labs/homebrew-tap.git" "$tap_dir"
           mkdir -p "$tap_dir/Formula"
-          ./scripts/render-homebrew-formula.sh --tag "$RELEASE_TAG" --checksums release/checksums.txt > "$tap_dir/Formula/loomloom.rb"
-          rm -f "$tap_dir/Formula/batchjob-cli.rb"
+          ./scripts/render-homebrew-formula.sh --tag "$RELEASE_TAG" --checksums release/checksums.txt > "$tap_dir/Formula/loomcog.rb"
 
           cd "$tap_dir"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          if [[ -z "$(git status --short -- Formula/loomloom.rb Formula/batchjob-cli.rb)" ]]; then
-            echo "Formula/loomloom.rb is already up to date"
+          if [[ -z "$(git status --short -- Formula/loomcog.rb)" ]]; then
+            echo "Formula/loomcog.rb is already up to date"
             exit 0
           fi
 
           git add -A Formula
-          git commit -m "loomloom ${RELEASE_TAG}"
+          git commit -m "loomcog ${RELEASE_TAG}"
           git push origin main

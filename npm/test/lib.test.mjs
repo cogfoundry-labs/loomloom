@@ -37,17 +37,17 @@ test("generated outputs must stay below the repository root", () => {
 });
 
 test("Windows command shims use the system shell", () => {
-  assert.equal(requiresCommandShell("C:\\tmp\\loomloom.cmd", "win32"), true);
-  assert.equal(requiresCommandShell("C:\\tmp\\loomloom.BAT", "win32"), true);
-  assert.equal(requiresCommandShell("C:\\tmp\\loomloom.exe", "win32"), false);
-  assert.equal(requiresCommandShell("/tmp/loomloom.cmd", "linux"), false);
+  assert.equal(requiresCommandShell("C:\\tmp\\loomcog.cmd", "win32"), true);
+  assert.equal(requiresCommandShell("C:\\tmp\\loomcog.BAT", "win32"), true);
+  assert.equal(requiresCommandShell("C:\\tmp\\loomcog.exe", "win32"), false);
+  assert.equal(requiresCommandShell("/tmp/loomcog.cmd", "linux"), false);
 });
 
 test("Windows executes .cmd shims through the selected shell", {
   skip: process.platform !== "win32",
 }, () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "loomloom-cmd-test-"));
-  const shim = path.join(directory, "loomloom.cmd");
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "loomcog-cmd-test-"));
+  const shim = path.join(directory, "loomcog.cmd");
   fs.writeFileSync(
     shim,
     "@echo off\r\nif \"%1\"==\"--version\" (exit /b 0) else (exit /b 9)\r\n",

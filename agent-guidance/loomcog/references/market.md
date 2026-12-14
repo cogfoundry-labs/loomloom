@@ -39,10 +39,10 @@ The existing `market list` and `market show` commands use the current unified
 public directory, containing official templates and Market SkillApps:
 
 ```bash
-loomloom market list --keyword "writing" --sort-by usage --page 1 --page-size 15
-loomloom market list --category <category-code>
-loomloom market show <listing-id>
-loomloom market show <template-slug> --source official
+loomcog market list --keyword "writing" --sort-by usage --page 1 --page-size 15
+loomcog market list --category <category-code>
+loomcog market show <listing-id>
+loomcog market show <template-slug> --source official
 ```
 
 `source + resourceId` identifies a directory entry. `market show` defaults to
@@ -110,26 +110,26 @@ Do not show raw request JSON unless the user explicitly asks for JSON/API detail
 
 ### JSON flow
 
-1. `loomloom market show <listing-id>`
+1. `loomcog market show <listing-id>`
 2. Collect input through an Excel-style experience or the user's natural-language values.
 3. Build public `inputRows` internally.
-4. `loomloom market quote <listing-id> --input-file <request.json>`
-5. `loomloom market check-balance --call-fee <effectiveCreatorFee.amount> --currency <effectiveCreatorFee.currency>` using the quote's total applicable call fee.
-6. If the balance check succeeds, run `loomloom market model-cost-range <listing-id> --listing-version-id <quote.listingVersionId>`.
+4. `loomcog market quote <listing-id> --input-file <request.json>`
+5. `loomcog market check-balance --call-fee <effectiveCreatorFee.amount> --currency <effectiveCreatorFee.currency>` using the quote's total applicable call fee.
+6. If the balance check succeeds, run `loomcog market model-cost-range <listing-id> --listing-version-id <quote.listingVersionId>`.
 7. Show the Market confirmation template using the historical range or unavailable-history fallback in `billing.md`, then wait for explicit confirmation.
-8. `loomloom market run <listing-id> --input-file <request.json> --confirm --client-request-id <id>`
+8. `loomcog market run <listing-id> --input-file <request.json> --confirm --client-request-id <id>`
 
 ### Workbook flow
 
-1. `loomloom market show <listing-id>`
-2. `loomloom market workbook download <listing-id> --output-file <xlsx>`
+1. `loomcog market show <listing-id>`
+2. `loomcog market workbook download <listing-id> --output-file <xlsx>`
 3. Let the user fill or approve the workbook.
-4. `loomloom market workbook validate <listing-id> --file <xlsx>`
-5. `loomloom market workbook quote <listing-id> --file <xlsx>`
-6. `loomloom market check-balance --call-fee <effectiveCreatorFee.amount> --currency <effectiveCreatorFee.currency>` using the workbook quote's total applicable call fee.
-7. If the balance check succeeds, run `loomloom market model-cost-range <listing-id> --listing-version-id <quote.listingVersionId>` using the workbook quote's version.
+4. `loomcog market workbook validate <listing-id> --file <xlsx>`
+5. `loomcog market workbook quote <listing-id> --file <xlsx>`
+6. `loomcog market check-balance --call-fee <effectiveCreatorFee.amount> --currency <effectiveCreatorFee.currency>` using the workbook quote's total applicable call fee.
+7. If the balance check succeeds, run `loomcog market model-cost-range <listing-id> --listing-version-id <quote.listingVersionId>` using the workbook quote's version.
 8. Show the Market confirmation template using the historical range or unavailable-history fallback in `billing.md`, then wait for explicit confirmation.
-9. `loomloom market workbook run <listing-id> --file <xlsx> --confirm --client-request-id <id>`
+9. `loomcog market workbook run <listing-id> --file <xlsx> --confirm --client-request-id <id>`
 
 If `check-balance` fails, stop before confirmation and submission. For insufficient
 balance, show the returned balance, call fee, and shortfall, and provide a clickable
@@ -152,9 +152,9 @@ subscription offers covering the selected Listing, including manual bundles.
 Preview a purchase before requesting confirmation:
 
 ```bash
-loomloom subscription buy <bundle-id> --tier monthly
+loomcog subscription buy <bundle-id> --tier monthly
 # For the Listing's automatic single-SkillApp bundle:
-loomloom market subscribe <listing-id> --tier monthly
+loomcog market subscribe <listing-id> --tier monthly
 ```
 
 Without `--confirm`, these commands return the selected tier and bundle without
@@ -163,7 +163,7 @@ SkillApps, and current bundle revision. An unavailable offer or failed preview
 does not authorize a purchase. After the user confirms that exact purchase:
 
 ```bash
-loomloom subscription buy <bundle-id> --tier monthly \
+loomcog subscription buy <bundle-id> --tier monthly \
   --confirm --expected-revision <bundle-revision> --client-request-id <id>
 ```
 
@@ -185,9 +185,9 @@ proof of active entitlement.
 Renew an expired subscription with its subscription ID:
 
 ```bash
-loomloom subscription renew <subscription-id> --tier yearly
+loomcog subscription renew <subscription-id> --tier yearly
 # After inspecting the current price and obtaining confirmation:
-loomloom subscription renew <subscription-id> --tier yearly \
+loomcog subscription renew <subscription-id> --tier yearly \
   --confirm --expected-revision <bundle-revision> --client-request-id <id>
 ```
 
@@ -206,7 +206,7 @@ continue. `subscription show` and bundle `show` do not take pagination flags.
 Publish a private template version:
 
 ```bash
-loomloom listing publish <template-id> \
+loomcog listing publish <template-id> \
   --template-version-id <id> \
   --display-name <name> \
   --task-fixed-fee <amount>
@@ -221,7 +221,7 @@ The Server decides the required trial evidence for the deployed review policy. F
 For a new Listing, provide initial prices in the same publication request:
 
 ```bash
-loomloom listing publish <template-id> \
+loomcog listing publish <template-id> \
   --template-version-id <id> \
   --display-name <name> \
   --task-fixed-fee 0 \
@@ -284,10 +284,10 @@ After explaining the intended bundle and obtaining confirmation, create a
 manual draft and read its returned ID and revision:
 
 ```bash
-loomloom creator bundle list-available
-loomloom creator bundle create --name "Writing tools" \
+loomcog creator bundle list-available
+loomcog creator bundle create --name "Writing tools" \
   --description "A bundle of writing SkillApps" --client-request-id <id>
-loomloom creator bundle show <bundle-id>
+loomcog creator bundle show <bundle-id>
 ```
 
 `create` requires a non-empty name and request ID. Reuse that ID only for the
@@ -298,13 +298,13 @@ Add eligible members, configure at least one enabled tier, and publish as
 separately confirmed changes:
 
 ```bash
-loomloom creator bundle add-item <bundle-id> \
+loomcog creator bundle add-item <bundle-id> \
   --listing-id <listing-a> --listing-id <listing-b> \
   --expected-revision <current-bundle-revision>
-loomloom creator bundle set-tier <bundle-id> --tier monthly \
+loomcog creator bundle set-tier <bundle-id> --tier monthly \
   --price <amount> --currency CNY --enabled=true \
   --expected-revision <current-bundle-revision>
-loomloom creator bundle publish <bundle-id> \
+loomcog creator bundle publish <bundle-id> \
   --expected-revision <current-bundle-revision>
 ```
 
@@ -321,7 +321,7 @@ execution is still billed separately.
 To edit a bundle's name and description:
 
 ```bash
-loomloom creator bundle update <bundle-id> --name <name> \
+loomcog creator bundle update <bundle-id> --name <name> \
   --description <description> --expected-revision <bundle-revision>
 ```
 
@@ -354,7 +354,7 @@ Agent and other non-interactive calls do not receive a `y/N` prompt. On a duplic
 Only after the user confirms:
 
 ```bash
-loomloom listing publish <template-id> \
+loomcog listing publish <template-id> \
   --template-version-id <id> \
   --display-name <name> \
   --task-fixed-fee <amount> \
@@ -369,7 +369,7 @@ Read `market list` categoryOptions before selecting an enabled code. Add these o
 flags to `listing publish` or `listing update`:
 
 ```bash
-loomloom listing update <listing-id> \
+loomcog listing update <listing-id> \
   --category <category-code> \
   --target-audience "Content teams" \
   --problem-solved "Create first drafts" \
@@ -421,13 +421,13 @@ Publish to the same Listing with the new private `--template-version-id`. The cu
 Use:
 
 ```bash
-loomloom listing list
-loomloom listing show <listing-id>
-loomloom listing versions <listing-id>
-loomloom listing update <listing-id>
-loomloom listing unlist <listing-id>
-loomloom listing relist <listing-id>
-loomloom listing withdraw <listing-id>
+loomcog listing list
+loomcog listing show <listing-id>
+loomcog listing versions <listing-id>
+loomcog listing update <listing-id>
+loomcog listing unlist <listing-id>
+loomcog listing relist <listing-id>
+loomcog listing withdraw <listing-id>
 ```
 
 For a Listing under review, distinguish the pending review package from the public package. `skillPackageReview.pending` means the ZIP is bound to that review. `skillPackage.available=false` with `unavailableReason=listing_not_listed` only means it is not publicly downloadable before approval; it is not evidence of a failed upload or binding. An empty Listing `packageHash` is also not a Skill Package binding signal.
@@ -440,16 +440,16 @@ For a Listing under review, distinguish the pending review package from the publ
 Review commands:
 
 ```bash
-loomloom creator review list
-loomloom creator review get <review-request-id>
-loomloom creator review withdraw <review-request-id>
+loomcog creator review list
+loomcog creator review get <review-request-id>
+loomcog creator review withdraw <review-request-id>
 ```
 
 Creator financial commands:
 
 ```bash
-loomloom creator earnings
-loomloom creator transactions
+loomcog creator earnings
+loomcog creator transactions
 ```
 
 `creator earnings` reads actual Billing-posted income and defaults to both pay-per-use settlement and released subscription income. Use `--source pay-per-use` or `--source subscription` to narrow it. It is not a per-call order list. Use `creator transactions` when transaction-level context is required.

@@ -25,7 +25,7 @@ func TestTemplateSpecViewLinkUsesExactVersionWithoutPreview(t *testing.T) {
 		if r.Method != "GET" || r.URL.Path != "/loom/v1/users/me/templates/template-a/versions/version-b/viewLink" {
 			t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
 		}
-		if r.Header.Get("X-Loomloom-Preview-Writer") != "" {
+		if r.Header.Get("X-Loomcog-Preview-Writer") != "" {
 			t.Error("writer sent to saved-version endpoint")
 		}
 		_, _ = fmt.Fprint(w, `{"templateId":"template-a","versionId":"version-b","viewUrl":"https://work.example/zh/workbench/templates/template-a/versions/version-b"}`)

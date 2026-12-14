@@ -5,7 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/platform"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/platform"
 )
 
 func resolvePlatform(opts *rootOptions) (platform.Platform, error) {
@@ -61,7 +61,7 @@ func validateTokenPlatform(opts *rootOptions, allowUnverified bool) error {
 	if strings.TrimSpace(opts.server) != "" {
 		state := platform.LoadState()
 		if _, ok := state.FindProfile(opts.server); !ok {
-			return fmt.Errorf("server has not passed LoomLoom Doctor; run `loomloom doctor --server %q --output json` first", opts.server)
+			return fmt.Errorf("server has not passed LoomCog Doctor; run `loomcog doctor --server %q --output json` first", opts.server)
 		}
 	}
 	if resolved.ID == platform.Unknown {

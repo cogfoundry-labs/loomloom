@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/publicinput"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/publicinput"
 )
 
 func TestFieldsFromSchemaPreservesPublicContract(t *testing.T) {
@@ -59,7 +59,7 @@ func TestFieldsFromSchemaPreservesPublicContract(t *testing.T) {
 func TestRenderTreatsRemoteEnumValuesAsData(t *testing.T) {
 	rendered, err := Render(TemplateData{
 		Metadata: Metadata{
-			SkillName:       "loomloom-safe-enum",
+			SkillName:       "loomcog-safe-enum",
 			DisplayName:     "Safe # heading",
 			SourceType:      SourceMarketListing,
 			InputSchemaMode: InputSchemaModeSchema,
@@ -94,7 +94,7 @@ func TestRenderTreatsRemoteEnumValuesAsData(t *testing.T) {
 	}
 }
 
-func TestSkillNameUsesLoomLoomPrefix(t *testing.T) {
+func TestSkillNameUsesLoomCogPrefix(t *testing.T) {
 	tests := []struct {
 		name        string
 		displayName string
@@ -105,25 +105,25 @@ func TestSkillNameUsesLoomLoomPrefix(t *testing.T) {
 			name:        "display name",
 			displayName: "Xiaohongshu Note Generator Standard",
 			fallback:    "listing-1",
-			want:        "loomloom-xiaohongshu-note-generator-standard",
+			want:        "loomcog-xiaohongshu-note-generator-standard",
 		},
 		{
 			name:        "already prefixed",
-			displayName: "loomloom Existing Skill",
+			displayName: "loomcog Existing Skill",
 			fallback:    "listing-1",
-			want:        "loomloom-existing-skill",
+			want:        "loomcog-existing-skill",
 		},
 		{
 			name:        "fallback",
 			displayName: "!!!",
 			fallback:    "template-1-version-1",
-			want:        "loomloom-template-1-version-1",
+			want:        "loomcog-template-1-version-1",
 		},
 		{
 			name:        "empty",
 			displayName: "",
 			fallback:    "",
-			want:        "loomloom-skill",
+			want:        "loomcog-skill",
 		},
 	}
 
@@ -141,7 +141,7 @@ func TestSkillNameKeepsMaxLength(t *testing.T) {
 	if len(got) > 63 {
 		t.Fatalf("len(SkillName())=%d, want <=63: %q", len(got), got)
 	}
-	if !strings.HasPrefix(got, "loomloom-") {
-		t.Fatalf("SkillName()=%q, want loomloom prefix", got)
+	if !strings.HasPrefix(got, "loomcog-") {
+		t.Fatalf("SkillName()=%q, want loomcog prefix", got)
 	}
 }

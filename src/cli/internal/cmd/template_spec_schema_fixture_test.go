@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync"
 
-	templatespecdocs "github.com/cogfoundry-labs/loomloom/src/cli/internal/template_spec_docs"
+	templatespecdocs "github.com/cogfoundry-labs/LoomCog/src/cli/internal/template_spec_docs"
 	jsonschema "github.com/santhosh-tekuri/jsonschema/v5"
 )
 

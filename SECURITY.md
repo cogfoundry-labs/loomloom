@@ -8,7 +8,7 @@ LoomCog is in **beta** and under active development. Security fixes are applied 
 
 Report security issues privately using one of the following channels:
 
-- **GitHub** — open a private [security advisory](https://github.com/cogfoundry-labs/loomloom/security/advisories/new)
+- **GitHub** — open a private [security advisory](https://github.com/cogfoundry-labs/LoomCog/security/advisories/new)
 - **Email** — send details to engineering@cogfoundry.ai
 
 Please include:

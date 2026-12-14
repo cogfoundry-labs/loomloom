@@ -15,8 +15,8 @@ These are two different upload mechanisms — don't confuse them:
 - **`orchestration-input upload`** returns an `input_file_id` that supplies the **row data** for a `template-spec run`.
 
 ```bash
-loomloom input-asset upload ./brief.txt --content-type text/plain
-loomloom input-asset upload ./diagram.png --content-type image/png
+loomcog input-asset upload ./brief.txt --content-type text/plain
+loomcog input-asset upload ./diagram.png --content-type image/png
 ```
 
 The upload command now requests a short-lived authorization and sends the file directly to object storage, then asks the backend to verify and register it. It falls back to the existing streaming upload only when the authorization endpoint is unavailable or direct upload is explicitly disabled. Each command invocation uploads the file; an existing `input_asset_id` can be reused in task inputs without uploading again. Direct and streaming uploads allow videos up to 200 MiB, audio up to 50 MiB, and other files up to 10 MiB; empty files are rejected.
@@ -35,10 +35,10 @@ The backend also supports unified rows shaped as `steps.<step-id>.executions[]` 
 ## Authoring flow
 
 For optional read-only inspection while authoring, run
-`loomloom template-spec preview ./my-template.spec.json` in a separate retained
+`loomcog template-spec preview ./my-template.spec.json` in a separate retained
 terminal/session before or during local edits. Return the emitted link immediately
 and keep the process alive. For a saved version, use
-`loomloom template-spec view-link <template-id> <version-id>`.
+`loomcog template-spec view-link <template-id> <version-id>`.
 See [workflow viewing](../guides/workflow-preview.md) for lifecycle and Agent usage.
 These steps do not replace validation, creation confirmation, or formal saving.
 
@@ -46,29 +46,29 @@ A typical agent-assisted authoring flow:
 
 ```bash
 # 1. Resolve the Step's business input/output capability
-loomloom capability resolve --input image --output-modality text --output json
+loomcog capability resolve --input image --output-modality text --output json
 
 # 2a. For lower-level Profile diagnosis, inspect the full authoring context
-loomloom template-spec authoring-context --output json
+loomcog template-spec authoring-context --output json
 
 # 2b. For lower-level fixed-model diagnosis, inspect one model's contracts
-loomloom template-spec contracts <model-id> --output json
+loomcog template-spec contracts <model-id> --output json
 
 # 3. Validate against the same Server where the version will be created
-loomloom template-spec check ./my-template.spec.json
+loomcog template-spec check ./my-template.spec.json
 
 # 4. Confirm, then create a private template
-loomloom template-spec create ./my-template.spec.json --version-note "initial version"
+loomcog template-spec create ./my-template.spec.json --version-note "initial version"
 
 # 5. Confirm, then add a new version when the template changes
-loomloom template-spec create-version <template-id> ./my-template.spec.json
+loomcog template-spec create-version <template-id> ./my-template.spec.json
 
 # 6. Download, fill, validate, precheck, confirm, and submit the workbook
-loomloom template-spec download-workbook <template-id> <version-id> --output-file ./input.xlsx
-loomloom template-spec validate-workbook <template-id> <version-id> ./input.xlsx
-loomloom template-spec precheck-workbook <template-id> <version-id> ./input.xlsx
+loomcog template-spec download-workbook <template-id> <version-id> --output-file ./input.xlsx
+loomcog template-spec validate-workbook <template-id> <version-id> ./input.xlsx
+loomcog template-spec precheck-workbook <template-id> <version-id> ./input.xlsx
 # Confirm before submitting.
-loomloom template-spec submit-workbook <template-id> <version-id> ./input.xlsx --client-request-id <client-request-id>
+loomcog template-spec submit-workbook <template-id> <version-id> ./input.xlsx --client-request-id <client-request-id>
 ```
 
 Notes:
@@ -81,9 +81,9 @@ Notes:
 - For a Profile Step, read its fixed input/output interface and live eligible-model set from `template-spec authoring-context`; normal templates write the stable `profileId` and omit `profileRevision`. Dynamic Profiles expose their interface under `definition`; legacy static Profiles expose it through top-level `inputPorts` and `output`. Do not fabricate a `subjectRevisionId`.
 - A Profile's interface is stable, while its eligible-model set can change as models are certified or disabled. A template remains connected through the fixed ports and callers select only from the currently returned `eligibleModels`.
 - For `dynamic=true`, use `operations.defaultModelId` only when `defaultModelAvailable=true` and the model is in `eligibleModels`. For a legacy static Profile where `dynamic` is absent or false, choose an explicit default from `eligibleModels`; missing `operations` and `defaultModelAvailable` are expected and do not make the Profile unavailable.
-- Review the bundled spec with `loomloom template-spec docs spec` before writing custom specs.
-- Use `loomloom template-spec docs examples` for patterns.
-- Use `loomloom template-spec docs conversation` for agent-assisted conversational authoring.
+- Review the bundled spec with `loomcog template-spec docs spec` before writing custom specs.
+- Use `loomcog template-spec docs examples` for patterns.
+- Use `loomcog template-spec docs conversation` for agent-assisted conversational authoring.
 - Template changes require downloading a new workbook.
 - Run `precheck-workbook` before submitting to check inputs and balance; precheck does not create a run or execute tasks.
 - `submit-workbook` creates a real hosted run; agents should ask for explicit confirmation before submitting.
@@ -96,13 +96,13 @@ You can also run a private template version directly from flat JSONL rows, witho
 
 ```bash
 # 1. Upload the rows and capture the returned input_file_id
-loomloom orchestration-input upload ./rows.jsonl
+loomcog orchestration-input upload ./rows.jsonl
 
 # 2. Required full input precheck and balance status
-loomloom template-spec precheck <template-id> --version-id <version-id> --input-file-id <input_file_id>
+loomcog template-spec precheck <template-id> --version-id <version-id> --input-file-id <input_file_id>
 
 # 3. Review the precheck, confirm, then run the version with that input
-loomloom template-spec run <template-id> --version-id <version-id> --input-file-id <input_file_id> --client-request-id <client-request-id>
+loomcog template-spec run <template-id> --version-id <version-id> --input-file-id <input_file_id> --client-request-id <client-request-id>
 ```
 
 Successful `template-spec create` and `create-version` output includes the exact saved version `viewUrl`. Return that link directly. If `viewLinkError` is present, the version is already saved: retry only `template-spec view-link` with its returned IDs, never repeat the mutation to obtain a URL. The Web page opens details directly; there is no template catalog.

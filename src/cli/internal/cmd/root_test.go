@@ -12,12 +12,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cogfoundry-labs/loomloom/src/cli/internal/platform"
+	"github.com/cogfoundry-labs/LoomCog/src/cli/internal/platform"
 	"github.com/spf13/cobra"
 )
 
 func TestMain(m *testing.M) {
-	temp, err := os.MkdirTemp("", "loomloom-cmd-tests-")
+	temp, err := os.MkdirTemp("", "loomcog-cmd-tests-")
 	if err != nil {
 		panic(err)
 	}
@@ -95,7 +95,7 @@ func TestRootWritesStableUpdateNoticeOnlyForTextOutput(t *testing.T) {
 		refreshStableUpdateCache = originalRefresh
 	})
 	checkStableUpdateNotice = func() string {
-		return "new LoomLoom stable release available: v1.2.4"
+		return "new LoomCog stable release available: v1.2.4"
 	}
 	refreshStableUpdateCache = func(context.Context) {}
 
@@ -103,7 +103,7 @@ func TestRootWritesStableUpdateNoticeOnlyForTextOutput(t *testing.T) {
 	var textErr bytes.Buffer
 	cmd.SetErr(&textErr)
 	writeStableUpdateNotice(cmd, &rootOptions{output: "text"})
-	if !strings.Contains(textErr.String(), "new LoomLoom stable release available: v1.2.4") {
+	if !strings.Contains(textErr.String(), "new LoomCog stable release available: v1.2.4") {
 		t.Fatalf("text notice=%q", textErr.String())
 	}
 
@@ -144,7 +144,7 @@ func TestRootBlocksEnvironmentOnlyServerBeforeBusinessRequest(t *testing.T) {
 	cmd := NewRootCmd()
 	cmd.SetArgs([]string{"template", "list", "--output", "json"})
 	err := cmd.Execute()
-	if err == nil || !strings.Contains(err.Error(), "has not passed LoomLoom Doctor") {
+	if err == nil || !strings.Contains(err.Error(), "has not passed LoomCog Doctor") {
 		t.Fatalf("error=%v want Doctor requirement", err)
 	}
 	if state := platform.LoadState(); len(state.Servers) != 0 {
@@ -161,7 +161,7 @@ func TestRootBlocksExplicitTokenlessServerBeforeBusinessRequest(t *testing.T) {
 		"--output", "json",
 	})
 	err := cmd.Execute()
-	if err == nil || !strings.Contains(err.Error(), "has not passed LoomLoom Doctor") {
+	if err == nil || !strings.Contains(err.Error(), "has not passed LoomCog Doctor") {
 		t.Fatalf("error=%v want Doctor requirement", err)
 	}
 }
@@ -303,7 +303,7 @@ func TestValidateTokenPlatformBlocksEveryUnverifiedBusinessServer(t *testing.T) 
 				enforceServerVerification: true,
 			}
 			err := validateTokenPlatform(opts, false)
-			if err == nil || !strings.Contains(err.Error(), "has not passed LoomLoom Doctor") {
+			if err == nil || !strings.Contains(err.Error(), "has not passed LoomCog Doctor") {
 				t.Fatalf("token=%q error=%v want Doctor requirement", token, err)
 			}
 		})

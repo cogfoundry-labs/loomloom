@@ -9,12 +9,12 @@
 <b>AI work compiler and runtime.</b>
 
 [![Status: Beta](https://img.shields.io/badge/status-Beta-orange.svg)](#status)
-[![CI](https://github.com/cogfoundry-labs/loomloom/actions/workflows/ci.yml/badge.svg)](https://github.com/cogfoundry-labs/loomloom/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/cogfoundry-labs/loomloom)](https://github.com/cogfoundry-labs/loomloom/releases)
+[![CI](https://github.com/cogfoundry-labs/LoomCog/actions/workflows/ci.yml/badge.svg)](https://github.com/cogfoundry-labs/LoomCog/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/cogfoundry-labs/LoomCog)](https://github.com/cogfoundry-labs/LoomCog/releases)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
-[![Last commit](https://img.shields.io/github/last-commit/cogfoundry-labs/loomloom)](https://github.com/cogfoundry-labs/loomloom/commits/main)
-[![Open issues](https://img.shields.io/github/issues/cogfoundry-labs/loomloom)](https://github.com/cogfoundry-labs/loomloom/issues)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/cogfoundry-labs/loomloom)
+[![Last commit](https://img.shields.io/github/last-commit/cogfoundry-labs/LoomCog)](https://github.com/cogfoundry-labs/LoomCog/commits/main)
+[![Open issues](https://img.shields.io/github/issues/cogfoundry-labs/LoomCog)](https://github.com/cogfoundry-labs/LoomCog/issues)
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/cogfoundry-labs/LoomCog)
 
 </div>
 
@@ -27,7 +27,7 @@
 
 - 🎨 [redesign-lab](examples/community/redesign-lab/) — a community skill for exploring and building website redesigns → [See the runs](#see-it-in-action)
 
-- 🚀 0.5.0 — SkillApp bundles now support subscriptions → [Release notes](https://github.com/cogfoundry-labs/loomloom/releases/tag/v0.5.0)
+- 🚀 0.5.0 — SkillApp bundles now support subscriptions → [Release notes](https://github.com/cogfoundry-labs/LoomCog/releases/tag/v0.5.0)
 
 - 💬 How should AI-native tools choose the right model for the work? → [Join the discussion](https://github.com/orgs/cogfoundry-labs/discussions/28)
 
@@ -131,10 +131,10 @@ Once installed:
 
 ```sh
 # Show available LoomCog commands
-loomloom --help
+loomcog --help
 
 # Show help for a specific command, e.g., the market command
-loomloom market --help
+loomcog market --help
 ```
 
 ## How LoomCog works
@@ -286,7 +286,7 @@ Organizations that prefer a production-ready implementation can also license the
 
 - Contributions are welcome — browse open issues or submit pull requests.
 - Collaborators are invited based on contributions.
-- Maintainers can push branches in the `loomloom` repository and merge pull requests into the `main` branch.
+- Maintainers can push branches in the `loomcog` repository and merge pull requests into the `main` branch.
 - Help with managing issues, pull requests, and projects is greatly appreciated.
 - See [CONTRIBUTING.md](CONTRIBUTING.md) for more information.
 

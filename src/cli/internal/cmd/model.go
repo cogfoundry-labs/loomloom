@@ -12,7 +12,7 @@ import (
 func newModelCmd(opts *rootOptions) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "model",
-		Short: "LoomLoom model commands",
+		Short: "LoomCog model commands",
 	}
 	cmd.AddCommand(newModelListCmd(opts), newModelTypesCmd(opts))
 	return cmd
@@ -41,7 +41,7 @@ func newModelListCmd(opts *rootOptions) *cobra.Command {
 			query := url.Values{}
 			query.Set("stepType", strings.TrimSpace(stepType))
 			if cmd.Flags().Changed("only-available") && !onlyAvailable {
-				return fmt.Errorf("--only-available=false is no longer supported: LoomLoom lists only models with an authoring contract")
+				return fmt.Errorf("--only-available=false is no longer supported: LoomCog lists only models with an authoring contract")
 			}
 
 			var resp listModelsResponse
@@ -55,7 +55,7 @@ func newModelListCmd(opts *rootOptions) *cobra.Command {
 			return printTemplateSpecModels(cmd.OutOrStdout(), resp.Models)
 		},
 	}
-	cmd.Flags().StringVar(&stepType, "step-type", "", "Step type; run `loomloom model types` to discover valid values (required)")
+	cmd.Flags().StringVar(&stepType, "step-type", "", "Step type; run `loomcog model types` to discover valid values (required)")
 	cmd.Flags().StringVar(&provider, "provider", "", "Client-side provider filter")
 	cmd.Flags().BoolVar(&onlyAvailable, "only-available", true, "Deprecated: only authority-backed models are listed")
 	return cmd
@@ -77,7 +77,7 @@ type modelStepTypeItem struct {
 func newModelTypesCmd(opts *rootOptions) *cobra.Command {
 	return &cobra.Command{
 		Use:   "types",
-		Short: "List valid LoomLoom model step types",
+		Short: "List valid LoomCog model step types",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			httpClient, err := newHTTPClient(opts)
 			if err != nil {

@@ -13,25 +13,25 @@ Local package installation is not template execution. It must not create a run, 
 
 ## Creator: private template with Agent capabilities
 
-Before deciding whether a private template needs a local Skill, determine what the current LoomLoom Server can author and execute. Resolve the requested input/output modalities with `loomloom capability resolve`; inspect `template-spec authoring-context`, `template-spec contracts`, or `model list` when needed. Do not classify work from its title or apparent simplicity alone.
+Before deciding whether a private template needs a local Skill, determine what the current LoomCog Server can author and execute. Resolve the requested input/output modalities with `loomcog capability resolve`; inspect `template-spec authoring-context`, `template-spec contracts`, or `model list` when needed. Do not classify work from its title or apparent simplicity alone.
 
-- If the supported TemplateSpec and hosted LoomLoom execution can complete the work, create the private template normally. Do not mention a Skill Package, create a local Skill, or ask the creator to choose a package mode.
+- If the supported TemplateSpec and hosted LoomCog execution can complete the work, create the private template normally. Do not mention a Skill Package, create a local Skill, or ask the creator to choose a package mode.
 - If a required capability is unavailable from the current Server and must be supplied through online search or current information, external websites or APIs, browser interaction, local code or scripts, local files or tools, HTML or special-format handling, or runtime decisions, classify the template as Agent-assisted.
 
 For an Agent-assisted template, explain the required local capabilities and include the local Skill in the TemplatePlan before creating the private template. Ask whether the creator wants to continue with that complete Agent-assisted solution. Do not present package modes or backend package-generation behavior as user choices.
 
 After the creator confirms the complete solution, create the private template to obtain its `template_id`, then create the required local Skill. Show the creator a preview before uploading: name, purpose, inputs, outputs, effect, permissions, and local capabilities. Obtain explicit upload confirmation, run the package locally by default, then upload the Agent-created ZIP. If the creator declines the required local assistance or upload, or if creation, trial, upload, or validation fails, stop; do not publish the incomplete template to Market.
 
-When a custom package invokes LoomLoom, use the current platform's official API documentation where available. The package must implement the applicable secure authentication flow and, before every paid run, precheck or quote, present the returned fee, obtain the user's explicit confirmation, and only then submit the run.
+When a custom package invokes LoomCog, use the current platform's official API documentation where available. The package must implement the applicable secure authentication flow and, before every paid run, precheck or quote, present the returned fee, obtain the user's explicit confirmation, and only then submit the run.
 
 ```bash
-loomloom skill package private upload <template-id> --file <agent-created.zip>
+loomcog skill package private upload <template-id> --file <agent-created.zip>
 ```
 
 Read the private Package Head back after upload:
 
 ```bash
-loomloom skill package private show <template-id>
+loomcog skill package private show <template-id>
 ```
 
 Require `validationStatus=passed` before declaring the Agent-assisted authoring flow complete. Preserve its `archiveHash` and `validationId`, and pass both values through `--skill-package-archive-hash` and `--skill-package-validation-id` when publishing; the CLI uses them to freeze the exact creator-confirmed ZIP with the review. On every later replacement, repeat preview, confirmation, the default local trial, upload, and validation. The server validates the ZIP and replaces the Head with compare-and-swap; it does not record that local trial.
@@ -47,8 +47,8 @@ Never infer that upload or review binding failed from `skillPackage.available=fa
 To inspect or remove the private Head:
 
 ```bash
-loomloom skill package private show <template-id>
-loomloom skill package private detach <template-id> \
+loomcog skill package private show <template-id>
+loomcog skill package private detach <template-id> \
   --expected-archive-hash <hash> --expected-validation-id <id>
 ```
 
@@ -59,17 +59,17 @@ Use `--expected-archive-hash` and `--expected-validation-id` for a replacement o
 To save the current package associated with one of the user's private templates:
 
 ```bash
-loomloom skill package private download <template-id> --output-file <package.zip>
+loomcog skill package private download <template-id> --output-file <package.zip>
 ```
 
 To save a specific Skill Package version belonging to one of the user's own Listings:
 
 ```bash
-loomloom listing download-skill-package <listing-id> \
+loomcog listing download-skill-package <listing-id> \
   --version-id <skill-package-version-id> --output-file <package.zip>
 ```
 
-`--version-id` identifies a Skill Package version, not a Listing or template version. Read it from the Server, for example `skillPackage.skillPackageVersionId` or `skillPackageReview.pending.id` in `loomloom listing show <listing-id> --output json`. The Server controls access, including to non-public package versions.
+`--version-id` identifies a Skill Package version, not a Listing or template version. Read it from the Server, for example `skillPackage.skillPackageVersionId` or `skillPackageReview.pending.id` in `loomcog listing show <listing-id> --output json`. The Server controls access, including to non-public package versions.
 
 Both commands only save the ZIP; they do not extract, install, or execute it. For output options, consult the command's `--help`.
 
@@ -80,8 +80,8 @@ Requests to accomplish a task with an official template or Market SkillApp inclu
 Determine the current Agent's Skill root from its runtime configuration or supported conventions. If the root cannot be determined, ask for that missing information. Run the appropriate command with this directory:
 
 ```bash
-loomloom skill package install market <listing-id> --skill-root <current-agent-skill-root>
-loomloom skill package install official <template-slug> --skill-root <current-agent-skill-root>
+loomcog skill package install market <listing-id> --skill-root <current-agent-skill-root>
+loomcog skill package install official <template-slug> --skill-root <current-agent-skill-root>
 ```
 
 These `skill package install` commands install the backend-provided package. The older wrapper commands remain available as a separate compatibility workflow: `skill install market` generates local calling instructions for a Listing, while `skill install template-spec` does so for an exact private template version without requiring an existing ZIP. These instructions call hosted execution; they do not download its workflow for local execution. `skill uninstall` only removes wrappers generated by those commands, not packages installed by `skill package install`. Downloading a private template's existing ZIP does not replace private-wrapper generation.
@@ -101,7 +101,7 @@ Proceed with this preparation as part of the user's use request. Keep progress m
 When publishing a composite template, freeze the confirmed private Head together with the template version:
 
 ```bash
-loomloom listing publish <template-id> \
+loomcog listing publish <template-id> \
   --template-version-id <version-id> \
   --display-name <name> \
   --task-fixed-fee <amount> \
@@ -112,11 +112,11 @@ loomloom listing publish <template-id> \
 For an already published Listing, submit only the new Package Head for review:
 
 ```bash
-loomloom listing update-skill-package <listing-id> \
+loomcog listing update-skill-package <listing-id> \
   --skill-package-archive-hash <archive-hash> \
   --skill-package-validation-id <validation-id>
 ```
 
 When `listing update-skill-package` is used without the archive/validation tuple, the CLI sends `skillPackage.mode=auto`. Supplying both tuple flags sends `skillPackage.mode=archive`. Do not supply only one tuple field.
 
-Pure LoomLoom templates are published normally. Creators can use the CLI to view listing and review status. If rejected, show the returned `reviewReason`; do not invent a separate “suggestions” field.
+Pure LoomCog templates are published normally. Creators can use the CLI to view listing and review status. If rejected, show the returned `reviewReason`; do not invent a separate “suggestions” field.
