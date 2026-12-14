@@ -1,0 +1,2342 @@
+[
+  {
+    "kicker": "poster / flyer",
+    "title": "Original Photograph × Fiber Embroidery",
+    "slug": "embroidery-creative-directions",
+    "group": {
+      "by": "direction",
+      "number": 1,
+      "key": "1 Your brief",
+      "name": "Your brief",
+      "idea": "Rice-white linen, an expressive serif headline and small stitched notes: your brief as written."
+    },
+    "summary": "One photograph, four creative directions, 32 posters that reimagine it as embroidery.",
+    "prompt": "A 3:4 vertical editorial art poster: the uploaded photograph, unmodified, in the upper half, and the same photograph reinterpreted as contemporary hand embroidery with restrained editorial typography in the lower half.",
+    "prompt_trigger": "use Image Lab Pro, and explore creative directions",
+    "stats": {
+      "images_total": 32,
+      "groups": 4,
+      "models": 1,
+      "model_labels": [
+        "GPT Image 2.5 Sunburst"
+      ],
+      "actual_usd": 0.8373,
+      "estimated_usd": 0.7322,
+      "sizes": [
+        "1104x1472"
+      ],
+      "quality": "medium",
+      "group_images": 8,
+      "group_usd": 0.2096
+    },
+    "batches": [
+      {
+        "no": 1,
+        "actual_usd": 0.1046,
+        "estimated_usd": 0.0,
+        "images": 4,
+        "title": "Calibration",
+        "note": "one per direction, 4 images"
+      },
+      {
+        "no": 2,
+        "actual_usd": 0.7327,
+        "estimated_usd": 0.7322,
+        "images": 28,
+        "title": "Full run",
+        "note": "28 images"
+      }
+    ],
+    "generated_on": "2026-12-14",
+    "attribution": {
+      "text": "Generated with CogFoundry's model gateway",
+      "url": "https://cogfoundry.ai"
+    },
+    "alternatives": [
+      {
+        "index": 1,
+        "of": 8,
+        "label": "A",
+        "row": "r001",
+        "asset": "assets/d1-alternative-01.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 25,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 44.8% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "figure right, headline left",
+          "accent thread": "persimmon red",
+          "thread finish": "fine glossy silk floss"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 44.8% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 2,
+        "of": 8,
+        "label": "B",
+        "row": "r004",
+        "asset": "assets/d1-alternative-02.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 23,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 42.3% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "figure right, headline left",
+          "accent thread": "peony blue",
+          "thread finish": "thick matte wool crewel"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 42.3% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 3,
+        "of": 8,
+        "label": "C",
+        "row": "r005",
+        "asset": "assets/d1-alternative-03.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 20,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 46.1% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "figure right, headline left",
+          "accent thread": "mustard yellow",
+          "thread finish": "fine glossy silk floss"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 46.1% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 4,
+        "of": 8,
+        "label": "D",
+        "row": "r010",
+        "asset": "assets/d1-alternative-04.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 24,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 43.6% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "figure left, headline lower right",
+          "accent thread": "peony blue",
+          "thread finish": "thick matte wool crewel"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 43.6% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 5,
+        "of": 8,
+        "label": "E",
+        "row": "r011",
+        "asset": "assets/d1-alternative-05.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 24,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 44.8% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "figure left, headline lower right",
+          "accent thread": "mustard yellow",
+          "thread finish": "fine glossy silk floss"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 44.8% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 6,
+        "of": 8,
+        "label": "F",
+        "row": "r014",
+        "asset": "assets/d1-alternative-06.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 24,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 44.3% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "figure low, headline across the top",
+          "accent thread": "persimmon red",
+          "thread finish": "thick matte wool crewel"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 44.3% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 7,
+        "of": 8,
+        "label": "G",
+        "row": "r015",
+        "asset": "assets/d1-alternative-07.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 24,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 43.8% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "figure low, headline across the top",
+          "accent thread": "peony blue",
+          "thread finish": "fine glossy silk floss"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 43.8% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 8,
+        "of": 8,
+        "label": "H",
+        "row": "r018",
+        "asset": "assets/d1-alternative-08.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 23,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 42.3% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "figure low, headline across the top",
+          "accent thread": "mustard yellow",
+          "thread finish": "thick matte wool crewel"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 42.3% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      }
+    ],
+    "checks": [
+      "the only text is \"Hold the Breeze\", \"a summer, stitched by hand\", \"hat on, eyes closed\" and the stitch caption, spelled exactly, all in the lower half",
+      "the upper half matches the original photo (same woman, face, pose, hat, orange shirt, backpack straps, palms, sky) with no stylisation",
+      "the lower half is clearly the same woman and pose as real thread embroidery with visible stitches, not a filter",
+      "the two halves meet at a clean midpoint line, nothing crosses it, and there is no frame or border",
+      "each direction is unmistakable from its description",
+      "type and graphics never cover the embroidered face or hands"
+    ],
+    "check_labels": [
+      "Only the allowed text, spelled exactly",
+      "Top half matches the photo",
+      "Same woman, real embroidery",
+      "Clean 50/50 seam",
+      "Direction is distinct",
+      "Face and hands kept clear"
+    ],
+    "caveats": [
+      {
+        "title": "The top half is a redraw, not the original photo.",
+        "text": "The model redraws the photograph closely but not pixel for pixel. Pasting the original photo over the top half, a local step after generation, gives an exact copy."
+      },
+      {
+        "title": "The seam is not at 50%.",
+        "text": "Every poster put the split between 40% and 46% of the height, so check 4 fails on all 32. Moving the split to exactly 50% is a local fix after generation."
+      }
+    ],
+    "private": false,
+    "provenance": {
+      "source": "brief",
+      "fragment": "An asymmetric independent-art-magazine layout on warm rice-white linen: the embroidered woman fills about half of the lower half; an expressive contemporary serif headline is the main typographic focal point, a small clean sans-serif subtitle beneath it, the handwritten note beside her raised hand with a thin stitched arrow, the tiny caption near the bottom margin, and a few small stitched stars and loose thread curls; colours drawn from the photograph, balanced with peony blue, persimmon red, mustard yellow, olive green and warm rice white. Keep out: no extra objects, and the type never covers her face or hands",
+      "brief_use": [
+        {
+          "from": "expressive but carefully controlled asymmetrical composition",
+          "prompt": "An asymmetric independent-art-magazine layout"
+        },
+        {
+          "from": "Fine linen or natural woven fabric",
+          "prompt": "on warm rice-white linen"
+        },
+        {
+          "from": "Main embroidered illustration: approximately 45–55% of the lower section",
+          "prompt": "the embroidered woman fills about half of the lower half"
+        },
+        {
+          "from": "One distinctive English headline as the main typographic focal point",
+          "prompt": "an expressive contemporary serif headline is the main typographic focal point"
+        },
+        {
+          "from": "clean sans-serif lettering",
+          "prompt": "a small clean sans-serif subtitle beneath it"
+        },
+        {
+          "from": "A small amount of handwritten-style annotation",
+          "prompt": "the handwritten note beside her raised hand with a thin stitched arrow"
+        },
+        {
+          "from": "Tiny editorial notes or micro-captions",
+          "prompt": "the tiny caption near the bottom margin"
+        },
+        {
+          "from": "A few delicate embroidery-inspired doodles, arrows, stars, or thread motifs",
+          "prompt": "a few small stitched stars and loose thread curls"
+        },
+        {
+          "from": "Balance these colors naturally with the original photograph's dominant colors",
+          "prompt": "colours drawn from the photograph, balanced with peony blue, persimmon red, mustard yellow, olive green and warm rice white"
+        },
+        {
+          "from": "Text must never obscure important elements of the embroidered subject",
+          "prompt": "the type never covers her face or hands"
+        },
+        {
+          "from": "No additional photographs, invented subjects, or unrelated visual elements",
+          "prompt": "no extra objects"
+        }
+      ],
+      "relaxes": [],
+      "wildcard": false
+    }
+  },
+  {
+    "kicker": "poster / flyer",
+    "title": "Original Photograph × Fiber Embroidery",
+    "slug": "embroidery-creative-directions",
+    "group": {
+      "by": "direction",
+      "number": 2,
+      "key": "2 Stitched ransom note",
+      "name": "Stitched ransom note",
+      "idea": "Mismatched fabric letters, sewn on as patches, tumble across oatmeal canvas like a ransom note."
+    },
+    "summary": "One photograph, four creative directions, 32 posters that reimagine it as embroidery.",
+    "prompt": "A 3:4 vertical editorial art poster: the uploaded photograph, unmodified, in the upper half, and the same photograph reinterpreted as contemporary hand embroidery with restrained editorial typography in the lower half.",
+    "prompt_trigger": "use Image Lab Pro, and explore creative directions",
+    "stats": {
+      "images_total": 32,
+      "groups": 4,
+      "models": 1,
+      "model_labels": [
+        "GPT Image 2.5 Sunburst"
+      ],
+      "actual_usd": 0.8373,
+      "estimated_usd": 0.7322,
+      "sizes": [
+        "1104x1472"
+      ],
+      "quality": "medium",
+      "group_images": 8,
+      "group_usd": 0.2096
+    },
+    "batches": [
+      {
+        "no": 1,
+        "actual_usd": 0.1046,
+        "estimated_usd": 0.0,
+        "images": 4,
+        "title": "Calibration",
+        "note": "one per direction, 4 images"
+      },
+      {
+        "no": 2,
+        "actual_usd": 0.7327,
+        "estimated_usd": 0.7322,
+        "images": 28,
+        "title": "Full run",
+        "note": "28 images"
+      }
+    ],
+    "generated_on": "2026-12-14",
+    "attribution": {
+      "text": "Generated with CogFoundry's model gateway",
+      "url": "https://cogfoundry.ai"
+    },
+    "alternatives": [
+      {
+        "index": 1,
+        "of": 8,
+        "label": "A",
+        "row": "r019",
+        "asset": "assets/d2-alternative-01.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 25,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "patch letters spell Hold the Breeze correctly; a stitched sun and hibiscus added as doodles",
+        "take": 1,
+        "levers": {
+          "layout": "letters tumbling diagonally",
+          "accent thread": "persimmon red",
+          "thread finish": "fine glossy silk floss"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 44.8% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 2,
+        "of": 8,
+        "label": "B",
+        "row": "r022",
+        "asset": "assets/d2-alternative-02.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 23,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 43.5% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "letters tumbling diagonally",
+          "accent thread": "peony blue",
+          "thread finish": "thick matte wool crewel"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 43.5% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 3,
+        "of": 8,
+        "label": "C",
+        "row": "r023",
+        "asset": "assets/d2-alternative-03.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 20,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 42.0% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "letters tumbling diagonally",
+          "accent thread": "mustard yellow",
+          "thread finish": "fine glossy silk floss"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 42.0% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 4,
+        "of": 8,
+        "label": "D",
+        "row": "r028",
+        "asset": "assets/d2-alternative-04.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 24,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 39.9% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "letters in two full-width rows",
+          "accent thread": "peony blue",
+          "thread finish": "thick matte wool crewel"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 39.9% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 5,
+        "of": 8,
+        "label": "E",
+        "row": "r029",
+        "asset": "assets/d2-alternative-05.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 22,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 41.8% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "letters in two full-width rows",
+          "accent thread": "mustard yellow",
+          "thread finish": "fine glossy silk floss"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 41.8% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 6,
+        "of": 8,
+        "label": "F",
+        "row": "r032",
+        "asset": "assets/d2-alternative-06.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 21,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 44.2% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "letters orbiting the figure",
+          "accent thread": "persimmon red",
+          "thread finish": "thick matte wool crewel"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 44.2% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 7,
+        "of": 8,
+        "label": "G",
+        "row": "r033",
+        "asset": "assets/d2-alternative-07.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 26,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 42.1% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "letters orbiting the figure",
+          "accent thread": "peony blue",
+          "thread finish": "fine glossy silk floss"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 42.1% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 8,
+        "of": 8,
+        "label": "H",
+        "row": "r036",
+        "asset": "assets/d2-alternative-08.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 22,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 44.6% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "letters orbiting the figure",
+          "accent thread": "mustard yellow",
+          "thread finish": "thick matte wool crewel"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 44.6% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      }
+    ],
+    "checks": [
+      "the only text is \"Hold the Breeze\", \"a summer, stitched by hand\", \"hat on, eyes closed\" and the stitch caption, spelled exactly, all in the lower half",
+      "the upper half matches the original photo (same woman, face, pose, hat, orange shirt, backpack straps, palms, sky) with no stylisation",
+      "the lower half is clearly the same woman and pose as real thread embroidery with visible stitches, not a filter",
+      "the two halves meet at a clean midpoint line, nothing crosses it, and there is no frame or border",
+      "each direction is unmistakable from its description",
+      "type and graphics never cover the embroidered face or hands"
+    ],
+    "check_labels": [
+      "Only the allowed text, spelled exactly",
+      "Top half matches the photo",
+      "Same woman, real embroidery",
+      "Clean 50/50 seam",
+      "Direction is distinct",
+      "Face and hands kept clear"
+    ],
+    "caveats": [
+      {
+        "title": "The top half is a redraw, not the original photo.",
+        "text": "The model redraws the photograph closely but not pixel for pixel. Pasting the original photo over the top half, a local step after generation, gives an exact copy."
+      },
+      {
+        "title": "The seam is not at 50%.",
+        "text": "Every poster put the split between 40% and 46% of the height, so check 4 fails on all 32. Moving the split to exactly 50% is a local fix after generation."
+      }
+    ],
+    "private": false,
+    "provenance": {
+      "source": "trend",
+      "trend": {
+        "id": "t1",
+        "name": "Type collage",
+        "stage": "emerging",
+        "horizon": "medium-term",
+        "evidence_strength": "moderate",
+        "basis": "observed pattern",
+        "relevance": "high",
+        "visual_mechanism": "Each letter comes from a different source (typeface, size, material), so the headline itself becomes a collage with DIY-zine energy.",
+        "adaptation": "The headline built from separately appliqued fabric patches in different cloths and letterforms, stitched down by hand, with the embroidered subject smaller beside it.",
+        "avoid": "Paper cut-outs or printed letters (the brief is thread on fabric); any recognisable band, zine or brand lettering.",
+        "restraint": false,
+        "sources": [
+          {
+            "url": "https://www.itsnicethat.com/features/forward-thinking-graphic-trends-2026-graphic-design-120126",
+            "title": "The graphic trends you'll want to bookmark for 2026 (Forward Thinking)",
+            "kind": "trade press",
+            "published": "2026-01-12",
+            "observed_at": null,
+            "window": null,
+            "supports": "Its typography section, \"Pick and Mix\", describes lettersets with a collaged, ransom-note feel, including a logo built from letters scavenged from secondhand books and stationery. Framed as a trend it is keen to see, not a strict forecast.",
+            "quote": "lettersets that lean into a more collaged, ransom note feel",
+            "read": "full"
+          },
+          {
+            "url": "https://www.kittl.com/blogs/graphic-design-trends-2026/",
+            "title": "Steal the start: 10 graphic design trends 2026 by Kittl",
+            "kind": "design-tool vendor report",
+            "published": "2026-01-01",
+            "observed_at": null,
+            "window": null,
+            "supports": "Trend #2, \"Type Collage design\", mixes multiple fonts, sizes and styles in one headline and ties it to DIY zines and poster art. It does not mention mixed materials or a ransom-note look. A vendor blog that sells tools for the style.",
+            "quote": "By blending multiple fonts, sizes, and styles",
+            "read": "full"
+          }
+        ],
+        "traits": {
+          "ground": "coarse natural canvas",
+          "medium": "appliqued fabric letters with embroidery",
+          "layout": "headline as the main image, figure smaller",
+          "type": "oversized mismatched letters, ransom-note mix",
+          "density": "many letter pieces, busy top band",
+          "palette": "persimmon and peony blue patches"
+        }
+      },
+      "fragment": "The headline is the star: huge letters, each one a separately appliqued fabric patch in a different letterform and cloth (persimmon felt, peony-blue denim, mustard cotton, striped ticking), sewn down with visible edge stitches and tumbling like a cut-out ransom note; the embroidered woman smaller, still detailed; the subtitle, note and caption in small hand-stitched lettering; the ground is coarse oatmeal canvas, with bare canvas kept along the edges. Keep out: no paper, no printed letters, no glue: every letter is cloth and thread",
+      "use": [
+        {
+          "from": "The headline built from separately appliqued fabric patches in different cloths and letterforms",
+          "prompt": "each one a separately appliqued fabric patch in a different letterform and cloth"
+        },
+        {
+          "from": "oversized mismatched letters, ransom-note mix",
+          "prompt": "tumbling like a cut-out ransom note"
+        },
+        {
+          "from": "headline as the main image, figure smaller",
+          "prompt": "the embroidered woman smaller, still detailed"
+        },
+        {
+          "from": "coarse natural canvas",
+          "prompt": "the ground is coarse oatmeal canvas"
+        },
+        {
+          "from": "Paper cut-outs or printed letters",
+          "prompt": "no paper, no printed letters, no glue"
+        }
+      ],
+      "brief_use": [],
+      "relaxes": [],
+      "wildcard": false
+    }
+  },
+  {
+    "kicker": "poster / flyer",
+    "title": "Original Photograph × Fiber Embroidery",
+    "slug": "embroidery-creative-directions",
+    "group": {
+      "by": "direction",
+      "number": 3,
+      "key": "3 Still being stitched",
+      "name": "Still being stitched",
+      "idea": "Caught half-finished: she is fully stitched, the palms and sky still blue pen lines, a needle and mustard thread left in.",
+      "wildcard": true
+    },
+    "summary": "One photograph, four creative directions, 32 posters that reimagine it as embroidery.",
+    "prompt": "A 3:4 vertical editorial art poster: the uploaded photograph, unmodified, in the upper half, and the same photograph reinterpreted as contemporary hand embroidery with restrained editorial typography in the lower half.",
+    "prompt_trigger": "use Image Lab Pro, and explore creative directions",
+    "stats": {
+      "images_total": 32,
+      "groups": 4,
+      "models": 1,
+      "model_labels": [
+        "GPT Image 2.5 Sunburst"
+      ],
+      "actual_usd": 0.8373,
+      "estimated_usd": 0.7322,
+      "sizes": [
+        "1104x1472"
+      ],
+      "quality": "medium",
+      "group_images": 8,
+      "group_usd": 0.2093
+    },
+    "batches": [
+      {
+        "no": 1,
+        "actual_usd": 0.1046,
+        "estimated_usd": 0.0,
+        "images": 4,
+        "title": "Calibration",
+        "note": "one per direction, 4 images"
+      },
+      {
+        "no": 2,
+        "actual_usd": 0.7327,
+        "estimated_usd": 0.7322,
+        "images": 28,
+        "title": "Full run",
+        "note": "28 images"
+      }
+    ],
+    "generated_on": "2026-12-14",
+    "attribution": {
+      "text": "Generated with CogFoundry's model gateway",
+      "url": "https://cogfoundry.ai"
+    },
+    "alternatives": [
+      {
+        "index": 1,
+        "of": 8,
+        "label": "A",
+        "row": "r037",
+        "asset": "assets/d3-alternative-01.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0261,
+        "seconds": 24,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "wildcard: background left as blue pen lines, needle and loose mustard thread, as described",
+        "take": 1,
+        "levers": {
+          "layout": "figure left, thread loops right",
+          "accent thread": "persimmon red",
+          "thread finish": "fine glossy silk floss"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 45.4% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 2,
+        "of": 8,
+        "label": "B",
+        "row": "r040",
+        "asset": "assets/d3-alternative-02.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0261,
+        "seconds": 26,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 44.6% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "figure left, thread loops right",
+          "accent thread": "peony blue",
+          "thread finish": "thick matte wool crewel"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 44.6% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 3,
+        "of": 8,
+        "label": "C",
+        "row": "r041",
+        "asset": "assets/d3-alternative-03.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0261,
+        "seconds": 21,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 44.5% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "figure left, thread loops right",
+          "accent thread": "mustard yellow",
+          "thread finish": "fine glossy silk floss"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 44.5% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 4,
+        "of": 8,
+        "label": "D",
+        "row": "r046",
+        "asset": "assets/d3-alternative-04.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 25,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 43.1% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "figure centred, needle lower right",
+          "accent thread": "peony blue",
+          "thread finish": "thick matte wool crewel"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 43.1% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 5,
+        "of": 8,
+        "label": "E",
+        "row": "r047",
+        "asset": "assets/d3-alternative-05.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 21,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 44.7% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "figure centred, needle lower right",
+          "accent thread": "mustard yellow",
+          "thread finish": "fine glossy silk floss"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 44.7% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 6,
+        "of": 8,
+        "label": "F",
+        "row": "r050",
+        "asset": "assets/d3-alternative-06.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 24,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "face smudge near the eye",
+        "take": 1,
+        "levers": {
+          "layout": "figure right, pen notes left",
+          "accent thread": "persimmon red",
+          "thread finish": "thick matte wool crewel"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": "a small dark smudge on the embroidered cheek near the eye"
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 46.1% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 7,
+        "of": 8,
+        "label": "G",
+        "row": "r051",
+        "asset": "assets/d3-alternative-07.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 21,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 45.6% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "figure right, pen notes left",
+          "accent thread": "peony blue",
+          "thread finish": "fine glossy silk floss"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 45.6% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 8,
+        "of": 8,
+        "label": "H",
+        "row": "r054",
+        "asset": "assets/d3-alternative-08.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0262,
+        "seconds": 21,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 44.4% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "figure right, pen notes left",
+          "accent thread": "mustard yellow",
+          "thread finish": "thick matte wool crewel"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 44.4% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      }
+    ],
+    "checks": [
+      "the only text is \"Hold the Breeze\", \"a summer, stitched by hand\", \"hat on, eyes closed\" and the stitch caption, spelled exactly, all in the lower half",
+      "the upper half matches the original photo (same woman, face, pose, hat, orange shirt, backpack straps, palms, sky) with no stylisation",
+      "the lower half is clearly the same woman and pose as real thread embroidery with visible stitches, not a filter",
+      "the two halves meet at a clean midpoint line, nothing crosses it, and there is no frame or border",
+      "each direction is unmistakable from its description",
+      "type and graphics never cover the embroidered face or hands"
+    ],
+    "check_labels": [
+      "Only the allowed text, spelled exactly",
+      "Top half matches the photo",
+      "Same woman, real embroidery",
+      "Clean 50/50 seam",
+      "Direction is distinct",
+      "Face and hands kept clear"
+    ],
+    "caveats": [
+      {
+        "title": "The top half is a redraw, not the original photo.",
+        "text": "The model redraws the photograph closely but not pixel for pixel. Pasting the original photo over the top half, a local step after generation, gives an exact copy."
+      },
+      {
+        "title": "The seam is not at 50%.",
+        "text": "Every poster put the split between 40% and 46% of the height, so check 4 fails on all 32. Moving the split to exactly 50% is a local fix after generation."
+      }
+    ],
+    "private": false,
+    "provenance": {
+      "source": "original",
+      "fragment": "The embroidery is caught half-finished on crisp white cotton: the woman is fully stitched in dense, glossy thread, but the palm trees and sky behind her are still only fine blue transfer-pen lines with a few first stitches started; a threaded needle rests in the fabric and one long loose mustard thread trails from it in a lazy loop across the open fabric; the handwritten note and small arrows read like the maker's pen notes, and the headline is a quiet small serif. Keep out: no embroidery hoop, no hands, no scissors",
+      "brief_use": [
+        {
+          "from": "Reinterpret the SAME photograph as a sophisticated, handcrafted fiber embroidery artwork",
+          "prompt": "the woman is fully stitched in dense, glossy thread"
+        },
+        {
+          "from": "Mustard yellow",
+          "prompt": "one long loose mustard thread"
+        },
+        {
+          "from": "A small amount of handwritten-style annotation",
+          "prompt": "the handwritten note and small arrows read like the maker's pen notes"
+        },
+        {
+          "from": "expressive contemporary serif typography",
+          "prompt": "the headline is a quiet small serif"
+        }
+      ],
+      "relaxes": [
+        "a fully finished embroidery of the whole scene: the background stays as pen transfer lines"
+      ],
+      "wildcard": true
+    }
+  },
+  {
+    "kicker": "poster / flyer",
+    "title": "Original Photograph × Fiber Embroidery",
+    "slug": "embroidery-creative-directions",
+    "group": {
+      "by": "direction",
+      "number": 4,
+      "key": "4 Folk sampler",
+      "name": "Folk sampler",
+      "idea": "Deep olive linen, small folk motifs from her world clustered on one side, and a bold cross-stitch headline."
+    },
+    "summary": "One photograph, four creative directions, 32 posters that reimagine it as embroidery.",
+    "prompt": "A 3:4 vertical editorial art poster: the uploaded photograph, unmodified, in the upper half, and the same photograph reinterpreted as contemporary hand embroidery with restrained editorial typography in the lower half.",
+    "prompt_trigger": "use Image Lab Pro, and explore creative directions",
+    "stats": {
+      "images_total": 32,
+      "groups": 4,
+      "models": 1,
+      "model_labels": [
+        "GPT Image 2.5 Sunburst"
+      ],
+      "actual_usd": 0.8373,
+      "estimated_usd": 0.7322,
+      "sizes": [
+        "1104x1472"
+      ],
+      "quality": "medium",
+      "group_images": 8,
+      "group_usd": 0.2088
+    },
+    "batches": [
+      {
+        "no": 1,
+        "actual_usd": 0.1046,
+        "estimated_usd": 0.0,
+        "images": 4,
+        "title": "Calibration",
+        "note": "one per direction, 4 images"
+      },
+      {
+        "no": 2,
+        "actual_usd": 0.7327,
+        "estimated_usd": 0.7322,
+        "images": 28,
+        "title": "Full run",
+        "note": "28 images"
+      }
+    ],
+    "generated_on": "2026-12-14",
+    "attribution": {
+      "text": "Generated with CogFoundry's model gateway",
+      "url": "https://cogfoundry.ai"
+    },
+    "alternatives": [
+      {
+        "index": 1,
+        "of": 8,
+        "label": "A",
+        "row": "r055",
+        "asset": "assets/d4-alternative-01.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0261,
+        "seconds": 25,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 42.6% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "motifs climbing the right side",
+          "accent thread": "persimmon red",
+          "thread finish": "fine glossy silk floss"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 42.6% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 2,
+        "of": 8,
+        "label": "B",
+        "row": "r058",
+        "asset": "assets/d4-alternative-02.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0261,
+        "seconds": 25,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "the embroidered shirt runs on into a belted dress below the photo's crop",
+        "take": 1,
+        "levers": {
+          "layout": "motifs climbing the right side",
+          "accent thread": "peony blue",
+          "thread finish": "thick matte wool crewel"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 43.2% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 3,
+        "of": 8,
+        "label": "C",
+        "row": "r059",
+        "asset": "assets/d4-alternative-03.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0261,
+        "seconds": 23,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 43.0% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "motifs climbing the right side",
+          "accent thread": "mustard yellow",
+          "thread finish": "fine glossy silk floss"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 43.0% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 4,
+        "of": 8,
+        "label": "D",
+        "row": "r064",
+        "asset": "assets/d4-alternative-04.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0261,
+        "seconds": 22,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 44.2% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "motifs along the bottom",
+          "accent thread": "peony blue",
+          "thread finish": "thick matte wool crewel"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 44.2% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 5,
+        "of": 8,
+        "label": "E",
+        "row": "r065",
+        "asset": "assets/d4-alternative-05.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0261,
+        "seconds": 22,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 44.1% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "motifs along the bottom",
+          "accent thread": "mustard yellow",
+          "thread finish": "fine glossy silk floss"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 44.1% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 6,
+        "of": 8,
+        "label": "F",
+        "row": "r068",
+        "asset": "assets/d4-alternative-06.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0261,
+        "seconds": 20,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 43.2% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "motifs gathered upper left",
+          "accent thread": "persimmon red",
+          "thread finish": "thick matte wool crewel"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 43.2% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 7,
+        "of": 8,
+        "label": "G",
+        "row": "r069",
+        "asset": "assets/d4-alternative-07.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0261,
+        "seconds": 19,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 43.0% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "motifs gathered upper left",
+          "accent thread": "peony blue",
+          "thread finish": "fine glossy silk floss"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 43.0% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      },
+      {
+        "index": 8,
+        "of": 8,
+        "label": "H",
+        "row": "r072",
+        "asset": "assets/d4-alternative-08.jpg",
+        "model_label": "GPT Image 2.5 Sunburst",
+        "model_url": "https://cogfoundry.ai/en/models/openai/gpt-image-2.5-sunburst/",
+        "cost_usd": 0.0261,
+        "seconds": 19,
+        "actual_size": "1104x1472",
+        "status": "COMPLETED",
+        "note": "check 4: the seam is at 42.0% of the height, not 50%; nothing crosses it and there is no frame",
+        "take": 1,
+        "levers": {
+          "layout": "motifs gathered upper left",
+          "accent thread": "mustard yellow",
+          "thread finish": "thick matte wool crewel"
+        },
+        "review": {
+          "reviewer": "claude-opus-5-5",
+          "source": "agent",
+          "checks": [
+            {
+              "n": 1,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 2,
+              "verdict": "pass",
+              "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+            },
+            {
+              "n": 3,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 4,
+              "verdict": "fail",
+              "reason": "the seam is at 42.0% of the height, not 50%; nothing crosses it and there is no frame"
+            },
+            {
+              "n": 5,
+              "verdict": "pass",
+              "reason": ""
+            },
+            {
+              "n": 6,
+              "verdict": "pass",
+              "reason": ""
+            }
+          ]
+        }
+      }
+    ],
+    "checks": [
+      "the only text is \"Hold the Breeze\", \"a summer, stitched by hand\", \"hat on, eyes closed\" and the stitch caption, spelled exactly, all in the lower half",
+      "the upper half matches the original photo (same woman, face, pose, hat, orange shirt, backpack straps, palms, sky) with no stylisation",
+      "the lower half is clearly the same woman and pose as real thread embroidery with visible stitches, not a filter",
+      "the two halves meet at a clean midpoint line, nothing crosses it, and there is no frame or border",
+      "each direction is unmistakable from its description",
+      "type and graphics never cover the embroidered face or hands"
+    ],
+    "check_labels": [
+      "Only the allowed text, spelled exactly",
+      "Top half matches the photo",
+      "Same woman, real embroidery",
+      "Clean 50/50 seam",
+      "Direction is distinct",
+      "Face and hands kept clear"
+    ],
+    "caveats": [
+      {
+        "title": "The top half is a redraw, not the original photo.",
+        "text": "The model redraws the photograph closely but not pixel for pixel. Pasting the original photo over the top half, a local step after generation, gives an exact copy."
+      },
+      {
+        "title": "The seam is not at 50%.",
+        "text": "Every poster put the split between 40% and 46% of the height, so check 4 fails on all 32. Moving the split to exactly 50% is a local fix after generation."
+      }
+    ],
+    "private": false,
+    "provenance": {
+      "source": "trend",
+      "trend": {
+        "id": "t2",
+        "name": "Elemental folk",
+        "stage": "growing",
+        "horizon": "medium-term",
+        "evidence_strength": "weak",
+        "basis": "observed pattern",
+        "relevance": "high",
+        "visual_mechanism": "Traditional folk motifs (florals, birds, suns) set inside a clean, modern layout instead of an ornate border.",
+        "adaptation": "Small stylised motifs taken from the photo's own world (palm sprigs, a sun, birds, hibiscus) stitched in flat satin stitch and clustered on one side, never as a border.",
+        "avoid": "A decorative border or frame (the brief forbids it); copying a specific national costume or sampler pattern.",
+        "restraint": false,
+        "sources": [
+          {
+            "url": "https://www.vistaprint.com/hub/graphic-design-trends",
+            "title": "Top 10 graphic design trends 2026",
+            "kind": "vendor trend report",
+            "published": "2025-11-03",
+            "observed_at": null,
+            "window": null,
+            "supports": "Section 1, \"Elemental Folk\", places folk florals, animals and ornamental borders in new, modern layouts. Its art director ties it to Northern European historical elements. About 45% of the page was read, including all of this section.",
+            "quote": "bringing folk motifs into clean, modern compositions",
+            "read": "partial"
+          }
+        ],
+        "traits": {
+          "ground": "deep coloured linen",
+          "medium": "folk-sampler satin-stitch embroidery",
+          "layout": "subject large, small motifs clustered to one side",
+          "type": "cross-stitch block letters",
+          "density": "many small stylised motifs",
+          "palette": "warm thread on a dark ground"
+        }
+      },
+      "fragment": "A contemporary folk-sampler take on deep olive-green linen: the embroidered woman large, in bright thread; small stylised folk motifs from her world, palm-leaf sprigs, a round sun, two little birds and hibiscus flowers, stitched in flat satin stitch and clustered loosely on one side, never as a border; the headline in bold cross-stitch block letters, the subtitle in thin backstitch. Keep out: no border, no frame, no repeated pattern around the edges",
+      "use": [
+        {
+          "from": "Small stylised motifs taken from the photo's own world (palm sprigs, a sun, birds, hibiscus)",
+          "prompt": "small stylised folk motifs from her world, palm-leaf sprigs, a round sun, two little birds and hibiscus flowers"
+        },
+        {
+          "from": "stitched in flat satin stitch and clustered on one side, never as a border",
+          "prompt": "stitched in flat satin stitch and clustered loosely on one side, never as a border"
+        },
+        {
+          "from": "deep coloured linen",
+          "prompt": "deep olive-green linen"
+        },
+        {
+          "from": "cross-stitch block letters",
+          "prompt": "the headline in bold cross-stitch block letters"
+        },
+        {
+          "from": "A decorative border or frame",
+          "prompt": "no border, no frame, no repeated pattern around the edges"
+        }
+      ],
+      "brief_use": [],
+      "relaxes": [],
+      "wildcard": false
+    }
+  }
+]
