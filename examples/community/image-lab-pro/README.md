@@ -109,7 +109,7 @@ People who already work with a coding agent and need more than one AI image:
 **You need:**
 
 - Python 3 (tested on 3.13) and `pip install -r requirements.txt` (XlsxWriter, openpyxl, allpairspy and **Pillow**, which draws the workbook's thumbnails and is used by `montage`, `review` and `case-study`).
-- A CogFoundry API key from https://console.cogfoundry.ai/api-keys, needed for `run` and other paid commands (quotes are free). The token is read from `LOOMLOOM_TOKEN_COGFOUNDRY`, then `LOOMLOOM_TOKEN`, then the loomloom config file.
+- A CogFoundry API key from https://console.cogfoundry.ai/api-keys, needed for `run` and other paid commands (quotes are free). The token is read from `LOOMLOOM_TOKEN_COGFOUNDRY`, then `LOOMLOOM_TOKEN`, then the LoomCog CLI's config file (`loomcog/config.json`, or `loomloom/config.json` from an older install).
 - A coding agent: tested with Claude Code. Other agents can follow [`SKILL.md`](SKILL.md) but have been tested less.
 - Excel for the workbook (the hover preview is verified in desktop Excel only; LibreOffice and Excel for the web are untested).
 
