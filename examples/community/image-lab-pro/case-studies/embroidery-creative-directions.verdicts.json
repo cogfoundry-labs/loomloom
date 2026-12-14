@@ -1,0 +1,521 @@
+{
+ "r001": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 44.8% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r004": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 42.3% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r005": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 46.1% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r010": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 43.6% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r011": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 44.8% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r014": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 44.3% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r015": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 43.8% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r018": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 42.3% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r019": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 44.8% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  },
+  "note": "patch letters spell Hold the Breeze correctly; a stitched sun and hibiscus added as doodles"
+ },
+ "r022": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 43.5% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r023": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 42.0% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r028": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 39.9% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r029": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 41.8% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r032": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 44.2% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r033": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 42.1% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r036": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 44.6% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r037": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 45.4% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  },
+  "note": "wildcard: background left as blue pen lines, needle and loose mustard thread, as described"
+ },
+ "r040": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 44.6% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r041": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 44.5% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r046": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 43.1% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r047": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 44.7% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r050": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": {
+    "verdict": "pass",
+    "reason": "a small dark smudge on the embroidered cheek near the eye"
+   },
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 46.1% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  },
+  "note": "face smudge near the eye"
+ },
+ "r051": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 45.6% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r054": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 44.4% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r055": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 42.6% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r058": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 43.2% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  },
+  "note": "the embroidered shirt runs on into a belted dress below the photo's crop"
+ },
+ "r059": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 43.0% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r064": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 44.2% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r065": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 44.1% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r068": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 43.2% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r069": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 43.0% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ },
+ "r072": {
+  "checks": {
+   "1": "pass",
+   "2": {
+    "verdict": "pass",
+    "reason": "a close redraw of the photo, not its pixels; the pasted copy uses the original"
+   },
+   "3": "pass",
+   "4": {
+    "verdict": "fail",
+    "reason": "the seam is at 42.0% of the height, not 50%; nothing crosses it and there is no frame"
+   },
+   "5": "pass",
+   "6": "pass"
+  }
+ }
+}

@@ -1,0 +1,58 @@
+{
+  "slug": "embroidery-creative-directions",
+  "title": "Original Photograph × Fiber Embroidery",
+  "summary": "One photograph, four creative directions, 32 posters that reimagine it as embroidery.",
+  "group_by": "direction",
+  "trigger": "use Image Lab Pro, and explore creative directions",
+  "groups": {
+    "1 Your brief": {
+      "name": "Your brief",
+      "idea": "Rice-white linen, an expressive serif headline and small stitched notes: your brief as written."
+    },
+    "2 Stitched ransom note": {
+      "name": "Stitched ransom note",
+      "idea": "Mismatched fabric letters, sewn on as patches, tumble across oatmeal canvas like a ransom note."
+    },
+    "3 Still being stitched": {
+      "name": "Still being stitched",
+      "idea": "Caught half-finished: she is fully stitched, the palms and sky still blue pen lines, a needle and mustard thread left in.",
+      "wildcard": true
+    },
+    "4 Folk sampler": {
+      "name": "Folk sampler",
+      "idea": "Deep olive linen, small folk motifs from her world clustered on one side, and a bold cross-stitch headline."
+    }
+  },
+  "row_tags": {
+    "r055": "your pick"
+  },
+  "batches": {
+    "1": {
+      "title": "Calibration",
+      "note": "one per direction, 4 images"
+    },
+    "2": {
+      "title": "Full run",
+      "note": "28 images"
+    }
+  },
+  "check_labels": [
+    "Only the allowed text, spelled exactly",
+    "Top half matches the photo",
+    "Same woman, real embroidery",
+    "Clean 50/50 seam",
+    "Direction is distinct",
+    "Face and hands kept clear"
+  ],
+  "caveats": [
+    {
+      "title": "The top half is a redraw, not the original photo.",
+      "text": "The model redraws the photograph closely but not pixel for pixel. Pasting the original photo over the top half, a local step after generation, gives an exact copy."
+    },
+    {
+      "title": "The seam is not at 50%.",
+      "text": "Every poster put the split between 40% and 46% of the height, so check 4 fails on all 32. Moving the split to exactly 50% is a local fix after generation."
+    }
+  ],
+  "canonical_url": "https://maxaibuilds.github.io/embroidery-creative-directions/"
+}
