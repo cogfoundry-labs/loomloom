@@ -79,7 +79,7 @@ LoomCog is the execution and governance layer beneath models and agents. Let Cla
 
 ## What's new
 
-- 🔍 **Workflow inspection** — [live local-file previews and saved-version Web links](docs/guides/workflow-preview.md). Local preview uses the ShengSuanYun hosted production viewer by default and needs no cloud Server or API key; an explicit `--viewer-url` can override it.
+- 🔍 **Workflow inspection** — [live local-file previews and saved-version Web links](docs/guides/workflow-preview.md). Local preview uses the CogFoundry hosted viewer by default and needs no API key; an explicit viewer URL can override it.
 - 🖼️ [**image-lab**](examples/community/image-lab/) — a community skill: one image prompt → several alternatives across the best-fit models, behind one cost gate → [See the runs](#image-lab)
 - 🎨 [**redesign-lab**](examples/community/redesign-lab/) — a community skill for exploring and building website redesigns → [See the runs](#redesign-lab)
 - 🚀 **0.5.0** — SkillApp bundles now support subscriptions → [Release notes](https://github.com/cogfoundry-labs/LoomCog/releases/tag/v0.5.0)

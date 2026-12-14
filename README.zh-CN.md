@@ -79,7 +79,7 @@ LoomCog 是位于模型与 Agent 之下的执行与治理层。推理和生成�
 
 ## 最新动态
 
-- 🔍 **工作流检查** —— [本地文件实时预览与已保存版本的 Web 链接](docs/guides/workflow-preview.md)。本地预览默认使用胜算云托管生产查看器，无需配置云端 Server 或 API Key；也可通过 `--viewer-url` 显式指定查看器地址覆盖。
+- 🔍 **工作流检查** —— [本地文件实时预览与已保存版本的 Web 链接](docs/guides/workflow-preview.md)。本地预览默认使用 CogFoundry 托管的查看器，无需 API Key；也可显式指定查看器地址覆盖。
 - 🖼️ [**image-lab**](examples/community/image-lab/) —— 社区技能：一条图像提示词 → 在最合适的多个模型上生成若干备选方案，统一经过一道成本关口 → [查看运行结果](#image-lab)
 - 🎨 [**redesign-lab**](examples/community/redesign-lab/) —— 用于探索和构建网站改版的社区技能 → [查看运行结果](#redesign-lab)
 - 🚀 **0.5.0** —— SkillApp 包现已支持订阅 → [发布说明](https://github.com/cogfoundry-labs/LoomCog/releases/tag/v0.5.0)
@@ -196,7 +196,7 @@ API Key: YOUR_API_KEY
 After installation, run `loomcog doctor` to verify the setup.
 ```
 
-在 [console.cogfoundry.ai/api-keys](https://console.cogfoundry.ai/api-keys) 获取 API Key（新账户附带体验额度）；中国站用户可将 `Server` 设为 `https://loomloom.shengsuanyun.com/loom/v1`，并在[胜算云控制台](https://console.shengsuanyun.com/user/keys)获取密钥。
+在 [console.cogfoundry.ai/api-keys](https://console.cogfoundry.ai/api-keys) 获取 API Key。新账户附带体验额度。
 
 **方式二 —— 通过 npm（`npm install -g @cogfoundry/loomcog`）或安装脚本自行安装**，详见[安装指南](docs/quick-start/installation.md)。
 
