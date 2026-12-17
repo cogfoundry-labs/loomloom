@@ -82,6 +82,25 @@ class QuickTests(Base):
         self.assertNotIn("image", gw.bodies[0])                                               # no reference
         self.assertTrue((out / "round-1" / "r001.png").exists())
 
+    def test_quick_refuses_unpriced_images_without_a_limit(self):
+        out = self.tmp / "unpriced"
+        q = ex.build_quick("a red apple", "e-commerce product photo", 2, out, models=["openai/gpt-image-2.6-sunburst"])
+        self.assertEqual(len(q["unverified_rows"]), 2)            # GPT Image 2.6 has no price for "no quality set"
+        gw = FakeGateway()
+        with self.assertRaises(gen.RunRefused):
+            gen.run_batch(out, q["fingerprint"], gateway=gw, poll_seconds=0.01, record_prices=False, log=quiet)
+        self.assertEqual(gw.bodies, [])                            # nothing was sent
+        res = gen.run_batch(out, q["fingerprint"], gateway=gw, poll_seconds=0.01, max_usd=1, record_prices=False, log=quiet)
+        self.assertEqual(res["by_status"], {"Completed": 2})
+
+    def test_the_suggested_limit_never_passes_as_covering_unpriced_images(self):
+        mixed = ex.build_quick("a poster", "poster / flyer", 2, self.tmp / "m",
+                               models=["openai/gpt-image-2.5-sunburst", "openai/gpt-image-2.6-sunburst"])
+        self.assertIn("1 unpriced one(s)", mixed["caution"][0])
+        self.assertNotIn("pass --max-usd 0.06", mixed["caution"][0])
+        priced = ex.build_quick("a poster", "poster / flyer", 2, self.tmp / "p", models=["openai/gpt-image-2.5-sunburst"])
+        self.assertIn("pass --max-usd 0.12 to `run`.", priced["caution"][0])
+
     def test_quick_sample_ids_have_no_eight_branch_limit(self):
         out = self.tmp / "quick8"
         q = ex.build_quick("a cat", "e-commerce product photo", 8, out, models=["openai/gpt-image-2.5-sunburst"])

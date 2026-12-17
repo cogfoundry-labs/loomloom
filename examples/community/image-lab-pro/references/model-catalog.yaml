@@ -75,6 +75,15 @@
 #               a live check. Every model here should carry one; update it
 #               whenever you re-verify that model.
 #
+# availability  auto (the default when omitted) | manual | off
+#                 - auto:   the Advisor may pick it. Needs Arena scores in every category.
+#                 - manual: used only when the user names it (no Arena scores, so it cannot be ranked).
+#                 - off:    listed on cogfoundry.ai but cannot be called reliably yet; refused even when named.
+#               A manual or off model also carries `availability_note`, the reason shown to the user (no `#` in it).
+#
+# size_min_side, size_max_px (in `request:`) extra limits of a continuous `wxh` model: the shortest side
+#               allowed and the most pixels allowed. Omit when the model has none beyond size_min_px.
+#
 # CONFLICT POLICY: when a model's real behavior is ambiguous, under-documented,
 # or was only confirmed to tolerate a field rather than declare it (see
 # openai/gpt-image-2's watermark_param below), prefer the reading that can't
@@ -186,6 +195,106 @@ models:
       size_step: 16
       watermark_param: false        # 400s with "Unknown parameter: 'watermark'" — confirmed 2026-09-13
 
+  openai/gpt-image-2.6-sunburst:
+    label: GPT Image 2.6 Sunburst
+    url: https://cogfoundry.ai/en/models/openai/gpt-image-2.6-sunburst/
+    verified_on: "2026-12-16"
+    # Listed 2026-11-10. Billed per token: image output $30, image input $8, text input $5 per 1M tokens (the GPT Image 2 and
+    # 2.5 rates), but it uses more tokens: 2026-12-16, quality medium, 1024x1024, one call each: $0.0437 text-only and
+    # $0.0505 with a photo (2.5 Sunburst at medium billed $0.0114 for a larger 1024x1280).
+    # No price here on purpose: this field is the price with NO quality set, which has not been measured, so such a row
+    # quotes as "unverified". The medium prices are in price-hints.json.
+    size_min_px: 1048576
+    prompt_max_chars: 32000         # the live page (checked 2026-12-16)
+    request:
+      # The schema also lists xhigh and max, but the page says they are documented only for 2.5 and must be verified here.
+      # CONFLICT POLICY: left out until a real call accepts them.
+      quality_values: ["auto", "low", "medium", "high"]
+      size_param: wxh
+      size_step: 16                 # both sides a multiple of 16, ratio at most 3:1, max 3840x2160 (above 2560x1440 is experimental)
+      watermark_param: false        # not in the schema, which refuses undeclared fields
+
+  openai/gpt-image-2.6-flare:
+    label: GPT Image 2.6 Flare
+    url: https://cogfoundry.ai/en/models/openai/gpt-image-2.6-flare/
+    verified_on: "2026-12-16"
+    # Listed 2026-11-10. Billed per token: image output $30, image input $8, text input $5 per 1M tokens (the GPT Image 2 and
+    # 2.5 rates), but it uses more tokens: 2026-12-16, quality medium, 1024x1024, one call each: $0.0437 text-only and
+    # $0.0505 with a photo (2.5 Sunburst at medium billed $0.0114 for a larger 1024x1280).
+    # No price here on purpose: this field is the price with NO quality set, which has not been measured, so such a row
+    # quotes as "unverified". The medium prices are in price-hints.json.
+    size_min_px: 1048576
+    prompt_max_chars: 32000         # the live page (checked 2026-12-16)
+    request:
+      # The schema also lists xhigh and max, but the page says they are documented only for 2.5 and must be verified here.
+      # CONFLICT POLICY: left out until a real call accepts them.
+      quality_values: ["auto", "low", "medium", "high"]
+      size_param: wxh
+      size_step: 16                 # both sides a multiple of 16, ratio at most 3:1, max 3840x2160 (above 2560x1440 is experimental)
+      watermark_param: false        # not in the schema, which refuses undeclared fields
+
+  azure/mai-image-2.7:
+    label: MAI Image 2.7
+    url: https://cogfoundry.ai/en/models/azure/mai-image-2.7/
+    verified_on: "2026-12-16"
+    # Listed 2026-11-20. Billed per token (image output $34, image input $8, text input $5 per 1M tokens). Measured 2026-12-16, one call
+    # each: $0.0351 for 1024x1024 (1,024 image tokens) and $0.0408 with a photo (896x1168). The two larger tiers are NOT
+    # measured: they assume image tokens grow with the pixels, at the top of the tier and rounded up.
+    # The page documents base64 output only, but the task result carries an image link like every other model's.
+    # With a photo attached the gateway refuses any size (`takes_size` in reference-support.json).
+    pricing:
+      - { up_to_px: 1048576, usd: 0.0351 }     # measured
+      - { up_to_px: 1600000, usd: 0.054 }      # estimate (1024x1536 and similar)
+      - { up_to_px: 4194304, usd: 0.141 }      # estimate (up to the model's maximum)
+    # The prompt limit is 32,000 TOKENS, so there is no prompt_max_chars here.
+    size_min_px: 1048576
+    request:
+      size_param: wxh               # any WxH with each side at least 768 and at most 4,194,304 pixels in total
+      size_step: 16                 # not documented; 16 is a safe grid, so an exact aspect ratio can be requested
+      size_min_side: 768
+      size_max_px: 4194304
+      watermark_param: false        # no watermark, quality or aspect_ratio in the schema, which refuses undeclared fields
+
+  azure/mai-image-2.7-flash:
+    label: MAI Image 2.7 Flash
+    url: https://cogfoundry.ai/en/models/azure/mai-image-2.7-flash/
+    verified_on: "2026-12-16"
+    availability: manual
+    availability_note: "it has no Image Arena scores, so it cannot be ranked against the others"
+    # Listed 2026-11-20. Billed per token (image output $10, image input $2.5, text input $1.75 per 1M tokens). Measured 2026-12-16, one call
+    # each: $0.0103 for 1024x1024 (1,024 image tokens) and $0.0121 with a photo (896x1168). The two larger tiers are NOT
+    # measured: they assume image tokens grow with the pixels, at the top of the tier and rounded up.
+    # The page documents base64 output only, but the task result carries an image link like every other model's.
+    # With a photo attached the gateway refuses any size (`takes_size` in reference-support.json).
+    pricing:
+      - { up_to_px: 1048576, usd: 0.0103 }     # measured
+      - { up_to_px: 1600000, usd: 0.016 }      # estimate (1024x1536 and similar)
+      - { up_to_px: 4194304, usd: 0.042 }      # estimate (up to the model's maximum)
+    # The prompt limit is 32,000 TOKENS, so there is no prompt_max_chars here.
+    size_min_px: 1048576
+    request:
+      size_param: wxh               # any WxH with each side at least 768 and at most 4,194,304 pixels in total
+      size_step: 16                 # not documented; 16 is a safe grid, so an exact aspect ratio can be requested
+      size_min_side: 768
+      size_max_px: 4194304
+      watermark_param: false        # no watermark, quality or aspect_ratio in the schema, which refuses undeclared fields
+
+  google/gemini-nano-banana-3:
+    label: Nano Banana 3
+    url: https://cogfoundry.ai/en/models/google/gemini-nano-banana-3/
+    verified_on: "2026-12-16"
+    availability: off
+    availability_note: "CogFoundry has not published its input settings yet, and its page says calls are disabled"
+    # Listed 2026-12-11. Billed per token: image output $30, text output $7.5, image input $1.5, text input $1.5 per 1M tokens.
+    # To switch it on: read its schema once published, correct `request:` below, make one real call, then remove `availability`.
+    size_min_px: 1048576
+    request:
+      size_param: tier              # PLACEHOLDER from the page's description (1K, 2K, 4K); never sent while the model is off
+      size_values: ["1K", "2K", "4K"]
+      size_default: "1K"
+      aspect_ratio_param: false     # the description mentions ratios through image_config; the field name is not documented
+      watermark_param: false
+
   bytedance/doubao-seedream-5-0-pro:
     label: Seedream 5.0 Pro
     url: https://cogfoundry.ai/en/models/bytedance/doubao-seedream-5-0-pro/
@@ -219,15 +328,5 @@ models:
   # bytedance/doubao-seedream-5-0-lite (Seedream 5.0 Lite) was removed 2026-12-13: delisted from cogfoundry.ai,
   # its model page returns 404.
 
-  bytedance/doubao-seedream-4.5:
-    label: Seedream 4.5
-    url: https://cogfoundry.ai/en/models/bytedance/doubao-seedream-4.5/
-    verified_on: "2026-12-13"
-    usd_per_image: 0.0357        # the live page: $0.03571425 per image (checked 2026-12-13; was $0.04 on 2026-09-13, $0.0422 on 2026-09-06)
-    size_min_px: 3981312         # informational — real floor is its smallest listed size
-    prompt_max_chars: 500           # the live page: prompt is at most 500 characters (checked 2026-12-13)
-    request:
-      size_param: wxh
-      size_values: ["2048x2048", "2304x1728", "1728x2304", "2560x1440", "1440x2560", "2496x1664", "1664x2496", "3024x1296"]   # 1664x2496 and 3024x1296 added 2026-12-13
-      size_default: "2560x1440"   # NOTE: not size_values[0] — this model's own declared default
-      watermark_param: true
+  # bytedance/doubao-seedream-4.5 (Seedream 4.5) was removed 2026-12-16: no longer in cogfoundry.ai's model list,
+  # its model page returns 404.

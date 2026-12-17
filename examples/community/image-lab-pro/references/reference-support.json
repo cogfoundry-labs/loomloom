@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "Reference-image support per model, as seen at the CogFoundry gateway (design-v2.md 11.4). State: verified = a real reference call succeeded; documented = the model page lists reference input; unknown = no information; unsupported = no reference input. usd_per_image_reference is null until a real reference call has been priced. `identity` records whether the product in a reference photo survived (visual check by a person, n=1 per model, one product); `changed` models are not picked automatically for reference rows.",
+  "note": "Reference-image support per model, as seen at the CogFoundry gateway (design-v2.md 11.4). State: verified = a real reference call succeeded; documented = the model page lists reference input; unknown = no information; unsupported = no reference input. usd_per_image_reference is the price with NO quality setting sent, null until such a call has been priced (a price at an explicit quality is kept in price-observations.json / price-hints.json). `identity` records whether the product in a reference photo survived (visual check, n=1 per model, one product; by a person for the models tested 2026-10-07, by the agent for those tested 2026-12-16); `changed` models are not picked automatically for reference rows. `formats` (optional) lists the only photo formats the model takes, named as image.py names them (png, jpg, webp); omitted = all three. `takes_size: false` (optional) = the model refuses a size when a photo is attached, so none is sent and the model chooses the shape.",
   "verified_on": "2026-10-07",
   "models": {
     "google/gemini-2.5-flash-image": {
@@ -96,20 +96,81 @@
         "note": "shape and label kept; small label text soft"
       }
     },
-    "bytedance/doubao-seedream-4.5": {
+    "openai/gpt-image-2.6-sunburst": {
       "state": "verified",
       "field": "image",
-      "image_is_array": true,
-      "max_images": 10,
-      "usd_per_image_reference": 0.0423,
-      "verified_on": "2026-10-07",
+      "image_is_array": false,
+      "max_images": 16,
+      "usd_per_image_reference": null,
+      "verified_on": "2026-12-16",
       "identity": {
-        "result": "changed",
+        "result": "kept",
         "n": 1,
-        "tested_on": "2026-10-07",
-        "product": "Mighty refill bottle + dispenser, tilted reference photo, eye-level front / soft daylight",
-        "note": "turned the refill bottle into a squeeze tube with the cap at the bottom"
+        "tested_on": "2026-12-16",
+        "product": "Mighty refill bottle + dispenser, tilted reference photo, eye-level front / soft daylight"
       }
+    },
+    "openai/gpt-image-2.6-flare": {
+      "state": "verified",
+      "field": "image",
+      "image_is_array": false,
+      "max_images": 16,
+      "usd_per_image_reference": null,
+      "verified_on": "2026-12-16",
+      "identity": {
+        "result": "kept",
+        "n": 1,
+        "tested_on": "2026-12-16",
+        "product": "Mighty refill bottle + dispenser, tilted reference photo, eye-level front / soft daylight"
+      }
+    },
+    "azure/mai-image-2.7": {
+      "state": "verified",
+      "field": "image",
+      "image_is_array": false,
+      "max_images": 5,
+      "usd_per_image_reference": 0.0408,
+      "takes_size": false,
+      "formats": [
+        "png",
+        "jpg"
+      ],
+      "verified_on": "2026-12-16",
+      "identity": {
+        "result": "kept",
+        "n": 1,
+        "tested_on": "2026-12-16",
+        "product": "Mighty refill bottle + dispenser, tilted reference photo, eye-level front / soft daylight"
+      }
+    },
+    "azure/mai-image-2.7-flash": {
+      "state": "verified",
+      "field": "image",
+      "image_is_array": false,
+      "max_images": 5,
+      "usd_per_image_reference": 0.0121,
+      "takes_size": false,
+      "formats": [
+        "png",
+        "jpg"
+      ],
+      "verified_on": "2026-12-16",
+      "identity": {
+        "result": "kept",
+        "n": 1,
+        "tested_on": "2026-12-16",
+        "product": "Mighty refill bottle + dispenser, tilted reference photo, eye-level front / soft daylight",
+        "note": "shape, colors and label kept; a label line cut off in the photo was copied as \"HOME COMPOST...\""
+      }
+    },
+    "google/gemini-nano-banana-3": {
+      "state": "unknown",
+      "field": "image",
+      "image_is_array": false,
+      "max_images": null,
+      "usd_per_image_reference": null,
+      "verified_on": "2026-12-16",
+      "note": "input schema not published on cogfoundry.ai"
     }
   }
 }

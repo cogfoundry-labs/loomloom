@@ -82,8 +82,8 @@ A word such as "different" is weak evidence: "8 different product shots" with no
 Say which route you chose in one line.
 
 **1. Brief.** Ask only what you cannot infer: what is being made, for what use, and whether there is a reference photo. Put reference files in a `refs/` folder next to the plan.
-References work on all nine catalog models but bill more than text (OpenAI about 3.4x; `references/reference-support.json`), and two models altered the product in the test
-(seedream-4.5, gemini-3-pro), so they are not auto-picked for reference rows. The photo is sent to the model provider: tell the user. If a reference shows a **person**, put this
+References bill more than text (OpenAI about 3.4x; `references/reference-support.json`). Reference rows auto-pick models whose reference state is verified, else documented ones,
+never gemini-3-pro (altered the product). MAI takes no size with a photo. The photo is sent to the model provider: tell the user. If a reference shows a **person**, put this
 notice in the plan confirmation and wait for the user's yes before building: *"This uses a photo of a person. Confirm you have the right to use it: it is your own photo, or you
 have the permission of the person pictured. The photo is sent to CogFoundry and the image model's provider for processing, and the results stay local (not published unless
 you say so later)."* Then run `python scripts/image.py acknowledge-person --plan ./plan.json` (writes `consent_acknowledged`); `plan`, `preflight`, `run` and the
