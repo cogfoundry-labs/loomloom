@@ -58,8 +58,8 @@
       "field": "image",
       "image_is_array": false,
       "max_images": 16,
-      "usd_per_image_reference": 0.0262,
-      "verified_on": "2026-12-14",
+      "usd_per_image_reference": 0.0202,
+      "verified_on": "2026-12-17",
       "identity": {
         "result": "kept",
         "n": 1,
