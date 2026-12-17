@@ -219,6 +219,7 @@ def assemble(run: dict, title: str, subject: str, summary: str | None,
             "requested_sizes": req_sizes,
             "actual_usd": run.get("actual_usd", 0.0),
             "estimated_usd": run.get("estimated_usd"),
+            "unverified_images": run.get("unverified_images") or 0,
         },
         "alternatives": alternatives,
         "selected": None if not selected else {
@@ -435,7 +436,8 @@ def _run_facts(data: dict) -> str:
     sizes = " / ".join(x.replace("x", X) for x in s["requested_sizes"]) or "—"
     est = ""
     if isinstance(s.get("estimated_usd"), (int, float)):
-        est = f' <span class="fact-aside">(est. ~{_money(s["estimated_usd"])})</span>'
+        unpriced = f' + {s["unverified_images"]} unpriced' if s.get("unverified_images") else ""
+        est = f' <span class="fact-aside">(est. ~{_money(s["estimated_usd"])}{unpriced})</span>'
     rows = [
         ("Intent", html.escape(data["intent"] or "unclassified")),
         ("Models", f'{s["models"]} &mdash; {html.escape(models_txt)}'),

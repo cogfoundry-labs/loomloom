@@ -515,6 +515,7 @@ def load_model_catalog() -> dict:
         entry.setdefault("label", mid)
         entry.setdefault("url", "")
         entry.setdefault("size_min_px", 0)
+        entry.setdefault("availability", "auto")
         req = entry.setdefault("request", {})
         req.setdefault("size_param", "wxh")   # unspecified models keep the legacy literal-WxH behavior
         req.setdefault("watermark_param", False)
@@ -607,6 +608,31 @@ def _record_observed_prices(tasks: list[dict]) -> None:
         p.write_text(json.dumps(obs, indent=2, sort_keys=True), encoding="utf-8")
     except OSError as e:
         print(f"note: could not write {p}: {e}", file=sys.stderr)
+
+
+def availability(entry: dict) -> str:
+    """auto = the Advisor may pick it; manual = only when the user names it; off = refused even then."""
+    return entry.get("availability", "auto")
+
+
+def model_off(mid: str, entry: dict) -> str | None:
+    """Why this catalog model cannot be used at all, or None."""
+    if availability(entry) != "off":
+        return None
+    return f"{mid} is switched off: {entry.get('availability_note', 'see model-catalog.yaml')}"
+
+
+def usable_models(catalog: dict) -> list[str]:
+    """Every model a user may name, sorted."""
+    return sorted(m for m, e in catalog.items() if availability(e) != "off")
+
+
+def arena_scores_for(catalog: dict, arena_data: dict | None = None) -> dict:
+    """compute_arena_scores() over the models that compete for automatic picks. A manual or off model
+    must not shift the tiers, and so the picks, of the others."""
+    arena_data = arena_data or load_arena_scores()
+    return compute_arena_scores({**arena_data, "models": {
+        m: v for m, v in arena_data["models"].items() if m in catalog and availability(catalog[m]) == "auto"}})
 
 
 def _priced(mid: str, size_token: str | None, px: int, entry: dict,
@@ -710,13 +736,16 @@ def _shape(entry: dict) -> dict:
         "watermark_param": req.get("watermark_param", False),
         "aspect_ratio_param": req.get("aspect_ratio_param", False),
         "quality_values": req.get("quality_values") or [],
+        "size_min_side": int(req.get("size_min_side") or 0),
+        "size_max_px": int(req.get("size_max_px") or 0),       # 0 = no limit declared
     }
 
 
 # --------------------------------------------------------------------------- #
 # deterministic model scoring + allocation
 #   1. disqualify a model that is in the worst tier at any HIGH requirement,
-#      or that has no arena data at all for some dimension
+#      or that has no arena data at all for some dimension, or that the
+#      catalog marks `availability: manual` or `off`
 #   2. rank the rest by SUITABILITY = weighted dot product of the brief's
 #      requirement weights and the model's per-dimension scores
 #   3. cost is only a tie-break (exact-suitability ties)
@@ -766,8 +795,9 @@ def score_models(requirements: dict, preferred_sizes: list[str], catalog: dict,
     rows = []
     for mid, m in catalog.items():
         sc = arena_scores.get(mid, {})
+        auto = availability(m) == "auto"
         missing = [d for d in DIMENSIONS if d not in sc]
-        if missing:
+        if missing and auto:                      # a manual or off model is not expected to have scores
             # sc.get(d, {}).get("score", 0.0) below would otherwise stand in a
             # neutral 0.0 for a dimension with NO arena data at all — 0.0 is
             # also a real mid-tier score, so a missing dimension would be
@@ -784,7 +814,7 @@ def score_models(requirements: dict, preferred_sizes: list[str], catalog: dict,
         # actual rule. A single-tier category (num_tiers == 1, no Arena
         # disagreement) must never disqualify: tier_index 0 there means "the
         # only tier", not "the worst tier".
-        disq = bool(missing) or any(
+        disq = not auto or bool(missing) or any(
             weights[d] == 2 and num_tiers[d] > 1 and tier_index[d] == num_tiers[d] - 1
             for d in DIMENSIONS
         )
@@ -794,7 +824,7 @@ def score_models(requirements: dict, preferred_sizes: list[str], catalog: dict,
         rows.append({
             "model": mid, "label": m["label"], "quality": quality,
             "tier_index": tier_index, "score_by_dim": score,
-            "disqualified": disq, "size": sized["token"], "aspect_ratio": sized["aspect_ratio"],
+            "disqualified": disq, "availability": availability(m), "size": sized["token"], "aspect_ratio": sized["aspect_ratio"],
             "usd_per_image": usd_per_image, "price_source": price_source,
             "catalog_usd_per_image": model_price(m, sized["px"]),
         })
@@ -804,9 +834,23 @@ def score_models(requirements: dict, preferred_sizes: list[str], catalog: dict,
     return rows
 
 
+def _pool(ranked: list[dict]) -> list[dict]:
+    """The models an automatic pick may use: the qualified ones, else the least-bad ones, but never a
+    manual or off model. A model with no known price for this request is left out while any priced one
+    remains (UNVERIFIED_PRICE_PENALTY only breaks exact ties, so it would not keep it out); naming it still works."""
+    auto = [r for r in ranked if r.get("availability", "auto") == "auto"]
+    pool = [r for r in auto if not r["disqualified"]] or auto
+    return [r for r in pool if r.get("price_source") != "unverified"] or pool
+
+
+def _rank_key(r: dict) -> tuple:
+    """Best first: suitability, then price, then the catalog's cost rank."""
+    return (-r["quality"], r["usd_per_image"], r["cost_rank"])
+
+
 def _primary(ranked: list[dict]) -> dict:
     """A = highest suitability; exact-quality ties broken by lower cost."""
-    pool = [r for r in ranked if not r["disqualified"]] or ranked
+    pool = _pool(ranked)
     top_q = pool[0]["quality"]
     return min((r for r in pool if r["quality"] == top_q),
                key=lambda r: (r["usd_per_image"], r["cost_rank"]))
@@ -842,17 +886,17 @@ def _tertiary(ranked: list[dict], requirements: dict, *taken: dict) -> dict | No
     candidate — "diversity among credible alternatives, not diversity at any
     cost." A diverse candidate several tiers behind falls back to the raw
     best."""
-    pool = [r for r in ranked if not r["disqualified"]] or ranked
+    pool = _pool(ranked)
     seen = {t["model"] for t in taken}
     seen_providers = {_provider(t["model"]) for t in taken}
     cand = [r for r in pool if r["model"] not in seen]
     if not cand:
         return None
-    best_overall = min(cand, key=lambda r: (-r["quality"], r["usd_per_image"], r["cost_rank"]))
+    best_overall = min(cand, key=_rank_key)
     dim = _dominant_dimension(requirements)
     other = [r for r in cand if _provider(r["model"]) not in seen_providers]
     if other:
-        best_other = min(other, key=lambda r: (-r["quality"], r["usd_per_image"], r["cost_rank"]))
+        best_other = min(other, key=_rank_key)
         if _tier_gap(best_other, best_overall, dim) <= DOMINANT_TIER_SLACK:
             return best_other
     return best_overall
@@ -958,6 +1002,13 @@ def pick_size(preferred: list[str], entry: dict) -> dict:
     return result
 
 
+def _size_fits(w: int, h: int, entry: dict) -> bool:
+    """Is this WxH inside the limits a continuous-`wxh` model declares?"""
+    sh = _shape(entry)
+    return (w * h >= entry.get("size_min_px", 0) and min(w, h) >= sh["size_min_side"]
+            and (not sh["size_max_px"] or w * h <= sh["size_max_px"]))
+
+
 def _pick_size_token(preferred: list[str], entry: dict) -> dict:
     """The size half of pick_size() — dispatches on this model's own
     `request.size_param` instead of assuming every model takes literal WxH —
@@ -1008,18 +1059,24 @@ def _pick_size_token(preferred: list[str], entry: dict) -> dict:
 
     # Legacy continuous `wxh` (no enumerated size_values) — e.g. openai/gpt-image-2,
     # which genuinely accepts a broad constrained range rather than a small enum.
-    floor = entry.get("size_min_px", 0)
+    floor, side, cap = entry.get("size_min_px", 0), sh["size_min_side"], sh["size_max_px"]
     for s in preferred:
         w, h = _wh(s)
-        if w and h and w * h >= floor:
+        if w and h and _size_fits(w, h, entry):
             return {"token": s, "px": w * h}
     w, h = _wh(preferred[0]) if preferred else (1024, 1024)
     w, h = w or 1024, h or 1024
-    if w * h >= floor:
+    if _size_fits(w, h, entry):
         return {"token": f"{w}x{h}", "px": w * h}
     ar = w / h
-    hh = math.ceil(math.sqrt(floor / ar) / 64) * 64
-    ww = math.ceil(hh * ar / 64) * 64
+    if cap and w * h > cap:                       # too large: shrink to the cap, keeping the ratio
+        hh = math.floor(math.sqrt(cap / ar) / 64) * 64
+        ww = math.floor(hh * ar / 64) * 64
+    else:                                         # too small, or one side too short: grow
+        hh = math.ceil(max(math.sqrt(floor / ar), side, side / ar) / 64) * 64
+        ww = math.ceil(hh * ar / 64) * 64
+    if not _size_fits(ww, hh, entry):             # a shape this model cannot make at all: its square default
+        ww = hh = 1024
     return {"token": f"{ww}x{hh}", "px": ww * hh}
 
 
@@ -1038,7 +1095,7 @@ def match_intent(label: str, policy: list[dict]) -> dict:
 def plan_for(intent_label: str, count: int, forced_ids: list[str] | None = None) -> dict:
     policy = load_policy()
     catalog = load_model_catalog()
-    arena_scores = compute_arena_scores(load_arena_scores())
+    arena_scores = arena_scores_for(catalog)
     observations = load_price_observations()
     intent = match_intent(intent_label, policy)
     ranked = score_models(intent["requirements"], intent["preferred_sizes"], catalog, arena_scores,
@@ -1050,11 +1107,16 @@ def plan_for(intent_label: str, count: int, forced_ids: list[str] | None = None)
         forced = []
         for mid in forced_ids:
             if mid not in by_id:
-                die(f"unknown model {mid}. Known: {', '.join(sorted(by_id))}")
+                die(f"unknown model {mid}. Known: {', '.join(usable_models(catalog))}")
+            if why_off := model_off(mid, catalog[mid]):
+                die(why_off)
             forced.append(by_id[mid])
 
     alloc = allocate(ranked, count, intent["requirements"], forced)
-    total = round(sum(x["subtotal_usd"] for x in alloc), 6)
+    for x in alloc:
+        if x["price_source"] == "unverified":     # UNVERIFIED_PRICE_PENALTY ranks models; it must never leave as a price
+            x["usd_per_image"] = x["subtotal_usd"] = None
+    total = round(sum(x["subtotal_usd"] or 0.0 for x in alloc), 6)
     arg = ",".join(f"{x['model']}:{x['n']}:{x['size']}:{x['aspect_ratio']}" for x in alloc)
     chosen = {x["model"] for x in alloc}
     dropped = [m for m in (forced_ids or []) if m not in chosen]
@@ -1064,6 +1126,8 @@ def plan_for(intent_label: str, count: int, forced_ids: list[str] | None = None)
     return {
         "intent": intent["intent"], "count": count, "allocation": alloc,
         "alloc_arg": arg, "fingerprint": _fingerprint(arg), "estimated_usd": total,
+        # estimated_usd covers the priced images only; the rest are counted here
+        "unverified_images": sum(x["n"] for x in alloc if x["price_source"] == "unverified"),
         "dropped_models": dropped,
         "why": _why(intent, alloc, ranked, bool(forced)), "ranked": ranked,
     }
@@ -1084,13 +1148,36 @@ def _why(intent: dict, alloc: list[dict], ranked: list[dict], forced: bool) -> s
         return f"no model fully fits {name}; these are the least-bad options"
     if len(labels) == 1:
         return f"{labels[0]} is the best fit for {name}{ruled}"
+    by_id = {r["model"]: r for r in ranked}
+    notes = "".join(f"; {n}" for i in range(1, len(alloc))
+                    if (n := _variety_note(ranked, req, [by_id[x["model"]] for x in alloc[:i]], by_id[alloc[i]["model"]])))
     if len(labels) >= 3:
         return (f"{labels[0]} leads the fit for {name}{ruled}; "
-                f"{labels[1]} and {labels[2]} widen a deep-exploration run")
+                f"{labels[1]} and {labels[2]} widen a deep-exploration run{notes}")
     q = {r["model"]: r["quality"] for r in ranked}
     if q.get(alloc[1]["model"]) == q.get(alloc[0]["model"]):
-        return f"{labels[0]} and {labels[1]} both top the fit for {name}{ruled}"
-    return f"{labels[0]} is the best fit for {name}{ruled}; {labels[1]} is the runner-up"
+        return f"{labels[0]} and {labels[1]} both top the fit for {name}{ruled}{notes}"
+    return f"{labels[0]} is the best fit for {name}{ruled}" + (notes or f"; {labels[1]} is the runner-up")   # a variety pick is no runner-up
+
+
+def _variety_note(ranked: list[dict], requirements: dict, taken: list[dict], pick: dict) -> str:
+    """Says so when _tertiary() chose `pick` for provider variety over a better-fitting model, with the tier gap on the
+    intent's main category and, when the pick's Arena margin there is wider (fewer votes), both margins. "" otherwise."""
+    seen = {t["model"] for t in taken}
+    cand = [r for r in _pool(ranked) if r["model"] not in seen]
+    if not cand or pick not in cand:
+        return ""
+    best = min(cand, key=_rank_key)
+    if best["model"] == pick["model"]:
+        return ""
+    dim = _dominant_dimension(requirements)
+    gap = _tier_gap(pick, best, dim)
+    where = f"level with {best['label']}" if gap == 0 else f"{gap} tier{'s' if gap > 1 else ''} behind {best['label']}"
+    arena = load_arena_scores()["models"]
+    m_pick, m_best = (arena.get(r["model"], {}).get(dim, (0.0, 0.0))[1] for r in (pick, best))
+    unsure = f"; its score there is less certain (Arena margin ±{m_pick:.0f} against ±{m_best:.0f})" if m_pick > m_best else ""
+    return (f"{pick['label']} is from another provider, picked for variety: {where} "
+            f"on {dim.replace('_', ' ')}{unsure}")
 
 
 # --------------------------------------------------------------------------- #
@@ -1113,7 +1200,7 @@ def cmd_resolve(a) -> None:
         "ready": True,
         "balance_usd": bal,
         "balance_read": bal is not None,
-        "models": sorted(load_model_catalog()),
+        "models": usable_models(load_model_catalog()),
         "intents": [p["intent"] for p in load_policy()],
     }
     if a.intent or a.models:
@@ -1125,7 +1212,7 @@ def cmd_resolve(a) -> None:
         plan["session_cumulative_usd"] = _load_session(session_root)["cumulative_usd"]
         plan["out_dir"] = str(_round_dir(session_root, plan["round"]))
         keys = ["intent", "count", "allocation", "alloc_arg", "fingerprint",
-                "estimated_usd", "why", "sufficient", "out_dir", "round",
+                "estimated_usd", "unverified_images", "why", "sufficient", "out_dir", "round",
                 "session_cumulative_usd"]
         if plan.get("dropped_models"):
             keys.append("dropped_models")
@@ -1171,15 +1258,15 @@ def _print_quote(plan: dict, bal: float | None, file) -> None:
     note = _round_note(plan.get("round", 1), plan.get("session_cumulative_usd", 0.0))
     if note:
         print(f"      {note}", file=file)
-    est = plan["estimated_usd"]
+    est, n_un = plan["estimated_usd"], plan.get("unverified_images", 0)
+    total = f"Known total: ~${est:.4f}  +  {n_un} image(s) price unverified (not in the total)" if n_un else f"Estimated total: ~${est:.4f}"
     if bal is not None and bal < est:
-        print(f"\nQUOTE Estimated total: ~${est:.4f}\n"
+        print(f"\nQUOTE {total}\n"
               f"      Balance: ${bal:.4f}  —  insufficient. Top up before generating.",
               file=file)
     else:
         tail = "" if bal is not None else "  (balance unread — the gateway will confirm)"
-        print(f"\nQUOTE Estimated total: ~${est:.4f}   (actual shown after the run){tail}",
-              file=file)
+        print(f"\nQUOTE {total}   (actual shown after the run){tail}", file=file)
     print(f"      On approval, run with: --confirm {plan['fingerprint']}", file=file)
 
 
@@ -1199,6 +1286,8 @@ def _parse_alloc(s: str, catalog: dict) -> list[dict]:
         mid, n_s, size, aspect = (p.strip() for p in parts)
         if mid not in catalog:
             die(f"unknown model {mid}")
+        if why_off := model_off(mid, catalog[mid]):
+            die(why_off)
         try:
             n = int(n_s)
         except ValueError:
@@ -1234,9 +1323,11 @@ def _parse_alloc(s: str, catalog: dict) -> list[dict]:
             if not (w and h):
                 die(f"bad size in --alloc segment {chunk!r}")
             floor = entry.get("size_min_px", 0)
-            if w * h < floor:
+            if not _size_fits(w, h, entry):
                 fixed = pick_size([size], entry)["token"]
-                print(f"note: {mid} needs >= {floor} px; using {fixed}", file=sys.stderr)
+                limits = [f">= {floor} px"] + ([f"<= {sh['size_max_px']} px"] if sh["size_max_px"] else []) \
+                    + ([f"sides >= {sh['size_min_side']}"] if sh["size_min_side"] else [])
+                print(f"note: {mid} does not take {size} (it needs {', '.join(limits)}); using {fixed}", file=sys.stderr)
                 size = fixed
         if not sh["aspect_ratio_param"] and aspect != "-":
             print(f"note: {mid} has no aspect-ratio control; ignoring aspect_ratio {aspect!r}",
@@ -1250,6 +1341,12 @@ def _parse_alloc(s: str, catalog: dict) -> list[dict]:
     if total not in COUNTS:
         die(f"--alloc sums to {total}; must be one of {', '.join(map(str, COUNTS))}")
     return out
+
+
+def _expected_usd(tasks: list[dict], cat: dict, observations: dict) -> tuple[float, int]:
+    """(the estimate for the priced tasks, how many tasks have no known price)."""
+    priced = [_priced(t["model"], t["size"], estimate_px(cat[t["model"]], t["size"]), cat[t["model"]], observations) for t in tasks]
+    return sum(usd for usd, src in priced if src != "unverified"), sum(src == "unverified" for _, src in priced)
 
 
 def cmd_run(a) -> None:
@@ -1329,15 +1426,11 @@ def cmd_run(a) -> None:
     # unverified priority as resolve's own quote (_priced()), so the
     # "estimated" figure RESULTS compares against agrees with what was quoted.
     observations = load_price_observations()
-    expected = sum(
-        _priced(t["model"], t["size"], estimate_px(cat[t["model"]], t["size"]), cat[t["model"]],
-                observations)[0]
-        for t in tasks
-    )
+    expected, unpriced = _expected_usd(tasks, cat, observations)
     _poll_all(tasks, tok, out_dir, prog)
     _write_progress(prog, tasks, "done")
     _record_observed_prices(tasks)
-    result = _report(tasks, expected, out_dir, cat, prompt=a.prompt, intent=a.intent)
+    result = _report(tasks, expected, out_dir, cat, prompt=a.prompt, intent=a.intent, unpriced=unpriced)
     session = _append_round(session_root, round_no, a.prompt, a.intent,
                              result["actual_usd"], result["estimated_usd"])
     result["round"] = round_no
@@ -1415,26 +1508,27 @@ def _new_task(label: str, model: str, model_label: str, size: str, aspect_ratio:
 
 def _suggest_replacement(bad_model: str, resp: dict, intent_label: str | None) -> "NoReturn":  # type: ignore[valid-type]
     cat = load_model_catalog()
-    remaining = {k: v for k, v in cat.items() if k != bad_model}
+    remaining = {k: v for k, v in cat.items() if k != bad_model and availability(v) == "auto"}
     if not remaining:
         die("the only image model in the catalog is unavailable.", code=3)
     policy = load_policy()
     intent = match_intent(intent_label, policy) if intent_label else None
     req = intent["requirements"] if intent else {d: "medium" for d in DIMENSIONS}
     sizes = intent["preferred_sizes"] if intent else ["1024x1024"]
-    arena_scores = compute_arena_scores(load_arena_scores())
+    arena_scores = arena_scores_for(cat)
     alt = _primary(score_models(req, sizes, remaining, arena_scores, load_price_observations()))
+    usd = None if alt["price_source"] == "unverified" else alt["usd_per_image"]
     print(json.dumps({
         "status": "model_unavailable",
         "failed_model": bad_model,
         "message": (resp.get("error") or {}).get("message", "model unavailable"),
         "suggested_model": alt["model"],
         "suggested_label": alt["label"],
-        "suggested_usd_per_image": alt["usd_per_image"],
+        "suggested_usd_per_image": usd,           # null = no known price
         "suggested_size": alt["size"] or "default",
     }, indent=2))
     print(f"\nMODEL UNAVAILABLE\n  {bad_model} could not be generated right now.\n"
-          f"  Suggested replacement: {alt['label']}  (~${alt['usd_per_image']}/image)\n"
+          f"  Suggested replacement: {alt['label']}  ({'price unverified' if usd is None else f'~${usd}/image'})\n"
           f"  Re-resolve, then re-run with the new allocation after the user approves.",
           file=sys.stderr)
     sys.exit(3)
@@ -1517,7 +1611,7 @@ def _elapsed(t: dict) -> float | None:
 
 
 def _report(tasks: list[dict], estimate: float, out_dir: Path, catalog: dict | None = None,
-            prompt: str | None = None, intent: str | None = None) -> dict:
+            prompt: str | None = None, intent: str | None = None, unpriced: int = 0) -> dict:
     """Prints the human-readable RESULTS block to stderr and returns the run
     record — cmd_run adds session/round bookkeeping (round, session_root,
     session_cumulative_usd) to it and is the one that writes <out_dir>/run.json,
@@ -1549,7 +1643,8 @@ def _report(tasks: list[dict], estimate: float, out_dir: Path, catalog: dict | N
             else:
                 mark = t.get("file_error") or f"NO IMAGE (status {t['status']})"
             print(f"    {t['label']}  {took} {mark}", file=sys.stderr)
-    print(f"\n  Actual total: ${actual:.4f}   (estimated ~${estimate:.4f})", file=sys.stderr)
+    print(f"\n  Actual total: ${actual:.4f}   (estimated ~${estimate:.4f}"
+          + (f" + {unpriced} image(s) with no known price" if unpriced else "") + ")", file=sys.stderr)
 
     n = len(tasks)
     alternatives = [
@@ -1573,7 +1668,8 @@ def _report(tasks: list[dict], estimate: float, out_dir: Path, catalog: dict | N
 
     result = {
         "actual_usd": round(actual, 6),
-        "estimated_usd": round(estimate, 6),
+        "estimated_usd": round(estimate, 6),      # the priced images only
+        "unverified_images": unpriced,
         "out_dir": str(out_dir),
         "prompt": prompt,
         "intent": intent,
@@ -1636,7 +1732,13 @@ def cmd_check(_a) -> None:
     # dimension, or score_models() silently falls back to a neutral 0 for
     # the missing cell (see score_models()'s arena_scores.get(mid, {})) —
     # better to surface that loudly here than let it quietly skew a ranking.
-    for mid in sorted(catalog):
+    for mid, entry in sorted(catalog.items()):
+        if availability(entry) not in ("auto", "manual", "off"):
+            problems.append(f"{mid}: availability {entry['availability']!r} is not one of auto/manual/off")
+        if availability(entry) != "auto":         # never ranked, so it needs no scores, but it must say why
+            if not entry.get("availability_note"):
+                problems.append(f"{mid}: availability {entry['availability']!r} needs an availability_note")
+            continue
         have = set(arena_raw["models"].get(mid, {}))
         missing = [d for d in DIMENSIONS if d not in have]
         if missing:
@@ -1662,7 +1764,7 @@ def cmd_check(_a) -> None:
         # An unpriced model isn't a broken config — resolve/run will honestly
         # quote it as "unverified" (see _priced()) and the first real run
         # teaches Image Lab Pro the price. Loud enough to notice, not a hard fail.
-        if not entry["pricing"] and not any(k.startswith(f"{mid}|") for k in observations):
+        if not entry["pricing"] and availability(entry) != "off" and not any(k.startswith(f"{mid}|") for k in observations):
             warnings.append(f"{mid}: no catalog price and no observed price yet — "
                              f"will quote as unverified until run once")
 

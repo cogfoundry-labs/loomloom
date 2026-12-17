@@ -52,12 +52,51 @@
       "max_images": 10,
       "usd_per_image_reference": null
     },
-    "bytedance/doubao-seedream-4.5": {
+    "openai/gpt-image-2.6-sunburst": {
       "state": "documented",
       "field": "image",
-      "image_is_array": true,
-      "max_images": 10,
+      "image_is_array": false,
+      "max_images": 16,
       "usd_per_image_reference": null
+    },
+    "openai/gpt-image-2.6-flare": {
+      "state": "documented",
+      "field": "image",
+      "image_is_array": false,
+      "max_images": 16,
+      "usd_per_image_reference": null
+    },
+    "azure/mai-image-2.7": {
+      "state": "documented",
+      "field": "image",
+      "image_is_array": false,
+      "max_images": 5,
+      "usd_per_image_reference": null,
+      "takes_size": false,
+      "formats": [
+        "png",
+        "jpg"
+      ]
+    },
+    "azure/mai-image-2.7-flash": {
+      "state": "documented",
+      "field": "image",
+      "image_is_array": false,
+      "max_images": 5,
+      "usd_per_image_reference": null,
+      "takes_size": false,
+      "formats": [
+        "png",
+        "jpg"
+      ]
+    },
+    "google/gemini-nano-banana-3": {
+      "state": "unknown",
+      "field": "image",
+      "image_is_array": false,
+      "max_images": null,
+      "usd_per_image_reference": null,
+      "note": "input schema not published on cogfoundry.ai"
     }
   }
 }

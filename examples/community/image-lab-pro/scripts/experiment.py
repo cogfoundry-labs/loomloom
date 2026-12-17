@@ -94,12 +94,13 @@ def warn_inside_skill(out) -> None:
 
 def spread_models(plan: dict, adv) -> list[str]:
     """The two models a `spread` plan compares: for a plan with references, only models that take a reference and did not alter the
-    product in a reference test. One function for the dry run and the build, so the quote prices the models the build writes."""
-    ok = None
-    if plan.get("references"):
-        support = pf.load_reference_support()
-        ok = {m for m, v in support.items() if v.get("state") in pf.REF_OK and (v.get("identity") or {}).get("result") != "changed"}
-    return adv.top_models(2, ok)
+    product in a reference test, those with a verified reference call first. One function for the dry run and the build, so the quote prices the models the build writes."""
+    if not plan.get("references"):
+        return adv.top_models(2)
+    support = pf.load_reference_support()
+    usable = {m for m, v in support.items() if v.get("state") in pf.REF_OK and (v.get("identity") or {}).get("result") != "changed"}
+    tested = {m for m in usable if support[m]["state"] == "verified"}
+    return (adv.top_models(2, tested) + adv.top_models(2, usable - tested))[:2]      # documented ones only fill a gap
 
 
 def build_experiment(plan_path, out_dir, target: int = 30, dry_run: bool = False) -> dict:
@@ -155,7 +156,7 @@ def build_experiment(plan_path, out_dir, target: int = 30, dry_run: bool = False
 
     est = pf.run_preflight(out, advisor=adv, write=False)   # estimate only; touches no file
     prompts = compile_prompts(plan, ledger)
-    wb = wbk.write_workbook(out / "experiment.xlsx", ledger, plan, prompts=prompts, models=sorted(adv.catalog))
+    wb = wbk.write_workbook(out / "experiment.xlsx", ledger, plan, prompts=prompts, models=pf.il.usable_models(adv.catalog))
     if Path(wb).resolve() == (out / "experiment.xlsx").resolve():
         ledger["experiment"]["main_workbook_rows"] = [r["id"] for r in ledger["rows"]]
         lg.save(out / "ledger.json", ledger)
@@ -230,7 +231,9 @@ def preview_plan(plan: dict, target: int = 30, plan_dir=None) -> dict:
         fixed_id = strategy[6:]
         if fixed_id not in adv.catalog:
             raise mx.PlanError(f"model_strategy names {fixed_id!r}, which is not in the model catalog "
-                               f"(known: {', '.join(sorted(adv.catalog))})")
+                               f"(known: {', '.join(pf.il.usable_models(adv.catalog))})")
+        if why_off := pf.il.model_off(fixed_id, adv.catalog[fixed_id]):
+            raise mx.PlanError(why_off)
         best = next((r for r in adv.ranked if r["model"] == fixed_id), None) or best
         if best and best["model"] != fixed_id:
             best = {**best, "model": fixed_id}
@@ -251,7 +254,7 @@ def preview_plan(plan: dict, target: int = 30, plan_dir=None) -> dict:
             per[key] = per.get(key, 0) + takes
         priced_srcs, unpriced_keys = set(), []
         for (m, ratio), n_img in per.items():
-            sz = adv.size_for(m, ratio)
+            sz = pf.sent_size(m, adv.size_for(m, ratio), mode, support)
             u, src = adv.price(m, sz, mode, support, plan.get("quality"))
             if u is None:
                 unpriced += n_img
@@ -302,10 +305,10 @@ def preview_plan(plan: dict, target: int = 30, plan_dir=None) -> dict:
         if thin:
             warns.append(f"{', '.join(map(str, thin))} would get fewer than {DIRECTION_MIN_IMAGES} images in the first batch, too few to judge a direction by; "
                          f"raise --target or reduce the directions")
-    limited = sorted(m for m in adv.catalog if adv.prompt_limit(m) and worst_chars > adv.prompt_limit(m))
+    limited = sorted(m for m in pf.il.usable_models(adv.catalog) if adv.prompt_limit(m) and worst_chars > adv.prompt_limit(m))
     if limited and plan.get("model_strategy", "single") != "single":    # with one auto-picked model the limited ones are never chosen anyway
-        warns.append(f"the longest prompt is about {worst_chars:,} characters; {', '.join(limited)} accept at most "
-                     f"{adv.prompt_limit(limited[0]):,} and would be refused, so they are not auto-picked")
+        warns.append(f"the longest prompt is about {worst_chars:,} characters; "
+                     + ", ".join(f"{m} accepts at most {adv.prompt_limit(m):,}" for m in limited) + " (a longer prompt would be refused)")
     if best and adv.prompt_limit(best["model"]) and worst_chars > adv.prompt_limit(best["model"]):
         warns.append(f"{best['model']} accepts at most {adv.prompt_limit(best['model']):,} characters but the prompt is "
                      f"about {worst_chars:,}: the rows would be refused at preflight")
@@ -358,6 +361,10 @@ def preview_plan(plan: dict, target: int = 30, plan_dir=None) -> dict:
             if not (plan_dir / ref["file"]).exists():
                 warns.append(f"reference file {ref['file']} was not found next to the plan; `plan --out` copies it, "
                              f"so put it there first")
+        for m in (dims["model"] if "model" in dims else [best["model"]] if best else []) if plan.get("references") else []:
+            for ref in plan["references"]:
+                if bad_format := pf.reference_format_problem(m, plan_dir / ref["file"], support):
+                    warns.append(f"{bad_format}: its rows would be refused at preflight")
     wording, sizes = [], []
     for d, vals in plan["dimensions"].items():
         if d == "aspect":
@@ -368,7 +375,7 @@ def preview_plan(plan: dict, target: int = 30, plan_dir=None) -> dict:
     if best:
         ratios = [v["value"] if isinstance(v, dict) else v for v in plan["dimensions"].get("aspect", [])] or [None]
         for ratio in ratios:
-            sz = adv.size_for(best["model"], ratio)
+            sz = pf.sent_size(best["model"], adv.size_for(best["model"], ratio), mode, support)
             got = sz.get("aspect_ratio")
             if not got and sz["token"] and "x" in str(sz["token"]):
                 w, h = pf.il._wh(sz["token"])
@@ -573,7 +580,9 @@ def _build_quick(prompt, intent, count, out, models, aspect=None, quality=None) 
         safe = int((others + n_risky * QUICK_LADDER_MAX_USD) * 100 + 0.999) / 100
         caution.append(f"{' and '.join(seg['label'] for seg in risky)} {'is' if len(risky) == 1 else 'are'} priced at the catalog's default, measured at the default size with a short prompt. "
                        f"With no quality setting the gateway has billed 4 to 8 times that for an explicit size or a longer prompt (up to ${QUICK_LADDER_MAX_USD - 0.005:.3f} an image), "
-                       f"so the real total is not known until an image bills. Add --quality medium for a predictable price, or pass --max-usd {safe:.2f} to `run`.")
+                       f"so the real total is not known until an image bills. Add --quality medium for a predictable price, or "
+                       + (f"pass a --max-usd to `run` that allows ${safe:.2f} for the priced images plus something for the {len(unverified)} unpriced one(s)."
+                          if unverified else f"pass --max-usd {safe:.2f} to `run`."))
     unpriced_keys = [pf.price_key(r["model"], r.get("size"), r.get("quality"), "text") for r in snapshot_rows if r["est_usd"] is None]
     indicative = pf.indicative(unpriced_keys) if unpriced_keys else None
     named = prompt_ratio(prompt)
@@ -639,7 +648,7 @@ def _refresh(exp, record_models, after_merge) -> dict:
     if after_merge:
         after_merge(ledger)
     lg.save(exp / "ledger.json", ledger)
-    adv_models = sorted(pf.il.load_model_catalog())
+    adv_models = pf.il.usable_models(pf.il.load_model_catalog())
     links = {}
     for a in ledger["attempts"]:
         if a["status"] == "Completed" and a.get("file"):

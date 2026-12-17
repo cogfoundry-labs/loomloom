@@ -646,8 +646,9 @@ def remember_observations(atts: list[dict], log=print) -> None:
         except OSError as e:
             log(f"note: could not write {p}: {e}")
     for model in sorted({a["model"] for a in atts if a["status"] == "Completed" and a.get("mode") == "reference"}):
-        cost = next((a["cost"] for a in atts if a["model"] == model and a["status"] == "Completed"
-                     and a.get("mode") == "reference" and a.get("cost") is not None), None)
+        cost = next((a["cost"] for a in atts if a["model"] == model and a["status"] == "Completed"     # only a call with no quality sets
+                     and a.get("mode") == "reference" and a.get("cost") is not None                  # the model's plain reference price
+                     and a.get("quality") in (None, "auto")), None)
         try:
             if pf.promote_reference(model, cost):
                 log(f"note: {model} is now recorded as verified for reference images "
@@ -669,6 +670,8 @@ def run_batch(exp_dir, fingerprint: str, gateway=None, concurrency: int = 6, max
     for srow in snap["rows"]:
         if srow["model"] not in catalog:
             raise RunRefused(f"{srow['id']}: model {srow['model']} is not in the catalog. Run preflight again.")
+        if why_off := il.model_off(srow["model"], catalog[srow["model"]]):
+            raise RunRefused(f"{srow['id']}: {why_off}. Run preflight again.")
 
     if max_usd is None:
         if snap["unverified_rows"]:

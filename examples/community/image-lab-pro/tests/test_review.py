@@ -876,8 +876,8 @@ class ModelCatalogTests(Base):
             self.assertEqual((req["size_param"], req["size_step"]), ("wxh", "16"), m)   # they DO take a size
         self.assertGreater(cat["google/gemini-3-pro-image"]["usd_per_image"], 0.1)       # was off by 10x
         self.assertLessEqual(cat["bytedance/doubao-seedream-5-0-pro"]["usd_per_image"], 0.06)
-        for m in ("bytedance/doubao-seedream-5-0-pro", "bytedance/doubao-seedream-4.5"):
-            self.assertEqual(cat[m]["prompt_max_chars"], 500, m)
+        self.assertEqual(cat["bytedance/doubao-seedream-5-0-pro"]["prompt_max_chars"], 500)
+        self.assertNotIn("bytedance/doubao-seedream-4.5", cat)                           # delisted from CogFoundry 2026-12-16
 
     def test_an_exact_aspect_ratio_is_requested_from_models_that_take_any_size(self):
         for ratio in ("4:5", "1:1", "16:9", "3:2", "9:16", "5:4"):
@@ -915,7 +915,7 @@ class ModelCatalogTests(Base):
         plan["references"] = []
         plan.pop("prompt", None)
         plan["prompt"] = {"text_prefix": "x" * 800}
-        plan["model_strategy"] = "fixed:bytedance/doubao-seedream-4.5"
+        plan["model_strategy"] = "fixed:bytedance/doubao-seedream-5-0-pro"
         src = self.tmp / "plan.json"
         src.write_text(json.dumps(plan), encoding="utf-8")
         s = ex.build_experiment(src, self.tmp / "o", dry_run=True)

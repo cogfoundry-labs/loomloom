@@ -161,8 +161,8 @@ shape of the product match the reference image", "the face is recognizably the s
 After the first batch the agent looks at every image and reports which fail. Do not skip this
 for banners (headline space), no-text requirements, or reference photos (identity).
 
-**Quality and cost.** With models that have a `quality` setting (GPT Image 2.5 Sunburst and
-Flare, gpt-image-2), `auto` lets the model pick an effort level per image, and one request shape
+**Quality and cost.** With models that have a `quality` setting (GPT Image 2.5 and 2.6
+Sunburst and Flare, gpt-image-2), `auto` lets the model pick an effort level per image, and one request shape
 then billed $0.030 for some images and $0.055 for others. For a predictable cost set
 `quality` in the plan. The preflight cannot price an explicit quality until one image has been
 billed, so say so in the confirmation, give a spend limit you are willing to stand behind, and

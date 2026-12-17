@@ -34,6 +34,33 @@ def load_reference_support(path=None) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))["models"] if p.exists() else {}
 
 
+def auto_reference_models(ref_support: dict) -> set:
+    """Models an automatic pick may use for a row with a reference photo: those with a verified reference call, or the
+    documented ones only if none is verified; never one that altered the product in a reference test."""
+    ok = {m for m, v in ref_support.items() if v.get("state") == "verified"} \
+        or {m for m, v in ref_support.items() if v.get("state") in REF_OK}
+    changed = {m for m, v in ref_support.items() if (v.get("identity") or {}).get("result") == "changed"}
+    return (ok - changed) or ok
+
+
+def sent_size(model: str, size: dict, mode: str, ref_support: dict) -> dict:
+    """The size this request really carries: none for a model that refuses one when a photo is attached."""
+    if mode == "reference" and (ref_support.get(model) or {}).get("takes_size") is False:
+        return {"token": None, "aspect_ratio": None, "px": size["px"]}
+    return size
+
+
+def reference_format_problem(model: str, path: Path, ref_support: dict) -> str | None:
+    """Why this model refuses this photo's file format, or None."""
+    formats = (ref_support.get(model) or {}).get("formats")
+    if not formats or not path.is_file():
+        return None
+    kind = il._image_kind(path.read_bytes()[:12])
+    if kind is None or kind in formats:
+        return None
+    return f"{model} accepts only {' or '.join(x.upper() for x in formats)} reference photos, and {path.name} is {kind.upper()}"
+
+
 def promote_reference(model: str, usd: float | None, path=None) -> bool:
     """A real reference call succeeded on `model`: record it as verified (state, price, date).
     Support states are promoted by real usage, not by a probe sweep (design 11.4). Returns True
@@ -101,39 +128,45 @@ def load_price_hints(path=None) -> dict:
         return {}
 
 
-def _hints_fresh(hints: dict) -> bool:
-    """A hint older than HINT_MAX_AGE_DAYS (or with no readable date) is not shown: prices change and nothing else expires it."""
+def _hint_date(hints: dict, key: str) -> str | None:
+    """When this hint was measured, or None when it is older than HINT_MAX_AGE_DAYS or has no readable date: prices change
+    and nothing else expires a hint."""
     import datetime
+    day = str((hints.get("measured_by_key") or {}).get(key) or hints.get("measured"))
     try:
-        age = (datetime.date.today() - datetime.date.fromisoformat(str(hints.get("measured")))).days
+        age = (datetime.date.today() - datetime.date.fromisoformat(day)).days
     except ValueError:
-        return False
-    return 0 <= age <= HINT_MAX_AGE_DAYS
+        return None
+    return day if 0 <= age <= HINT_MAX_AGE_DAYS else None
 
 
 def indicative(keys: list[str], hints: dict | None = None) -> dict | None:
     """An indicative price range for rows whose real price is unknown (never part of a quote): an exact hint for the row's
     model, size and quality, else the range over the hints for that model and quality. None when nothing matches."""
     hints = hints if hints is not None else load_price_hints()
-    table = hints.get("usd_per_image") or {}
-    if not keys or not table or not _hints_fresh(hints):
+    dates = {k: d for k in hints.get("usd_per_image") or {} if (d := _hint_date(hints, k))}
+    table = {k: hints["usd_per_image"][k] for k in dates}
+    if not keys or not table:
         return None
     lo = hi = 0.0
+    used = set()
     for key in keys:
         if key in table:
             lo += table[key]
             hi += table[key]
+            used.add(dates[key])
             continue
         parts = key.split("|")
         q = next((part for part in parts[1:] if part.startswith("q=")), None)
         if q is None or "reference" in parts:        # no explicit quality ("auto" bills differently) or a reference call (about 3.4x): no hint
             return None
-        near = [v for k, v in table.items() if k.split("|")[0] == parts[0] and q in k.split("|") and "reference" not in k.split("|")]
+        near = {k: v for k, v in table.items() if k.split("|")[0] == parts[0] and q in k.split("|") and "reference" not in k.split("|")}
         if not near:
             return None
-        lo += min(near)
-        hi += max(near)
-    return {"low": round(lo, 4), "high": round(hi, 4), "measured": hints.get("measured"), "rows": len(keys),
+        lo += min(near.values())
+        hi += max(near.values())
+        used |= {dates[k] for k in near}
+    return {"low": round(lo, 4), "high": round(hi, 4), "measured": " to ".join(sorted({min(used), max(used)})), "rows": len(keys),
             "max_usd": max(0.05, round(-(-hi * 1.5 * 100 // 1) / 100, 2))}
 
 
@@ -198,7 +231,7 @@ def aspect_to_wxh(ratio: str, px: int = 1024 * 1024) -> str | None:
 
 
 def exact_wxh(ratio: str, floor_px: int = 1024 * 1024, step: int = 16, max_side: int = 3840,
-              max_ratio: float = 3.0, max_px: int = 8294400) -> str | None:
+              max_ratio: float = 3.0, max_px: int = 8294400, min_side: int = 0) -> str | None:
     """The smallest WxH with exactly this aspect ratio, both sides a multiple of `step`, at least
     `floor_px` pixels and inside the model's documented limits; None if there is none. 4:5 -> 1024x1280."""
     try:
@@ -215,7 +248,7 @@ def exact_wxh(ratio: str, floor_px: int = 1024 * 1024, step: int = 16, max_side:
         w, h = ra * m, rb * m
         if max(w, h) > max_side or w * h > max_px:
             return None
-        if w % step == 0 and h % step == 0 and w * h >= floor_px:
+        if w % step == 0 and h % step == 0 and w * h >= floor_px and min(w, h) >= min_side:
             return f"{w}x{h}"
         m += 1
 
@@ -234,7 +267,7 @@ class Advisor:
         policy = il.load_policy()
         self.intent = il.match_intent(intent_label, policy)
         self.observations = il.load_price_observations()
-        arena = il.compute_arena_scores(il.load_arena_scores())
+        arena = il.arena_scores_for(self.catalog)
         self.ranked = il.score_models(self.intent["requirements"], self.intent["preferred_sizes"],
                                       self.catalog, arena, self.observations)
 
@@ -243,17 +276,22 @@ class Advisor:
             lim = self.prompt_limit(r["model"])
             return prompt_chars is None or lim is None or prompt_chars <= lim
 
-        for r in self.ranked:
+        for r in self._priced_first():
             if (allowed is None or r["model"] in allowed) and not r["disqualified"] and fits(r):
                 return r
-        for r in self.ranked:                        # nothing fits: least-bad, as v0.1 does
-            if allowed is None or r["model"] in allowed:
+        for r in self._priced_first():                # nothing fits: least-bad, as v0.1 does
+            if r["availability"] == "auto" and (allowed is None or r["model"] in allowed):
                 return r
         return None
 
     def top_models(self, n: int, allowed: set | None = None) -> list[str]:
-        out = [r["model"] for r in self.ranked if (allowed is None or r["model"] in allowed) and not r["disqualified"]]
+        out = [r["model"] for r in self._priced_first() if (allowed is None or r["model"] in allowed) and not r["disqualified"]]
         return out[:n]
+
+    def _priced_first(self) -> list[dict]:
+        """The ranking with every model that has no known price (with no quality set) moved behind the priced ones, so an
+        automatic pick uses an unpriced model only when nothing priced is left (as image.py's _pool does)."""
+        return sorted(self.ranked, key=lambda r: r.get("price_source") == "unverified")
 
     def prompt_limit(self, model: str) -> int | None:
         return self.catalog.get(model, {}).get("prompt_max_chars")
@@ -264,7 +302,9 @@ class Advisor:
         if aspect and req.get("size_param") == "wxh" and not req.get("size_values") and str(req.get("size_step", "")).isdigit():
             pw, ph = il._wh((self.intent["preferred_sizes"] or ["1024x1024"])[0])
             floor = max(entry.get("size_min_px", 0) or 0, (pw * ph) if pw and ph else 0, 1024 * 1024)   # the intent's own size
-            token = exact_wxh(aspect, floor, int(req["size_step"]))
+            sh = il._shape(entry)
+            token = exact_wxh(aspect, floor, int(req["size_step"]), min_side=sh["size_min_side"],
+                              **({"max_px": sh["size_max_px"]} if sh["size_max_px"] else {}))
             if token:                                   # this model takes any WxH on its grid: ask for the exact ratio
                 w, h = il._wh(token)
                 return {"token": token, "aspect_ratio": None, "px": w * h}
@@ -341,11 +381,7 @@ def _run_preflight(exp_dir, now, advisor, ref_support, write, retry, include_unk
 
     strategy = plan.get("model_strategy", "single")
     plan_refs = {r["id"]: r for r in plan.get("references", [])}
-    verified = {m for m, v in ref_support.items() if v.get("state") == "verified"}
-    # Prefer models with a verified reference call; fall back to documented ones only if none exist.
-    ref_models = verified or {m for m, v in ref_support.items() if v.get("state") in REF_OK}
-    changed = {m for m, v in ref_support.items() if (v.get("identity") or {}).get("result") == "changed"}
-    ref_models = (ref_models - changed) or ref_models        # never auto-pick a model that altered the product
+    ref_models = auto_reference_models(ref_support)
     rows_out, snapshot_rows, prompts = [], [], {}
     batch_rows: list[tuple] = []                  # (row id, its values, take) for each row in this snapshot
     unverified, known_total = [], 0.0
@@ -533,12 +569,17 @@ def _run_preflight(exp_dir, now, advisor, ref_support, write, retry, include_unk
                             f"choose another model or shorten the prompt")
         if not chosen or chosen not in adv.catalog:
             problems.append(f"model {chosen!r} is not in the catalog")
+        elif why_off := il.model_off(chosen, adv.catalog[chosen]):
+            problems.append(why_off)
         elif mode == "reference":
             state = (ref_support.get(chosen) or {}).get("state", "unknown")
             if state == "unsupported":
                 problems.append(f"{chosen} does not support reference images")
             elif state in ("documented", "unknown"):
                 report["warnings"].append(f"{rid}: reference support for {chosen} is {state} (not yet verified)")
+            for e in ref_entries:
+                if bad_format := reference_format_problem(chosen, exp_dir / e["file"], ref_support):
+                    problems.append(bad_format)
             ident = (ref_support.get(chosen) or {}).get("identity") or {}
             if ident.get("result") == "changed":
                 report["warnings"].append(f"{rid}: {chosen} altered the product in a reference test"
@@ -549,7 +590,9 @@ def _run_preflight(exp_dir, now, advisor, ref_support, write, retry, include_unk
         src = "unverified"
         if chosen in adv.catalog:
             aspect = row["params"].get("aspect")
-            size = adv.size_for(chosen, aspect)
+            size = sent_size(chosen, adv.size_for(chosen, aspect), mode, ref_support)
+            if aspect and mode == "reference" and (ref_support.get(chosen) or {}).get("takes_size") is False:
+                report["warnings"].append(f"{rid}: {chosen} takes no size with a reference photo, so {aspect} cannot be requested; it chooses the shape")
             usd, src = adv.price(chosen, size, mode, ref_support, row_quality)
             if aspect:
                 got = size.get("aspect_ratio")
