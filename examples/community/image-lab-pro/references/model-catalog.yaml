@@ -282,17 +282,20 @@ models:
   google/gemini-nano-banana-3:
     label: Nano Banana 3
     url: https://cogfoundry.ai/en/models/google/gemini-nano-banana-3/
-    verified_on: "2026-12-16"
-    availability: off
-    availability_note: "CogFoundry has not published its input settings yet, and its page says calls are disabled"
+    verified_on: "2026-12-18"
     # Listed 2026-12-11. Billed per token: image output $30, text output $7.5, image input $1.5, text input $1.5 per 1M tokens.
-    # To switch it on: read its schema once published, correct `request:` below, make one real call, then remove `availability`.
+    # Switched on 2026-12-18 (auto) after one real call, although the page still says "This model has no verifiable input
+    # schema, so inference is disabled" and lists no fields. The call sent only model, prompt and image (a WebP data URI):
+    # COMPLETED, 864x1152 JPEG (3:4, asked for in the prompt only), billed $0.0516 = 1,280 input tokens (1,120 image) and
+    # 3,277 output tokens (1,120 image + 2,157 reasoning). The reasoning tokens are billed and may vary per call.
+    # CONFLICT POLICY: that one photo-call price is used for text-only calls too (fewer input tokens, so an over-estimate).
+    usd_per_image: 0.0516
     size_min_px: 1048576
     request:
-      size_param: tier              # PLACEHOLDER from the page's description (1K, 2K, 4K); never sent while the model is off
-      size_values: ["1K", "2K", "4K"]
-      size_default: "1K"
-      aspect_ratio_param: false     # the description mentions ratios through image_config; the field name is not documented
+      # The description names 1K/2K/4K output and ratios through `image_config`, but no field is documented and none was
+      # tested, so nothing is sent: the shape comes from the prompt alone. Revisit when CogFoundry publishes the schema.
+      size_param: none
+      aspect_ratio_param: false
       watermark_param: false
 
   bytedance/doubao-seedream-5-0-pro:

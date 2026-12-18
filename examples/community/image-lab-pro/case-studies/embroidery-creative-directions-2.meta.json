@@ -1,0 +1,101 @@
+{
+  "slug": "embroidery-creative-directions-2",
+  "title": "Original Photograph × Fiber Embroidery, Run 2",
+  "summary": "The same photograph, six creative directions and three models: 54 posters, with her skin stitched as a straight cross-stitch grid.",
+  "group_by": "direction",
+  "trigger": "use Image Lab Pro, and explore creative directions",
+  "groups": {
+    "1 Your brief": {
+      "name": "Your brief",
+      "idea": "Rice-white linen, an expressive serif headline and small stitched notes: the brief as written."
+    },
+    "2 Stitched ransom note": {
+      "name": "Stitched ransom note",
+      "idea": "Huge mismatched fabric letters, each sewn on as its own patch, tumble across oatmeal canvas like a ransom note."
+    },
+    "3 Still being stitched": {
+      "name": "Still being stitched",
+      "idea": "Caught half-finished: she is fully stitched, the palms and sky still blue pen lines, a needle and mustard thread left in.",
+      "wildcard": true
+    },
+    "4 Folk sampler": {
+      "name": "Folk sampler",
+      "idea": "Deep olive linen, small folk motifs from her world clustered on one side, and a bold cross-stitch headline."
+    },
+    "5 Scanned flat": {
+      "name": "Scanned flat",
+      "idea": "The embroidery pressed face-down on a flatbed scanner: crisp stitches, washed colour, a condensed sans headline."
+    },
+    "6 Caught by the breeze": {
+      "name": "Caught by the breeze",
+      "idea": "Peony-blue linen like a summer sky, with long threads streaming from her hair and hat brim across the fabric like gusts of wind."
+    }
+  },
+  "batches": {
+    "1": {
+      "title": "Full run",
+      "note": "54 images, 9 per direction, across three models"
+    }
+  },
+  "check_labels": [
+    "Only the allowed text, spelled exactly",
+    "Top half matches the photo",
+    "Same woman, real embroidery, smooth skin",
+    "Clean 50/50 seam",
+    "Direction is distinct",
+    "Face and hands kept clear"
+  ],
+  "caveats": [
+    {
+      "title": "The GPT Image top halves are a redraw, not the original photo.",
+      "text": "The GPT Image models redraw the photograph closely but not pixel for pixel. Pasting the original photo over the top half, a local step after generation, gives an exact copy; this page does that only for the Nano Banana 3 images."
+    },
+    {
+      "title": "Nano Banana 3's top halves are the original photo, pasted in.",
+      "text": "Nano Banana 3 stretched the 16:9 photo about 1.13 to 1.2 times taller to fill its 3:2 top half, in all 12 of its images. On this page those 12 show the original photo pasted over the top half after generation, scaled to the half's height and trimmed 7.8% at each side, never stretched. In 4 of them (r145, r154, r181, r190) the embroidered woman was copied from the stretched version and is about 1.1 times taller; pasting cannot fix that. The GPT Image images are shown as generated."
+    },
+    {
+      "title": "The seam is not always at 50%.",
+      "text": "Nano Banana 3 put the split at exactly 50% in all 12 of its images, and 6 of the 42 GPT Image images did too. The other GPT Image images put it between about 40% and 47% of the height, most often near 44%, so their embroidered half is a little too tall."
+    },
+    {
+      "title": "Nano Banana 3 often sets a near-photo in a box.",
+      "text": "In about 9 of its 12 images the lower half is a near-photographic picture in a rectangle on plain fabric, with plain printed type, rather than the direction's embroidery."
+    },
+    {
+      "title": "The models were not spread evenly over the options.",
+      "text": "GPT Image 2.5 Sunburst always got matte wool and peony blue, and Nano Banana 3 always got glossy silk. Comparing models by thread finish or accent colour is not fair in this run; by direction and skin option it is."
+    },
+    {
+      "title": "Scanned flat does not look scanned.",
+      "text": "The type differs, but the lint, hard side light and washed colour that make a scan rarely appear: most read as an ordinary poster on cream fabric."
+    }
+  ],
+  "review_note": "Read by the assistant (Claude) on each image: the text at full size, the seam by measurement and then by eye, and the photo's proportions by fitting the original photo onto each top half.",
+  "row_tags": {
+    "r049": "your pick"
+  },
+  "method_steps": [
+    {
+      "title": "From one brief to six creative directions",
+      "text": "The brief started with one photograph and a simple idea: a 3:4 poster with the original photo in the top half and the same scene reimagined as hand embroidery in the bottom half.\n\nThe assistant researched current design trends and found four. The evidence is thin, one or two articles per trend, so a trend here is an inspiration, not proof. From the research and the brief came six directions: one is the brief as written, three are inspired by trends, one is a wildcard that relaxes one rule of the brief, and one is an original idea the creator asked the assistant for.\n\nEvery prompt asked for the same essentials: the 50/50 split, the exact text, the same woman and pose. Only the creative interpretation changed. The models did not always follow them: see What to know."
+    },
+    {
+      "title": "Exploring 216 possibilities",
+      "text": "Each direction had variations in layout, accent colour, thread finish and skin treatment. That's 216 possible combinations, and generating all of them would be unnecessary and expensive.\n\nInstead, Image Lab Pro used pairwise coverage to pick 54 images, so that every pair of options that can occur appears together at least once. This gives a structured exploration without paying for every combination.\n\nThe skin treatment comes from the first run, where her skin looked wrinkled because the stitches followed the lines of her face. Small tests showed that a straight criss-cross grid fixes it."
+    },
+    {
+      "title": "Three models, one experiment",
+      "text": "The images were made with Nano Banana 3, GPT Image 2.5 Sunburst and GPT Image 2.6 Sunburst. Image Lab Pro ranks models on public Arena scores weighted for posters, with text rendering counting most, and only uses a model with a photo once a real call has confirmed its photo input. GPT Image 2.6 Sunburst made most of the images. Nano Banana 3 was added at the creator's request, and GPT Image 2.5 Sunburst stayed as the baseline from the first run. A short test dropped MAI Image 2.7, which returned a 16:9 picture instead of a 3:4 poster.\n\nImages were shared out between the models by a fixed rule that is not balanced across all the options, so this experiment is about creative exploration, not ranking models."
+    },
+    {
+      "title": "Controlled execution and real costs",
+      "text": "Every image had a complete prompt and a recorded configuration. Before generation, all 54 images were priced at $2.51, locked under one fingerprint and explicitly approved, with a $3.20 spending limit.\n\nAll 54 completed without failures, for $2.49 in billed model costs. Earlier tests (about $0.44) and a later test of the stretch ($0.38) are not included."
+    },
+    {
+      "title": "Checking the results",
+      "text": "Every image was checked against six requirements, including exact text, the midpoint split and keeping the original photograph's proportions. The checks were read by an AI, the assistant that ran the experiment, not verified independently.\n\nNano Banana 3 stretched the original photograph vertically in all 12 of its images. Those 12 show the original photo restored after generation, fitted and cropped without stretching; in 4 of them the embroidered woman is still stretched. The other images are shown as generated. The other limitations, such as the seam missing 50% in 36 images, are listed in What to know."
+    }
+  ],
+  "method_intro": "One brief. Six creative directions. 216 possible combinations. 54 generated images across three models, for $2.49 in billed model costs.\n\nImage Lab Pro turns a creative brief into a structured experiment. This is not a model benchmark: each direction explores a different visual idea, and the models were not shared out for a balanced head-to-head comparison."
+}

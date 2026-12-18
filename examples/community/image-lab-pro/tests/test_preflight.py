@@ -7,10 +7,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "scripts"))
 import experiment as ex  # noqa: E402
+import matrix as mx  # noqa: E402
 import ledger as lg  # noqa: E402
 import preflight as pf  # noqa: E402
 import workbook as wbk  # noqa: E402
@@ -553,3 +555,40 @@ class Refresh(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReferenceWarning(Base):
+    """`reference_warning` in reference-support.json: a weakness seen in real runs, printed whenever the model is
+    chosen for rows with a photo (2026-12-18: Nano Banana 3 stretched a 16:9 photo in 18 of 20 split posters)."""
+    WARN = "it stretches a photo to fit a space of another shape"
+
+    def warned_support(self):
+        data = json.loads(pf.REF_SUPPORT_FILE.read_text(encoding="utf-8"))
+        for v in data["models"].values():
+            v["reference_warning"] = self.WARN
+        path = self.tmp / "reference-support.json"
+        path.write_text(json.dumps(data), encoding="utf-8")
+        return path
+
+    def test_preflight_warns_once_per_model_and_still_makes_the_rows_ready(self):
+        self.build()
+        with mock.patch.object(pf, "REF_SUPPORT_FILE", self.warned_support()):
+            rep = self.run_pf()
+        mine = [w for w in rep["warnings"] if self.WARN in w]
+        self.assertTrue(mine, rep["warnings"])
+        self.assertEqual(len(mine), len(set(mine)))                  # once per model, not once per row
+        self.assertTrue(all(w.endswith(self.WARN) and " with a reference photo: " in w for w in mine))
+        self.assertGreater(rep["ready"], 1)
+        self.assertEqual(rep["issues"], [])
+
+    def test_the_dry_run_warns_for_the_model_it_would_use(self):
+        path = self.tmp / "plan.json"
+        path.write_text(json.dumps(PLAN), encoding="utf-8")
+        with mock.patch.object(pf, "REF_SUPPORT_FILE", self.warned_support()):
+            s = ex.preview_plan(mx.load_plan(path), 9, plan_dir=self.tmp)
+        self.assertTrue(any(w == f"{s['model']} with a reference photo: {self.WARN}" for w in s["warnings"]), s["warnings"])
+
+    def test_no_field_no_warning(self):
+        self.build()
+        rep = self.run_pf()
+        self.assertFalse(any(" with a reference photo: " in w for w in rep["warnings"]))

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "Reference-image support per model, as seen at the CogFoundry gateway (design-v2.md 11.4). State: verified = a real reference call succeeded; documented = the model page lists reference input; unknown = no information; unsupported = no reference input. usd_per_image_reference is the price with NO quality setting sent, null until such a call has been priced (a price at an explicit quality is kept in price-observations.json / price-hints.json). `identity` records whether the product in a reference photo survived (visual check, n=1 per model, one product; by a person for the models tested 2026-10-07, by the agent for those tested 2026-12-16); `changed` models are not picked automatically for reference rows. `formats` (optional) lists the only photo formats the model takes, named as image.py names them (png, jpg, webp); omitted = all three. `takes_size: false` (optional) = the model refuses a size when a photo is attached, so none is sent and the model chooses the shape.",
+  "note": "Reference-image support per model, as seen at the CogFoundry gateway (design-v2.md 11.4). State: verified = a real reference call succeeded; documented = the model page lists reference input; unknown = no information; unsupported = no reference input. usd_per_image_reference is the price with NO quality setting sent, null until such a call has been priced (a price at an explicit quality is kept in price-observations.json / price-hints.json). `identity` records whether the product in a reference photo survived (visual check, n=1 per model, one product; by a person for the models tested 2026-10-07, by the agent for those tested 2026-12-16); `changed` models are not picked automatically for reference rows. `formats` (optional) lists the only photo formats the model takes, named as image.py names them (png, jpg, webp); omitted = all three. `takes_size: false` (optional) = the model refuses a size when a photo is attached, so none is sent and the model chooses the shape. `reference_warning` (optional) = a weakness seen in real reference runs; preflight and the dry run print it when the model is chosen for rows with a photo, and it does not stop them.",
   "verified_on": "2026-10-07",
   "models": {
     "google/gemini-2.5-flash-image": {
@@ -59,7 +59,7 @@
       "image_is_array": false,
       "max_images": 16,
       "usd_per_image_reference": 0.0202,
-      "verified_on": "2026-12-17",
+      "verified_on": "2026-12-18",
       "identity": {
         "result": "kept",
         "n": 1,
@@ -102,7 +102,7 @@
       "image_is_array": false,
       "max_images": 16,
       "usd_per_image_reference": null,
-      "verified_on": "2026-12-16",
+      "verified_on": "2026-12-18",
       "identity": {
         "result": "kept",
         "n": 1,
@@ -129,13 +129,13 @@
       "field": "image",
       "image_is_array": false,
       "max_images": 5,
-      "usd_per_image_reference": 0.0408,
+      "usd_per_image_reference": 0.0623,
       "takes_size": false,
       "formats": [
         "png",
         "jpg"
       ],
-      "verified_on": "2026-12-16",
+      "verified_on": "2026-12-18",
       "identity": {
         "result": "kept",
         "n": 1,
@@ -164,13 +164,21 @@
       }
     },
     "google/gemini-nano-banana-3": {
-      "state": "unknown",
+      "state": "verified",
       "field": "image",
       "image_is_array": false,
-      "max_images": null,
-      "usd_per_image_reference": null,
-      "verified_on": "2026-12-16",
-      "note": "input schema not published on cogfoundry.ai"
+      "max_images": 1,
+      "usd_per_image_reference": 0.042,
+      "reference_warning": "it stretches a photo to fit a space of another shape: a 16:9 photo in the top half of its 3:4 image came out about 1.2x taller in 18 of 20 images (2026-12-18), and prompt wording fixed it in only 2 of 8. Avoid it when the photo must keep its proportions in a space of another shape",
+      "verified_on": "2026-12-18",
+      "note": "input schema still not published on cogfoundry.ai; one real call with image as a single WebP data URI and no quality or size completed on 2026-12-18 and billed $0.0516 (2,157 of its output tokens were reasoning, which may vary per call). Stretches a wide photo to fit a narrower space: with a 16:9 person photo placed in the top half of its 3:4 image (a 3:2 space) it kept the full width and made the picture about 1.13-1.2x taller in 18 of 20 images (2026-12-18); the wording \"trim the sides, never stretch\" fixed it in 2 of 4, \"keep her shape\" in 0 of 4. Avoid it for layouts that place a photo in a space of another shape",
+      "identity": {
+        "result": "kept",
+        "n": 1,
+        "tested_on": "2026-12-18",
+        "product": "not the product test: a photo of a person (woman in a straw hat), turned into an embroidery",
+        "note": "face, expression, pose, hat, shirt, straps and palms kept; judged by the agent from one image. Later runs showed the photo stretched about 1.2x taller in a split layout (see the model note): the person is recognisable but her proportions change"
+      }
     }
   }
 }

@@ -98,6 +98,65 @@ class CaseStudyTests(unittest.TestCase):
         page = (self.out / "index.html").read_text(encoding="utf-8")
         self.assertIn("No books anywhere.", page)
 
+    def _two_models(self):
+        """Make the last image come from a second model that takes no quality setting and made another size."""
+        led = lg.load(self.exp / "ledger.json")
+        for a in led["attempts"]:
+            a["quality"] = "medium"
+            if a["row_id"] == self.ids[-1]:
+                a.update(model="google/gemini-nano-banana-3", quality=None, size=None, size_actual="864x1152")
+        for r in led["rows"]:
+            if r["id"] == self.ids[-1]:
+                r["model"] = "google/gemini-nano-banana-3"
+        lg.save(self.exp / "ledger.json", led)
+
+    def test_each_model_shows_its_own_quality_and_sizes(self):
+        self._two_models()
+        self.build()
+        page = (self.out / "index.html").read_text(encoding="utf-8")
+        self.assertIn("two models, one random draw per row", page)
+        self.assertNotIn("one model, one random draw", page)
+        self.assertIn("<summary>The gateway, the models and the skill</summary>", page)
+        self.assertIn("1 image, with no quality setting, 864&times;1152.", page)   # never "at medium quality" for a model with no such setting
+        self.assertIn("(no quality setting)", page)
+        self.assertIn("864&times;1152 (", page)                                    # each size names the model that made it
+        data = json.loads((self.out / "case-study-data.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(data[0]["stats"]["model_labels"]), 2)
+
+    def test_method_steps_show_in_how_this_was_made(self):
+        meta = dict(META, method_steps=[{"title": "Trend research", "text": "Five questions <searched>.\n\nSecond paragraph."},
+                                        {"title": "", "text": "a step without a title is left out"}])
+        self.meta.write_text(json.dumps(meta), encoding="utf-8")
+        self.build()
+        page = (self.out / "index.html").read_text(encoding="utf-8")
+        self.assertIn("<summary>How it worked, step by step</summary>", page)
+        self.assertIn('<span class="tname">Trend research</span><span class="trole">Five questions &lt;searched&gt;.</span>'
+                      '<span class="trole">Second paragraph.</span>', page)
+        self.assertNotIn("a step without a title", page)
+        self.assertLess(page.index("How it worked, step by step"), page.index("The gateway, the model"))
+
+    def test_method_intro_replaces_the_standard_lead(self):
+        self.meta.write_text(json.dumps(dict(META, method_intro="One brief & six ideas.\n\nNot a benchmark.")), encoding="utf-8")
+        self.build()
+        page = (self.out / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<p class="lead">One brief &amp; six ideas.</p>\n    <p class="lead">Not a benchmark.</p>', page)
+        self.assertNotIn("one random draw per row", page)
+
+    def test_the_link_preview_shows_the_cover(self):
+        meta = dict(META, row_tags={self.ids[-1]: "your pick"}, canonical_url="https://example.github.io/demo/")
+        self.meta.write_text(json.dumps(meta), encoding="utf-8")
+        self.build()
+        page = (self.out / "index.html").read_text(encoding="utf-8")
+        cover = next(a for g in json.loads((self.out / "case-study-data.json").read_text(encoding="utf-8"))
+                     for a in g["alternatives"] if a["row"] == self.ids[-1])["asset"]
+        self.assertNotEqual(cover, "assets/d1-alternative-01.jpg")
+        self.assertIn(f'<meta property="og:image" content="https://example.github.io/demo/{cover}">', page)
+        self.assertIn(f'<meta name="twitter:image" content="https://example.github.io/demo/{cover}">', page)
+
+    def test_no_method_steps_means_no_step_list(self):
+        self.build()
+        self.assertNotIn("How it worked, step by step", (self.out / "index.html").read_text(encoding="utf-8"))
+
     def test_the_facts_are_derived_from_the_experiment(self):
         r = self.build()
         data = json.loads((self.out / "case-study-data.json").read_text(encoding="utf-8"))

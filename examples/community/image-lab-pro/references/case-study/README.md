@@ -45,6 +45,8 @@ verdicts recorded by `image.py review` (the caption under each image). You write
 | `row_tags` | no | a short tag on a thumbnail's caption (`r055 · your pick`); a tag that says "pick" also makes that image the cover |
 | `batches` | no | a title and note per batch number; the numbers and costs come from the ledger |
 | `caveats` | no | the "What to know" list: say what a reader must know before using the images |
+| `method_steps` | no | `[{title, text}]`: "How it worked, step by step" in the How this was made section: how the directions, variations, models and checks were chosen, in plain words and only facts from the run's records. A blank line in `text` starts a new paragraph |
+| `method_intro` | no | your own opening for How this was made, in place of the standard "not a benchmark" line; keep that point in it. A blank line starts a new paragraph |
 | `cover` | no | the row id of the header picture; default a row whose `row_tags` entry says "pick", else the first image |
 | `takeaway` | no | `{title, text}`: a closing section in your words. Never generated; keep claims to what the page shows (the checks are AI readings, not independent verification) |
 

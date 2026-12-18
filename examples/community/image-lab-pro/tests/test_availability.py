@@ -14,8 +14,18 @@ import generate as gen  # noqa: E402
 import matrix as mx  # noqa: E402
 
 il = pf.il
+# No model in the real catalog is switched off since Nano Banana 3 was switched on (2026-12-18), so these tests switch it
+# off themselves (catalog_with_off) to keep checking that an off model is refused everywhere.
 OFF = "google/gemini-nano-banana-3"
+OFF_NOTE = "CogFoundry has not published its input settings yet"
 MANUAL = "azure/mai-image-2.7-flash"
+_real_catalog = il.load_model_catalog
+
+
+def catalog_with_off() -> dict:
+    cat = _real_catalog()
+    cat[OFF] = {**cat[OFF], "availability": "off", "availability_note": OFF_NOTE}
+    return cat
 MAI = "azure/mai-image-2.7"
 SUN26 = "openai/gpt-image-2.6-sunburst"
 
@@ -38,6 +48,13 @@ def select(exp, n):
 
 
 class Availability(Base):
+    def setUp(self):
+        super().setUp()
+        patcher = mock.patch.object(il, "load_model_catalog", catalog_with_off)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.adv = pf.Advisor(PLAN["intent"])                 # built on the catalog with OFF switched off
+
     def dies(self, fn, *a):
         err = io.StringIO()
         with contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
@@ -54,7 +71,7 @@ class Availability(Base):
             self.assertIsNone(adv.best({OFF, MANUAL}))        # not even as the least-bad choice
 
     def test_the_least_bad_fallback_skips_them_too(self):
-        rows = [{**r, "disqualified": True} for r in ADVISOR.ranked]
+        rows = [{**r, "disqualified": True} for r in self.adv.ranked]
         self.assertNotIn(il._primary(rows)["model"], (OFF, MANUAL))
 
     def test_a_manual_model_runs_when_named_and_an_off_model_is_refused_with_the_reason(self):
@@ -70,7 +87,7 @@ class Availability(Base):
         for model, ready in ((OFF, 0), (MANUAL, 1)):
             exp = make_experiment(self.tmp / model.replace("/", "-"), text_plan("fixed:" + model))
             select(exp, 1)
-            rep = pf.run_preflight(exp, advisor=ADVISOR)
+            rep = pf.run_preflight(exp, advisor=self.adv)
             self.assertEqual(rep["ready"], ready, rep["issues"])
         self.assertNotIn(OFF, il.usable_models(il.load_model_catalog()))          # nor offered in the workbook
 

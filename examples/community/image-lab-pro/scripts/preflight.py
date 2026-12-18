@@ -50,6 +50,13 @@ def sent_size(model: str, size: dict, mode: str, ref_support: dict) -> dict:
     return size
 
 
+def reference_warning(model: str, ref_support: dict) -> str | None:
+    """A known weakness of this model with a reference photo, recorded from real runs (`reference_warning` in
+    reference-support.json): printed when the model is chosen for a row with a photo; it does not stop the row."""
+    w = (ref_support.get(model) or {}).get("reference_warning")
+    return f"{model} with a reference photo: {w}" if w else None
+
+
 def reference_format_problem(model: str, path: Path, ref_support: dict) -> str | None:
     """Why this model refuses this photo's file format, or None."""
     formats = (ref_support.get(model) or {}).get("formats")
@@ -560,9 +567,13 @@ def _run_preflight(exp_dir, now, advisor, ref_support, write, retry, include_unk
                 chosen = best["model"] if best else None
         if row_quality and chosen in adv.catalog:
             qv = il._shape(adv.catalog[chosen])["quality_values"]
-            if row_quality not in qv:
-                problems.append(f"{chosen} has no quality setting {row_quality!r}"
-                                + (f" (it accepts: {', '.join(qv)})" if qv else " (it has no quality setting at all)"))
+            if not qv:      # no quality setting at all: made without one (as Quick mode does), so it is priced and sent without one
+                note = f"{chosen} has no quality setting, so its images are made without one (the plan asks for {row_quality!r})"
+                if note not in report["info"]:
+                    report["info"].append(note)
+                row_quality = None
+            elif row_quality not in qv:     # it has quality settings, just not this one: refused, since another one would bill differently
+                problems.append(f"{chosen} has no quality setting {row_quality!r} (it accepts: {', '.join(qv)})")
         limit = adv.prompt_limit(chosen) if chosen in adv.catalog else None
         if limit and len(comp["prompt"]) > limit:
             problems.append(f"the prompt is {len(comp['prompt']):,} characters but {chosen} accepts at most {limit:,}; "
@@ -580,6 +591,8 @@ def _run_preflight(exp_dir, now, advisor, ref_support, write, retry, include_unk
             for e in ref_entries:
                 if bad_format := reference_format_problem(chosen, exp_dir / e["file"], ref_support):
                     problems.append(bad_format)
+            if (known_weak := reference_warning(chosen, ref_support)) and known_weak not in report["warnings"]:
+                report["warnings"].append(known_weak)
             ident = (ref_support.get(chosen) or {}).get("identity") or {}
             if ident.get("result") == "changed":
                 report["warnings"].append(f"{rid}: {chosen} altered the product in a reference test"

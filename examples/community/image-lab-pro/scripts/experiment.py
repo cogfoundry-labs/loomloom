@@ -243,7 +243,8 @@ def preview_plan(plan: dict, target: int = 30, plan_dir=None) -> dict:
     indicative = None                                       # a hint for the plan confirmation when no price is verified yet (never part of a quote)
     if best:
         quality = plan.get("quality") if plan.get("quality") not in (None, "auto") else None
-        if quality and best["model"] in adv.catalog and quality not in il_shape_q(adv.catalog[best["model"]]):
+        best_q = il_shape_q(adv.catalog[best["model"]]) if best["model"] in adv.catalog else []
+        if quality and best_q and quality not in best_q:     # a model with no quality setting at all is made without one
             raise mx.PlanError(f"{best['model']} has no quality setting {quality!r}")
         # Price every row at the size it will really be sent at: the plan's `aspect` picks the size, and a size is billed
         # differently (one plan was quoted $0.0109 at the intent's default size and billed $0.0186 at its 4:5 size).
@@ -255,10 +256,11 @@ def preview_plan(plan: dict, target: int = 30, plan_dir=None) -> dict:
         priced_srcs, unpriced_keys = set(), []
         for (m, ratio), n_img in per.items():
             sz = pf.sent_size(m, adv.size_for(m, ratio), mode, support)
-            u, src = adv.price(m, sz, mode, support, plan.get("quality"))
+            q_m = quality if m in adv.catalog and il_shape_q(adv.catalog[m]) else None    # none is sent to a model without the setting
+            u, src = adv.price(m, sz, mode, support, q_m)
             if u is None:
                 unpriced += n_img
-                unpriced_keys += [pf.price_key(m, sz["token"], quality, mode)] * n_img
+                unpriced_keys += [pf.price_key(m, sz["token"], q_m, mode)] * n_img
             else:
                 known += u * n_img
                 priced_srcs.add(src)
@@ -312,6 +314,9 @@ def preview_plan(plan: dict, target: int = 30, plan_dir=None) -> dict:
     if best and adv.prompt_limit(best["model"]) and worst_chars > adv.prompt_limit(best["model"]):
         warns.append(f"{best['model']} accepts at most {adv.prompt_limit(best['model']):,} characters but the prompt is "
                      f"about {worst_chars:,}: the rows would be refused at preflight")
+    if mode == "reference" and best:                     # a known weakness of a model the rows would use with the photo
+        used = sorted({(dict(zip(dims, c)).get("model") or best["model"]) for c in result["rows"]})
+        warns += [w for m in used if (w := pf.reference_warning(m, support))]
     if mx.consent_problem(plan):
         warns.append("a person is pictured: show the person notice with the confirmation; `plan --out` stays "
                      "refused until the user confirms and `acknowledge-person` is run")
@@ -782,8 +787,8 @@ def register(sub, with_run: bool = True) -> None:
     cc = sub.add_parser("controls", help="list the controls vocabulary (dimensions, values, wording, how far tested)")
     cc.add_argument("--dimension", default=None)
     cc.add_argument("--json", action="store_true")
-    rc = sub.add_parser("recover", help="re-download images that were generated and billed but failed to download "
-                                          "(free; uses the URL kept in the ledger)")
+    rc = sub.add_parser("recover", help="re-download images that were generated and billed but failed to download, "
+                                          "and re-read costs recorded before billing settled (free)")
     rc.add_argument("--dir", required=True)
     r = sub.add_parser("refresh", help="merge workbook edits into the ledger and regenerate the workbook")
     r.add_argument("--dir", required=True)
@@ -1025,7 +1030,8 @@ def _handle(a) -> None:
         res = gen.recover_downloads(a.dir, log=lambda m: print(m))
         if (Path(a.dir) / "plan.json").exists() and res["recovered"]:
             refresh(a.dir, record_models={x.split("-")[0] for x in res["recovered"]})
-        print(f"recovered {len(res['recovered'])}, still failing {len(res['failed'])}")
+        print(f"recovered {len(res['recovered'])}, costs re-read {len(res['recosted'])}, "
+              f"still failing {len(res['failed'])}")
         sys.exit(0 if not res["failed"] else 1)
     elif a.cmd == "acknowledge-person":
         targets = [Path(a.plan)] + ([Path(a.dir) / "plan.json"] if a.dir and (Path(a.dir) / "plan.json").exists() else [])
