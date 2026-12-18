@@ -32,6 +32,7 @@ import preflight as pf
 
 POLL_SECONDS = 3
 POLL_TIMEOUT = 480
+SETTLE_POLLS = 10        # after COMPLETED, how many more polls to wait for the billed cost to settle
 FAILED_LIKE = ("FAILED", "CANCELED", "CANCELLED", "EXPIRED", "TIMEOUT", "TIMED_OUT", "ABORTED")
 AMBIGUOUS_HTTP = (0, 500, 502, 504)       # the gateway may have accepted the task before the reply was lost
 MAX_REFERENCE_BYTES = pf.MAX_REFERENCE_BYTES
@@ -190,6 +191,7 @@ def _recover_downloads(exp, gateway, log, record_prices) -> dict:
                  error=None, note="recovered from the signed URL without resubmitting")
         fixed.append(a["sample_id"])
         touched.add((a["batch"], a["sample_id"]))
+    recosted = _reread_costs(ledger, gw, touched, log)
     for b in ledger["batches"]:
         if not any(bn == b["no"] for bn, _ in touched):
             continue
@@ -199,13 +201,40 @@ def _recover_downloads(exp, gateway, log, record_prices) -> dict:
         b["actual_usd"] = round(sum(float(x.get("cost") or 0) for x in batch_attempts(ledger, b["no"])), 6)
     lg.save(exp / "ledger.json", ledger)
     lg.write_json_atomic(exp / "session.json", session_export(ledger))
-    if fixed and record_prices:
-        remember_observations([a for a in ledger["attempts"] if (a["batch"], a["sample_id"]) in touched], log)
+    if (fixed or recosted) and record_prices:              # the whole batch, so a mean is not taken from 3 images
+        batches = {bn for bn, _ in touched}
+        remember_observations([a for a in ledger["attempts"] if a["batch"] in batches], log)
     for sid in fixed:
         log(f"recovered {sid}")
     for sid, e in failed:
         log(f"could not recover {sid}: {e}")
-    return {"recovered": fixed, "failed": failed}
+    return {"recovered": fixed, "failed": failed, "recosted": recosted}
+
+
+def _reread_costs(ledger: dict, gw, touched: set, log) -> list[str]:
+    """Completed images whose cost was recorded before billing settled (flagged, or read as $0 by a
+    run made before the flag existed): ask the gateway again. A poll is free."""
+    out = []
+    for a in ledger["attempts"]:
+        if a["status"] != "Completed" or not a.get("request_id"):
+            continue
+        if not (a.get("cost_unsettled") or not a.get("cost")):
+            continue
+        _, r, err = gw.poll(a["request_id"])
+        d = (r or {}).get("data") or {}
+        if err or d.get("cost") is None:
+            log(f"could not read the cost of {a['sample_id']}: {err or 'no cost in the reply'}")
+            continue
+        if d.get("billing_settled") is False:
+            log(f"cost of {a['sample_id']} is still not settled; try again later")
+            continue
+        old = a.get("cost")
+        a["cost"] = float(d["cost"])
+        a["cost_unsettled"] = False
+        out.append(a["sample_id"])
+        touched.add((a["batch"], a["sample_id"]))
+        log(f"cost of {a['sample_id']}: ${float(old or 0):.4f} -> ${a['cost']:.4f} (settled)")
+    return out
 
 
 def sample_id(row_id: str, k: int) -> str:
@@ -416,6 +445,30 @@ class Run:
         self.update(att, status="Failed", error=f"submit rejected, not charged: {msg}")
         return False
 
+    def settled_cost(self, att: dict, d: dict) -> dict:
+        """The gateway can report COMPLETED before billing settles: `billing_settled` is false and the cost
+        reads 0 (3 of 54 images on 2026-12-18 read $0 at completion and $0.04-0.05 once settled). Poll a few
+        more times for the settled figure; if it never comes, say so instead of recording $0 as the price."""
+        cost = d.get("cost")
+        settled = d.get("billing_settled")
+        tries = 0
+        while settled is False and tries < SETTLE_POLLS:
+            tries += 1
+            time.sleep(self.poll_seconds)
+            _, r, err = self.gw.poll(att["request_id"])
+            if err or not r:
+                continue
+            dd = r.get("data") or {}
+            if dd.get("cost") is not None:
+                cost = dd["cost"]
+            settled = dd.get("billing_settled", True)
+        kw = {"cost": float(cost)} if cost is not None else {}
+        if settled is False:
+            kw["cost_unsettled"] = True
+        elif att.get("cost_unsettled"):
+            kw["cost_unsettled"] = False
+        return kw
+
     def poll_until_done(self, att: dict) -> None:
         deadline = time.time() + self.poll_timeout
         while time.time() < deadline:
@@ -432,6 +485,7 @@ class Run:
                 kw["seconds"] = round(d["finish_time"] - d["start_time"], 1)
             if status == "COMPLETED":
                 urls = (d.get("data") or {}).get("image_urls") or []
+                kw.update(self.settled_cost(att, d))
                 if not urls:
                     self.update(att, status="Failed", error="completed with no image url", **kw)
                     return
@@ -575,6 +629,7 @@ class Run:
             "failed": [{"sample": a["sample_id"], "status": a["status"], "error": a.get("error")}
                        for a in atts if a["status"] in ("Failed", "Blocked")],
             "images": [a["file"] for a in atts if a.get("file")],
+            "unsettled": [a["sample_id"] for a in atts if a.get("cost_unsettled")],
         }
 
     def write_derived(self, result: dict) -> None:
@@ -632,8 +687,8 @@ def remember_observations(atts: list[dict], log=print) -> None:
     changed = False
     by_key: dict[str, list[float]] = {}
     for a in atts:
-        if a["status"] != "Completed" or a.get("cost") is None:
-            continue
+        if a["status"] != "Completed" or a.get("cost") is None or a.get("cost_unsettled"):
+            continue                                      # an unsettled cost is not a price
         key = (f"{a['model']}|{a.get('size') or 'default'}" + (f"|q={a['quality']}" if a.get("quality") else "")
                + ("|reference" if a.get("mode") == "reference" else ""))
         by_key.setdefault(key, []).append(float(a["cost"]))
@@ -648,6 +703,7 @@ def remember_observations(atts: list[dict], log=print) -> None:
     for model in sorted({a["model"] for a in atts if a["status"] == "Completed" and a.get("mode") == "reference"}):
         cost = next((a["cost"] for a in atts if a["model"] == model and a["status"] == "Completed"     # only a call with no quality sets
                      and a.get("mode") == "reference" and a.get("cost") is not None                  # the model's plain reference price
+                     and not a.get("cost_unsettled")
                      and a.get("quality") in (None, "auto")), None)
         try:
             if pf.promote_reference(model, cost):
@@ -759,4 +815,7 @@ def format_result(r: dict) -> str:
         L.append(f"\nUNKNOWN {u['sample']}: {u['error']}  (submitted {u['submitted_at']}, request hash {u['request_hash']})")
     for f in r["failed"]:
         L.append(f"  {f['sample']} {f['status']}: {f['error']}")
+    if r.get("unsettled"):
+        L.append(f"\nCost not settled yet for {', '.join(r['unsettled'])}: the actual cost above is too low. "
+                 f"Run `recover --dir ...` in a minute to read the settled cost (free).")
     return "\n".join(L)

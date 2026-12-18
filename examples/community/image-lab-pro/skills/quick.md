@@ -25,7 +25,7 @@ python scripts/image.py quick --prompt "<final prompt>" --intent "<intent>" --co
 ```
 
 Add `--models "<id>[,<id>]"` only if the user named models; the Advisor never replaces a
-model they asked for. Two entries need care: MAI Image 2.7 Flash runs only when named (it has no Arena scores), and Nano Banana 3 is switched off until CogFoundry publishes its settings.
+model they asked for. Two entries need care: MAI Image 2.7 Flash runs only when named (it has no Arena scores), and Nano Banana 3 takes no size or ratio setting (CogFoundry has not published its settings), so its shape comes from the prompt alone: name the ratio in the prompt.
 A model with no known price is not picked automatically while a priced one fits (GPT Image 2.6 with no quality set, until one such call has billed), so it appears only when named. A row that says "price unverified" has no known price: tell the user, agree a limit, and pass it as `--max-usd` to `run` (it refuses without one). A model with a quality setting (the GPT Image 2.5 models) is priced at the catalog default unless you pass `--quality medium`: with none the gateway has billed 4 to 8 times that, and the quote says so (Caution, and a safe `--max-usd`); with it the price is unverified until one image bills, with an indicative range. Quick takes the shape from the intent (a poster is 2:3): if the user wants another, or the prompt names one ("4:5 vertical"), add `--aspect 4:5`; each row of the quote then
 shows its size, and without `--aspect` a ratio named in the prompt gets a note. Reuse the same `--out` for a further round of the same subject; a
 different subject gets a fresh `--out`. It prints each row (`r001`...), model, samples,

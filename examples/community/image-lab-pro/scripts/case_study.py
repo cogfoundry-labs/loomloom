@@ -124,7 +124,7 @@ def collect(exp: Path, meta: dict) -> dict:
         for k, (_, rid, a, row) in enumerate(sorted(groups[key], key=lambda t: t[0])):
             entry = catalog.get(a["model"], {})
             items.append({"row": rid, "label": label_of(k), "index": k + 1, "file": a["file"], "model": a["model"], "model_label": entry.get("label") or a["model"],
-                          "model_url": entry.get("url") or "", "size": a.get("size_actual") or a.get("size") or "", "cost": float(a.get("cost") or 0),
+                          "model_url": entry.get("url") or "", "size": a.get("size_actual") or a.get("size") or "", "quality": a["quality"] if "quality" in a else (plan or {}).get("quality"), "cost": float(a.get("cost") or 0),
                           "seconds": a.get("seconds") or 0, "note": rv.caption(row.get("review")), "tag": (meta.get("row_tags") or {}).get(rid, ""),
                           "params": row["params"], "take": row.get("take", 1), "batch": a.get("batch"), "review": row.get("review"), "model_review": row.get("model_review"),
                           "asset": (f"assets/d{gi + 1}-alternative-{k + 1:02d}.jpg" if group_by else f"assets/alternative-{k + 1:02d}.jpg")})
@@ -518,14 +518,32 @@ def _mode(c: dict) -> str:
     return f"Variation: {len([d for d, v in plan['dimensions'].items() if not (d == 'aspect' and len(v) == 1)])} dimensions"
 
 
+def _model_runs(c: dict) -> list[tuple[str, int, str, list[str]]]:
+    """(label, images, quality or "", sizes) per model, from what each model's attempts actually ran at:
+    a model with no quality setting shows none, and each model lists only the sizes it made."""
+    out = []
+    for m in c["models"]:
+        its = [i for i in c["items"] if i["model"] == m]
+        qs = sorted({i.get("quality") for i in its if i.get("quality") and i.get("quality") != "auto"})
+        out.append((its[0]["model_label"], len(its), " / ".join(qs), sorted({i["size"] for i in its if i["size"]})))
+    return out
+
+
 def facts_html(meta: dict, c: dict) -> str:
     plan = c["plan"]
-    model_text = ", ".join(next((i["model_label"] for i in c["items"] if i["model"] == m), m) for m in c["models"])
-    if c["quality"] and c["quality"] != "auto":
-        model_text += f", {c['quality']} quality"
+    runs = _model_runs(c)
+    if len({q for _, _, q, _ in runs}) == 1:
+        model_text = ", ".join(r[0] for r in runs) + (f", {runs[0][2]} quality" if runs[0][2] else "")
+    else:
+        model_text = ", ".join(lab + (f" ({q} quality)" if q else " (no quality setting)") for lab, _, q, _ in runs)
     ask = (plan or {}).get("dimensions", {}).get("aspect")
     ask_ratio = (mx.value_name(ask[0]) if ask and len(ask) == 1 else None)
-    size_text = (f"{ask_ratio} &rarr; " if ask_ratio else "") + " / ".join(esc(s).replace("x", "&times;") for s in c["sizes"])
+    by_size: dict = {}
+    for lab, _, _, szs in runs:
+        for sz in szs:
+            by_size.setdefault(sz, []).append(lab)
+    size_text = (f"{ask_ratio} &rarr; " if ask_ratio else "") + " / ".join(
+        esc(sz).replace("x", "&times;") + (f" ({esc(', '.join(labs))})" if len(by_size) > 1 else "") for sz, labs in by_size.items())
     reject = f" &middot; {c['rejected']} submit{'s' if c['rejected'] != 1 else ''} rejected, not charged" if c["rejected"] else ""
     cards = [("Mode", esc(_mode(c))), ("Intent", esc(plan["intent"]) if plan else esc(c["ledger"]["experiment"]["intent"])), ("Model", esc(model_text)),
              ("Images", f'{len(c["items"])} generated{reject}'), ("Size", size_text),
@@ -570,19 +588,32 @@ def prompt_html(meta: dict, c: dict) -> str:
 def credits_html(meta: dict, c: dict) -> str:
     li = (f'<li><span class="tname"><a class="tn" href="https://cogfoundry.ai" target="_blank" rel="noopener">CogFoundry model gateway</a></span>'
           f'<span class="trole">Ran every generation in this run through <code>POST /api/v1/tasks/generations</code> and reported the real per-image cost. Run total: ${c["cost"]:.4f}.</span></li>')
-    sizes_text = " / ".join(esc(sz).replace("x", "&times;") for sz in c["sizes"])
-    quality_text = f", at {esc(c['quality'])} quality" if c["quality"] and c["quality"] != "auto" else ""
-    for m in c["models"]:
+    for m, (_, n_its, q, szs) in zip(c["models"], _model_runs(c)):
         its = [i for i in c["items"] if i["model"] == m]
         link = _model_link(its[0]["model_label"], its[0]["model_url"], "tn")
-        count = f"All {len(its)}" if len(its) == len(c["items"]) else str(len(its))
-        li += (f'<li><span class="tname">{link}</span><span class="trole">{count} images{quality_text}'
+        count = f"All {n_its}" if n_its == len(c["items"]) else str(n_its)
+        quality_text = f", at {esc(q)} quality" if q else (", with no quality setting" if len(c["models"]) > 1 else "")
+        sizes_text = " / ".join(esc(sz).replace("x", "&times;") for sz in szs)
+        li += (f'<li><span class="tname">{link}</span><span class="trole">{count} image{'' if n_its == 1 else 's'}{quality_text}'
                + (f", {sizes_text}" if sizes_text else "") + '.</span></li>')
     li += (f'<li><span class="tname"><a class="tn" href="{esc(meta.get("project_url") or "https://github.com/cogfoundry-labs/loomloom/tree/main/examples/community/image-lab-pro")}" target="_blank" rel="noopener">Image Lab Pro</a></span>'
            f'<span class="trole">A loomloom community example &mdash; the skill that read the brief, proposed the {_word(len(c["groups"])) + " directions" if c["group_by"] == "direction" else "plan"}, priced each batch, ran only the approved ones and kept a record of every attempt.</span></li>')
+    n_models = len(c["models"])
+    models_word = "one model" if n_models == 1 else f"{_word(n_models)} models"
+    steps = [x for x in (meta.get("method_steps") or []) if x.get("title") and x.get("text")]
+    how = ""
+    if steps:
+        lis = "".join(f'<li><span class="tname">{esc(x["title"])}</span>'
+                      + "".join(f'<span class="trole">{esc(para)}</span>' for para in str(x["text"]).split("\n\n") if para.strip()) + '</li>'
+                      for x in steps)
+        how = (f'      <details class="sec-fold" open><summary>How it worked, step by step</summary>\n'
+               f'      <ol class="tool-list method-steps">{lis}</ol>\n      </details>\n')
+    intro = [x for x in str(meta.get("method_intro") or "").split("\n\n") if x.strip()]
+    lead = ("".join(f'    <p class="lead">{esc(x.strip())}</p>\n' for x in intro) if intro else
+            f'    <p class="lead">Image Lab Pro is not a benchmark &mdash; {models_word}, one random draw per row, and the directions differ on purpose. It helps you explore a brief. '
+            f'Everything below did real, billed work in this run.</p>\n')
     return (f'<section class="credits">\n    <div class="col">\n    <span class="section-label">Provenance</span>\n    <h2>How this was made</h2>\n'
-            f'    <p class="lead">Image Lab Pro is not a benchmark &mdash; one model, one random draw per row, and the directions differ on purpose. It helps you explore a brief. '
-            f'Everything below did real, billed work in this run.</p>\n      <details class="sec-fold"><summary>The gateway, the model and the skill</summary>\n'
+            + lead + f'{how}      <details class="sec-fold"><summary>The gateway, the {"model" if n_models == 1 else "models"} and the skill</summary>\n'
             f'      <ul class="tool-list">{li}</ul>\n      </details>\n    </div>\n  </section>')
 
 
@@ -775,7 +806,7 @@ def body_html(meta: dict, c: dict, gi: int) -> str:
     direction = ""
     if n > 1:
         cost = sum(i["cost"] for i in items)
-        wild = ('<span class="hero-badge dir-wild">wildcard &middot; relaxes one rule of the brief (approved by the creator)</span>' if info.get("wildcard") else "")
+        wild = ('<span class="hero-badge dir-wild">wildcard &middot; relaxes one rule of the brief (approved by you)</span>' if info.get("wildcard") else "")
         badge, chain = provenance_html((c.get("provenance") or {}).get("by_direction", {}).get(g["key"]), items, c)
         wild = badge + wild
         cards = ""
@@ -914,7 +945,8 @@ def build(exp_dir, out_dir, meta_path, force: bool = False) -> dict:
     tpl = TEMPLATE.read_text(encoding="utf-8")
     page_title = meta.get("page_title") or meta["title"]
     canon = (meta.get("canonical_url") or "").strip()
-    og = (canon.rstrip("/") + "/" if canon else "") + c["groups"][0]["items"][0]["asset"]
+    cover = cover_of(meta, c)                       # the link preview shows the cover, the creator's pick when there is one
+    og = (canon.rstrip("/") + "/" if canon else "") + (cover[0] if cover else c["groups"][0]["items"][0])["asset"]
     canon_block = (f'<link rel="canonical" href="{esc(canon)}">\n<meta property="og:url" content="{esc(canon)}">\n' if canon else "")
     rounds = [{"round": gi + 1, "title": f"{meta['title']}: {(meta.get('groups') or {}).get(g['key'], {}).get('name') or g['key']}" if len(c["groups"]) > 1 else meta["title"],
                "head": head_html(meta, c), "body": body_html(meta, c, gi)} for gi, g in enumerate(c["groups"])]
@@ -933,7 +965,7 @@ def build(exp_dir, out_dir, meta_path, force: bool = False) -> dict:
         data.append({"kicker": c["plan"]["intent"] if c["plan"] else c["ledger"]["experiment"]["intent"], "title": meta["title"], "slug": meta["slug"],
                      "group": {"by": c["group_by"], "number": g["index"] + 1, "key": g["key"], **{k: info[k] for k in ("name", "idea", "gives_up", "outcome", "wildcard") if k in info}},
                      "summary": meta["summary"], "prompt": prompt, "prompt_trigger": meta.get("trigger") or "use Image Lab Pro",
-                     "stats": {"images_total": len(c["items"]), "groups": len(c["groups"]), "models": len(c["models"]), "model_labels": [i["model_label"] for i in c["items"][:1]],
+                     "stats": {"images_total": len(c["items"]), "groups": len(c["groups"]), "models": len(c["models"]), "model_labels": [r[0] for r in _model_runs(c)],
                                "actual_usd": c["cost"], "estimated_usd": c["est"], "sizes": c["sizes"], "quality": c["quality"],
                                "group_images": len(its), "group_usd": round(sum(i["cost"] for i in its), 4)},
                      "batches": [{"no": b["no"], "actual_usd": b["actual_usd"], "estimated_usd": b["estimated_usd"], "images": b["images"],

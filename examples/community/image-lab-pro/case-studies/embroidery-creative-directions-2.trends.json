@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "brief_digest": "editorial art poster, original photograph above a hand-embroidery reinterpretation below, portrait 3:4, independent art-magazine style",
+  "research": {
+    "provider": "agent-web-search",
+    "method": "5 questions, generalised queries, web search + page fetch (7 pages, 1 refused)",
+    "retrieved_at": "2026-12-14",
+    "limits": "Getty Images VisualGPS refused the fetch (403); Creative Bloq's body was truncated (standfirst only); parts of Vistaprint and Creative Boom were read through the fetch tool's summary",
+    "user_supplied": false,
+    "questions": [
+      "What visual language does contemporary embroidery and textile art use now?",
+      "Is stitched or embroidered photography (photo plus thread) a current visual pattern?",
+      "Which editorial poster typography and layout patterns are current?",
+      "How strong is the handmade, tactile look in graphic design now?",
+      "What conventions do photo-versus-illustration split posters share?"
+    ],
+    "queries": [
+      "embroidery art trends 2026 contemporary textile art",
+      "embroidered photography mixed media trend 2026",
+      "editorial poster design trends 2026 typography",
+      "craft handmade aesthetic graphic design trends 2026",
+      "photo versus illustration split image trend 2026"
+    ]
+  },
+  "conventions": [
+    {
+      "observation": "the handmade, tactile look is the dominant 2026 graphic-design forecast (craft, texture, warmth as a reaction to polished AI images): the brief's embroidery medium is itself on trend, so it does not set a direction apart",
+      "sources": [
+        {
+          "url": "https://www.creativebloq.com/design/graphic-design/texture-warmth-and-tactile-rebellion-the-big-graphic-design-trends-for-2026",
+          "title": "Texture, warmth and tactile rebellion: the big graphic design trends for 2026",
+          "kind": "trade press",
+          "published": "2025-12-23",
+          "observed_at": null,
+          "window": null
+        },
+        {
+          "url": "https://creativeboom.com/inspiration/six-surprising-illustration-trends-for-2026",
+          "title": "Six surprising illustration trends for 2026",
+          "kind": "trade press",
+          "published": "2025-12-18",
+          "observed_at": null,
+          "window": null
+        }
+      ]
+    },
+    {
+      "observation": "a published 50/50 photo-over-illustration poster prompt (one example) pairs the photo with delicate, naive line work, a pale low-saturation palette and lots of off-white space",
+      "sources": [
+        {
+          "url": "https://youmind.com/prompts/editorial-photo-to-illustration-poster-31913",
+          "title": "Retro Editorial Illustration Split Poster (prompt library)",
+          "kind": "prompt gallery",
+          "published": "2026-08-18",
+          "observed_at": null,
+          "window": null
+        }
+      ]
+    }
+  ],
+  "trends": [
+    {
+      "id": "t1",
+      "name": "Type collage",
+      "stage": "emerging",
+      "horizon": "medium-term",
+      "evidence_strength": "moderate",
+      "basis": "observed pattern",
+      "relevance": "high",
+      "traits": {
+        "ground": "coarse natural canvas",
+        "medium": "appliqued fabric letters with embroidery",
+        "layout": "headline as the main image, figure smaller",
+        "type": "oversized mismatched letters, ransom-note mix",
+        "density": "many letter pieces, busy top band",
+        "palette": "persimmon and peony blue patches"
+      },
+      "visual_mechanism": "Each letter comes from a different source (typeface, size, material), so the headline itself becomes a collage with DIY-zine energy.",
+      "adaptation": "The headline built from separately appliqued fabric patches in different cloths and letterforms, stitched down by hand, with the embroidered subject smaller beside it.",
+      "avoid": "Paper cut-outs or printed letters (the brief is thread on fabric); any recognisable band, zine or brand lettering.",
+      "sources": [
+        {
+          "url": "https://www.itsnicethat.com/features/forward-thinking-graphic-trends-2026-graphic-design-120126",
+          "title": "The graphic trends you'll want to bookmark for 2026 (Forward Thinking)",
+          "kind": "trade press",
+          "published": "2026-01-12",
+          "observed_at": null,
+          "window": null,
+          "read": "full",
+          "supports": "Its typography section, \"Pick and Mix\", describes lettersets with a collaged, ransom-note feel, including a logo built from letters scavenged from secondhand books and stationery. Framed as a trend it is keen to see, not a strict forecast.",
+          "quote": "lettersets that lean into a more collaged, ransom note feel"
+        },
+        {
+          "url": "https://www.kittl.com/blogs/graphic-design-trends-2026/",
+          "title": "Steal the start: 10 graphic design trends 2026 by Kittl",
+          "kind": "design-tool vendor report",
+          "published": "2026-01-01",
+          "observed_at": null,
+          "window": null,
+          "read": "full",
+          "supports": "Trend #2, \"Type Collage design\", mixes multiple fonts, sizes and styles in one headline and ties it to DIY zines and poster art. It does not mention mixed materials or a ransom-note look. A vendor blog that sells tools for the style.",
+          "quote": "By blending multiple fonts, sizes, and styles"
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "name": "Elemental folk",
+      "stage": "growing",
+      "horizon": "medium-term",
+      "evidence_strength": "weak",
+      "basis": "observed pattern",
+      "relevance": "high",
+      "traits": {
+        "ground": "deep coloured linen",
+        "medium": "folk-sampler satin-stitch embroidery",
+        "layout": "subject large, small motifs clustered to one side",
+        "type": "cross-stitch block letters",
+        "density": "many small stylised motifs",
+        "palette": "warm thread on a dark ground"
+      },
+      "visual_mechanism": "Traditional folk motifs (florals, birds, suns) set inside a clean, modern layout instead of an ornate border.",
+      "adaptation": "Small stylised motifs taken from the photo's own world (palm sprigs, a sun, birds, hibiscus) stitched in flat satin stitch and clustered on one side, never as a border.",
+      "avoid": "A decorative border or frame (the brief forbids it); copying a specific national costume or sampler pattern.",
+      "sources": [
+        {
+          "url": "https://www.vistaprint.com/hub/graphic-design-trends",
+          "title": "Top 10 graphic design trends 2026",
+          "kind": "vendor trend report",
+          "published": "2025-11-03",
+          "observed_at": null,
+          "window": null,
+          "read": "partial",
+          "supports": "Section 1, \"Elemental Folk\", places folk florals, animals and ornamental borders in new, modern layouts. Its art director ties it to Northern European historical elements. About 45% of the page was read, including all of this section.",
+          "quote": "bringing folk motifs into clean, modern compositions"
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "name": "Trinket display",
+      "stage": "emerging",
+      "horizon": "seasonal",
+      "evidence_strength": "weak",
+      "basis": "observed pattern",
+      "relevance": "medium",
+      "traits": {
+        "ground": "linen board",
+        "medium": "embroidery with real sewn-on objects",
+        "layout": "objects in a neat museum-style grid",
+        "type": "tiny specimen labels",
+        "density": "many small objects",
+        "palette": "natural wood and brass with thread colours"
+      },
+      "visual_mechanism": "Small found objects (buttons, shells, coins) laid out in a tidy grid like a museum display, part still life, part scrapbook.",
+      "adaptation": "The embroidered scene with sewing notions (wooden buttons, thread spools, a thimble) arranged in a grid with tiny labels.",
+      "avoid": "Clutter that crowds the subject; the brief forbids unrelated visual elements, so this needs the user's OK.",
+      "sources": [
+        {
+          "url": "https://www.kittl.com/blogs/graphic-design-trends-2026/",
+          "title": "Steal the start: 10 graphic design trends 2026 by Kittl",
+          "kind": "design-tool vendor report",
+          "published": "2026-01-01",
+          "observed_at": null,
+          "window": null,
+          "read": "full",
+          "supports": "Trend #4, \"Trinket design\", shows shells, buttons, coins, fruit or crystals in neat grids or museum-style displays, part still life and part scrapbook; popular with lifestyle and fashion brands.",
+          "quote": "arranged in neat grids or museum-style displays"
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "name": "Scanner-bed grit",
+      "stage": "growing",
+      "horizon": "medium-term",
+      "evidence_strength": "weak",
+      "basis": "observed pattern",
+      "relevance": "medium",
+      "traits": {
+        "ground": "scanner glass",
+        "medium": "flat-scanned textile",
+        "layout": "work pressed flat, edges cropped",
+        "type": "photocopied small captions",
+        "density": "debris and dust specks",
+        "palette": "low-ink, slightly washed"
+      },
+      "visual_mechanism": "Work run through a scanner or photocopier: scanning-bed imperfections, dust and debris on the glass, low-ink pages, a raw gritty look.",
+      "adaptation": "The embroidery scanned flat face-down, threads pressed against the glass, a little debris on the glass, colour kept.",
+      "avoid": "Turning the lower half greyscale (the brief wants its palette); hiding the stitches under noise.",
+      "sources": [
+        {
+          "url": "https://www.itsnicethat.com/features/forward-thinking-graphic-trends-2026-graphic-design-120126",
+          "title": "The graphic trends you'll want to bookmark for 2026 (Forward Thinking)",
+          "kind": "trade press",
+          "published": "2026-01-12",
+          "observed_at": null,
+          "window": null,
+          "read": "full",
+          "supports": "Its print section, \"Make me a copy\", describes scanner-bed imperfections, debris on the glass and low-ink greyscale pages returning. It does not mention flat harsh light or black edge falloff.",
+          "quote": "a raw gritty look that's come back around again"
+        }
+      ]
+    }
+  ]
+}

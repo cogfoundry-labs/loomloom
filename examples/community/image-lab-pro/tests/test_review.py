@@ -991,12 +991,29 @@ class QualityTests(Base):
             body = gen.build_request(rep["snapshot"]["rows"][0], pf.il.load_model_catalog(), exp)
             self.assertNotIn("quality", body)
 
-    def test_a_model_without_that_quality_is_an_issue_and_an_auto_pick_avoids_it(self):
-        exp = make_experiment(self.tmp, self.text_plan("medium", "fixed:google/gemini-3.1-flash-image"))
+    def test_a_model_with_no_quality_setting_is_made_without_one_and_priced_without_one(self):
+        nb2 = "google/gemini-3.1-flash-image"
+        exp = make_experiment(self.tmp, self.text_plan("medium", "fixed:" + nb2))
+        ledger_select(exp, 2)
+        rep = pf.run_preflight(exp, advisor=ADVISOR)
+        self.assertEqual((rep["ready"], rep["issues"]), (2, []))
+        rows = rep["snapshot"]["rows"]
+        self.assertTrue(all("quality" not in r for r in rows))
+        self.assertEqual(len(rep["unverified_rows"]), 0)              # its plain price is used, as with no quality asked for
+        self.assertEqual(sum(1 for i in rep["info"] if nb2 in i and "made without one" in i), 1)   # said once, not per row
+        self.assertNotIn("quality", gen.build_request(rows[0], pf.il.load_model_catalog(), exp))
+        src = self.tmp / "nb2-plan.json"                              # the dry run neither refuses it nor leaves its price unknown
+        src.write_text(json.dumps(self.text_plan("medium", "fixed:" + nb2)), encoding="utf-8")
+        prev = ex.build_experiment(src, self.tmp / "dry", dry_run=True)
+        self.assertGreater(prev["estimate"]["known_usd"], 0)
+        self.assertEqual(prev["estimate"]["unverified_rows"], [])
+
+    def test_a_model_with_other_quality_settings_is_still_an_issue_and_an_auto_pick_avoids_it(self):
+        exp = make_experiment(self.tmp, self.text_plan("xhigh", "fixed:openai/gpt-image-2"))   # it has auto, low, medium, high
         ledger_select(exp, 2)
         rep = pf.run_preflight(exp, advisor=ADVISOR)
         self.assertEqual(rep["ready"], 0)
-        self.assertTrue(all("no quality setting" in p for i in rep["issues"] for p in i["problems"]))
+        self.assertTrue(all("no quality setting 'xhigh' (it accepts:" in p for i in rep["issues"] for p in i["problems"]))
         exp2 = make_experiment(self.tmp / "b", self.text_plan("high", "single"))
         ledger_select(exp2, 2)
         rep2 = pf.run_preflight(exp2, advisor=ADVISOR)
@@ -1030,7 +1047,7 @@ class QualityTests(Base):
         text = ex.format_plan_summary(ex.build_experiment(src, self.tmp / "o", dry_run=True))
         self.assertIn("Quality:             high", text)
         self.assertIn("no observed price for this model, size and quality yet", text)
-        bad = self.text_plan("high", "fixed:google/gemini-3.1-flash-image")
+        bad = self.text_plan("xhigh", "fixed:openai/gpt-image-2")    # it has quality settings, just not this one
         src.write_text(json.dumps(bad), encoding="utf-8")
         with self.assertRaises(mx.PlanError):
             ex.build_experiment(src, self.tmp / "o", dry_run=True)

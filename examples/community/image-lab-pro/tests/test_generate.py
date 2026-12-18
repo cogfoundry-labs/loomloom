@@ -375,6 +375,80 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class LateBilling(FakeGateway):
+    """COMPLETED arrives with billing_settled false and cost 0; the settled cost shows after `late` more polls
+    (never, if late is None)."""
+
+    def __init__(self, late=2, **kw):
+        super().__init__(**kw)
+        self.late, self.after = late, {}
+
+    def poll(self, rid):
+        with self.lock:
+            done = self.seen.get(rid, 0) >= self.polls - 1
+            if done:
+                self.after[rid] = self.after.get(rid, 0) + 1
+                k = self.after[rid]
+            self.seen[rid] = self.seen.get(rid, 0) + 1
+        if not done:
+            return super().poll(rid)
+        settled = self.late is not None and k > self.late
+        return 200, {"data": {"status": "COMPLETED", "cost": self.cost if settled else 0, "billing_settled": settled,
+                              "start_time": 1, "finish_time": 5,
+                              "data": {"image_urls": [f"https://x/{rid}.png"]}}}, ""
+
+
+class SettledCost(GenerateTests):
+    def test_a_cost_read_before_billing_settles_is_read_again_until_it_settles(self):
+        fp = self.prepare(2)
+        res = self.run_gen(fp, LateBilling(late=2))
+        self.assertAlmostEqual(res["actual_usd"], 2 * 0.039, places=6)
+        self.assertEqual(res["unsettled"], [])
+        for a in self.ledger()["attempts"]:
+            self.assertAlmostEqual(a["cost"], 0.039)
+            self.assertFalse(a.get("cost_unsettled"))
+
+    def test_a_cost_that_never_settles_is_flagged_kept_out_of_prices_and_recover_reads_it_later(self):
+        fp = self.prepare(2)
+        gw = LateBilling(late=None)
+        res = self.run_gen(fp, gw)
+        self.assertEqual(sorted(res["unsettled"]), ["r001", "r002"])
+        self.assertIn("Cost not settled yet for", gen.format_result(res))
+        led = self.ledger()
+        self.assertTrue(all(a["cost_unsettled"] for a in led["attempts"]))
+        obs = {}
+        orig_refs, orig_promote = gen.il.REFS, gen.pf.promote_reference
+        try:                                               # remember_observations must not record $0 as a price
+            gen.il.REFS = self.exp
+            gen.pf.promote_reference = lambda *a, **k: False   # it would write the shared fixture
+            gen.remember_observations(led["attempts"], log=quiet)
+            p = self.exp / gen.il.PRICE_OBSERVATIONS_FILE
+            obs = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+        finally:
+            gen.il.REFS, gen.pf.promote_reference = orig_refs, orig_promote
+        self.assertEqual(obs, {})
+        gw.late = 0                                        # billing has settled by now
+        rec = gen.recover_downloads(self.exp, gateway=gw, log=quiet, record_prices=False)
+        self.assertEqual(sorted(rec["recosted"]), ["r001", "r002"])
+        led = self.ledger()
+        self.assertAlmostEqual(led["batches"][0]["actual_usd"], 2 * 0.039, places=6)
+        self.assertFalse(any(a["cost_unsettled"] for a in led["attempts"]))
+
+    def test_recover_rereads_a_zero_cost_from_a_run_made_before_the_flag_existed(self):
+        fp = self.prepare(1)
+        gw = FakeGateway()
+        self.run_gen(fp, gw)
+        led = self.ledger()
+        led["attempts"][0]["cost"] = 0.0
+        led["batches"][0]["actual_usd"] = 0.0
+        lg.save(self.exp / "ledger.json", led)
+        n = gw.n
+        rec = gen.recover_downloads(self.exp, gateway=gw, log=quiet, record_prices=False)
+        self.assertEqual(rec["recosted"], ["r001"])
+        self.assertEqual(gw.n, n)                          # a poll only: nothing was submitted
+        self.assertAlmostEqual(self.ledger()["batches"][0]["actual_usd"], 0.039, places=6)
+
+
 class SpendingLimitReport(unittest.TestCase):
     BASE = {"batch": 1, "out_dir": "round-1", "samples": 4, "by_status": {"Completed": 4}, "estimated_usd_known": 0.05, "actual_usd": 0.06,
             "by_model_usd": {"m": 0.06}, "stopped": None, "unfinished": [], "unknown": [], "failed": []}

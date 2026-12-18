@@ -452,6 +452,9 @@
   .dir-facts .fact p { font-family: var(--serif); font-size: 15px; color: var(--ink); }
   .gallery-noteline { font-size: 15px; line-height: 1.5; color: var(--muted); margin: 8px 0 0; min-height: 1.5em; }
   .caveats .tool-list .tname { font-family: var(--sans); font-size: 15px; }
+  .method-steps { counter-reset: step; }
+  .method-steps .tname { font-family: var(--sans); font-size: 15px; }
+  .method-steps .tname::before { counter-increment: step; content: counter(step) ". "; color: var(--muted); }
   .thumb[hidden] { display: none; }
   .thumb-flag {
     position: absolute; left: 0; top: 0; z-index: 1; padding: 2px 6px; font-family: var(--mono); font-size: 10px; font-weight: 700;
